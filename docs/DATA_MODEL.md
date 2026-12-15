@@ -29,12 +29,13 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 | project | id, owner_id, name, site_lat, site_lng, status (active/inactive) | Exactly one owner (DM4) |
 | membership | user_id, project_id, role, can_see_money, can_see_documents, ended_at | One role per person per project |
 | invite | project_id, phone, role, invited_by, expires_at, accepted_at, cancelled_at | Sent by SMS; matched on signup (DM18) |
-| stage | project_id, name, position, status, budget_kobo, planned_start, planned_end | Status machine in DM2; dates optional (DM17) |
+| stage | project_id, name, position, status, planned_start, planned_end | Status machine in DM2; dates optional (DM17); budget lives in money tables (DM23) |
 | evidence | stage_id, author_id, media_path, original_path, kind (photo/video), lat, lng, accuracy_m, captured_at, distance_m, checklist_item_id? | Distance computed on server |
 | submission | stage_id, submitted_by, evidence_ids[], note | One per submit attempt |
 | decision | submission_id, decided_by, outcome (approved/rejected), reason | Reason required on reject |
-| checklist_item | stage_id, label, position | Copied from template at project creation |
-| checklist_result | checklist_item_id, result (pass/fail/na), note, evidence_id, recorded_by | Fail requires photo + note; creates issue |
+| checklist_item | project_id, stage_id, label, position | Copied from `default_stage` at project creation |
+| checklist_result | project_id, checklist_item_id, result (pass/fail/na), note, evidence_id, recorded_by | Fail requires note (photo from migration 3); creates issue (migration 4) |
+| default_stage | position, name, checklist[] | Server-only template data (12 stages) |
 | issue | stage_id, raised_by, title, status, checklist_result_id? | Flow in DM6 |
 | expense | stage_id, amount_kobo, category, description?, receipt_evidence_id?, recorded_by, reverses_id? | DM7, DM8, DM20 |
 | payment | project_id, stage_id?, amount_kobo, paid_to, recorded_by, contractor_status (pending/confirmed/disputed), reverses_id? | Contractor confirms (PRODUCT D34) |
@@ -96,6 +97,14 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 **DM21 — Naira only.** No USD display in MVP; add an approximate "≈ $" view if pilot owners ask.
 
 **DM22 — Only the contractor submits.** Contractor submits stages for approval. Everyone except viewers can post diary evidence; surveyors do checklists and notes.
+
+**DM23 — Budgets are money.** Stage budgets live in the money tables, not on `stage`, so members without money access never see them (DM10). The template's "suggested budget %" (PRODUCT D10) is dropped until projects have a total budget.
+
+**DM24 — Documents is not a stage.** Documents have their own table (migration 6) and are shown first in the app; they do not go through submit/approve.
+
+**DM25 — project_id on every child row.** Child tables repeat `project_id` so offline sync can filter by project without joins. A composite foreign key `(parent_id, project_id)` stops rows being attached to the wrong project.
+
+**DM26 — Stage status is server-only.** Clients cannot write `status`; `start_stage()` and the migration 3 submit/decide functions change it, and a trigger enforces DM2's allowed transitions.
 
 ## Open
 None. Build order and SQL schema come next.
