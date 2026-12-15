@@ -44,7 +44,7 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 | budget_alert | project_id, stage_id? (null = project), threshold (80/100), spent_kobo, budget_kobo | Server-written (DM9) |
 | document | project_id, type, version, file_path, uploaded_by | Owner/contractor upload; version set by server (DM19, DM32) |
 | document_view | document_id, viewer_id, viewed_at | Written by `log_document_view()`; owner reads it (DM32) |
-| activity_event | project_id, actor_id, type, subject_id, payload | Written by DB triggers (DM12) |
+| activity_event | project_id, actor_id, type, subject_id, payload, is_money | Written by DB triggers only (DM12, DM33) |
 
 ## Decisions
 
@@ -125,6 +125,8 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 - **Unaccounted money = confirmed payments − expenses** (pending and disputed payments are shown separately). The app computes the dashboard sums; there are no database views.
 
 **DM32 — Documents.** Owner and contractor upload; surveyor/viewer see documents only when granted (DM10). `type` is free text (the app suggests the five D15 types). Re-uploading a type adds the next version; older versions stay. Private `documents` bucket (PDF and images, 50 MB), path `<project_id>/<document_id>/<file>`. The view log is filled by `log_document_view()`, which the app calls before opening a file — a shortcut: storage downloads themselves are not logged. Upgrade to an Edge Function that logs and returns a signed URL if the log must be airtight.
+
+**DM33 — Activity events.** One shared trigger function logs: `member_joined`, `member_left`, `stage_started`, `stage_submitted`, `stage_decided` (payload.outcome), `evidence_posted` (payload.distance_m), `issue_opened`, `issue_updated` (payload.action), and money events `expense_recorded`, `payment_recorded`, `payment_answered` (payload.contractor_status), `budget_alert`. The payload is the source row, so an event is exactly as visible as its source table: money events need money access; removed members see nothing. Documents are not logged here (they have their own view log). Notifications will read from this table.
 
 ## Open
 None. Build order and SQL schema come next.
