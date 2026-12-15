@@ -1,0 +1,101 @@
+# Buildar — Data Model (MVP)
+
+_Status: agreed 2026-12-15. Scope: lean MVP (PRODUCT.md D37). Postgres on Supabase, synced to devices with PowerSync._
+
+## Conventions
+- **IDs:** UUIDs generated on the device, so offline retries never create duplicates.
+- **Money:** `bigint` kobo, NGN only.
+- **Time:** every row has `created_at` set by the **server**. Evidence also keeps `captured_at` from the device (PRODUCT D33).
+- **Append-only tables** (no UPDATE/DELETE policy): evidence, submission, decision, checklist_result, expense, payment, activity_event. Corrections are new rows.
+- **Nothing is hard-deleted.** Projects with evidence can only be made inactive; members who leave keep their history (DM11).
+
+## Entities
+
+```
+user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ──(optional tag)── checklist_item
+      │   (role, perms,         │         ├─ submission ── decision
+      │    ended_at)            │         ├─ checklist_item ── checklist_result
+      │                         │         ├─ issue
+      │                         │         └─ expense
+      │                         ├─ payment
+      │                         ├─ document
+      │                         ├─ invite
+      └─────────────────────────┴─ activity_event
+```
+
+| Table | Key fields | Notes |
+|---|---|---|
+| user | id, phone, name | Phone + OTP login |
+| project | id, owner_id, name, site_lat, site_lng, status (active/inactive) | Exactly one owner (DM4) |
+| membership | user_id, project_id, role, can_see_money, can_see_documents, ended_at | One role per person per project |
+| invite | project_id, phone, role, invited_by, expires_at, accepted_at, cancelled_at | Sent by SMS; matched on signup (DM18) |
+| stage | project_id, name, position, status, budget_kobo, planned_start, planned_end | Status machine in DM2; dates optional (DM17) |
+| evidence | stage_id, author_id, media_path, original_path, kind (photo/video), lat, lng, accuracy_m, captured_at, distance_m, checklist_item_id? | Distance computed on server |
+| submission | stage_id, submitted_by, evidence_ids[], note | One per submit attempt |
+| decision | submission_id, decided_by, outcome (approved/rejected), reason | Reason required on reject |
+| checklist_item | stage_id, label, position | Copied from template at project creation |
+| checklist_result | checklist_item_id, result (pass/fail/na), note, evidence_id, recorded_by | Fail requires photo + note; creates issue |
+| issue | stage_id, raised_by, title, status, checklist_result_id? | Flow in DM6 |
+| expense | stage_id, amount_kobo, category, description?, receipt_evidence_id?, recorded_by, reverses_id? | DM7, DM8, DM20 |
+| payment | project_id, stage_id?, amount_kobo, paid_to, recorded_by, contractor_status (pending/confirmed/disputed), reverses_id? | Contractor confirms (PRODUCT D34) |
+| document | project_id, type, version, file_path, uploaded_by | New upload of same type = new version (DM19); access via can_see_documents; views logged |
+| document_view | document_id, viewer_id, viewed_at | Append-only view log (PRODUCT D17) |
+| activity_event | project_id, actor_id, type, subject_id, payload | Written by DB triggers (DM12) |
+
+## Decisions
+
+**DM1 — Stage = milestone.** One concept, called "stage" everywhere. No separate milestone or task layer in MVP.
+
+**DM2 — Stage status.** `not_started → in_progress → submitted → approved`; reject returns to `in_progress`. Approved is final — later problems are raised as issues against the stage.
+
+**DM3 — Diary vs submission.** Evidence can be posted to a stage any time (site diary). A **submission** bundles chosen evidence + checklist results for sign-off; the owner's **decision** approves or rejects (with reason). Each resubmission is a new row.
+
+**DM4 — One owner per project.** The owner pays and approves. Co-owners join as viewers. Multiple owners is post-MVP if pilots ask.
+
+**DM5 — Checklists.** Template items are copied into the project. Results are pass / fail / n.a.; a fail needs a photo and note and auto-creates an issue. Re-checks add new results. Filled by contractor or surveyor.
+
+**DM6 — Issues.** `open → resolved` (contractor, with evidence) `→ closed` (owner); owner can reopen. Anyone except viewers can raise one. Open issues **warn** on the approval screen but do not block approval.
+
+**DM7 — Money.** Budget = planned per stage. Expense = contractor spend on a stage (optional receipt photo). Payment = owner → contractor, confirmed/disputed by the contractor. Dashboard shows **planned vs spent** (expenses vs budget) and **unaccounted money** (payments − expenses).
+
+**DM8 — Corrections by reversal.** Expenses and payments are never edited; a reversal row references the original with who and why.
+
+**DM9 — Budget alerts.** Fixed thresholds: stage expenses at 80% and 100% of stage budget; project total at 80%.
+
+**DM10 — Visibility.**
+
+| | Stages & evidence | Money | Documents |
+|---|---|---|---|
+| Owner | ✓ | ✓ | ✓ |
+| Contractor | ✓ | ✓ | ✓ |
+| Surveyor | ✓ | grant | grant |
+| Viewer | ✓ | grant | grant |
+
+"grant" = owner turns on `can_see_money` / `can_see_documents` for that member. Enforced with row-level security.
+
+**DM11 — People leave, history stays.** A replaced contractor's membership gets `ended_at` and loses access; their records remain credited to them. Projects with evidence cannot be deleted, only made inactive.
+
+**DM12 — Activity feed.** One `activity_event` table filled by DB triggers; drives recent activity, notifications and the audit trail.
+
+**DM13 — Media.** Photos compressed on device (~1600 px) and the original photo kept. Videos max 60 s, stored at 720p only (the 720p file is the original).
+
+**DM14 — Evidence tagging.** Evidence can optionally be tagged to a checklist item to show progress inside a stage. Real tasks (assignees, due dates) are post-MVP if pilot contractors ask.
+
+**DM15 — Tags, not tasks.** Confirms DM14: no task layer in MVP.
+
+**DM16 — Overall progress.** Sum of budgets of **approved** stages ÷ total budget. If budgets are missing, fall back to approved stages ÷ total stages.
+
+**DM17 — Schedule.** Optional `planned_start` / `planned_end` per stage. A stage not approved by `planned_end` shows "N days behind". No Gantt chart.
+
+**DM18 — Invites.** Owner invites by phone + role. Existing account → added immediately; otherwise the invite waits and is auto-accepted on signup with that number. Invites are sent by **SMS via Termii**, expire after 14 days, and can be cancelled by the owner.
+
+**DM19 — Document versions.** Re-uploading a document type creates a new version; older versions stay in its history.
+
+**DM20 — Expense categories.** Fixed: materials, labour, equipment, transport, professional fees, other. Optional free-text description.
+
+**DM21 — Naira only.** No USD display in MVP; add an approximate "≈ $" view if pilot owners ask.
+
+**DM22 — Only the contractor submits.** Contractor submits stages for approval. Everyone except viewers can post diary evidence; surveyors do checklists and notes.
+
+## Open
+None. Build order and SQL schema come next.
