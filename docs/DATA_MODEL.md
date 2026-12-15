@@ -36,7 +36,8 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 | checklist_item | project_id, stage_id, label, position | Copied from `default_stage` at project creation |
 | checklist_result | project_id, checklist_item_id, result (pass/fail/na), note, evidence_id, recorded_by | Fail requires note (photo from migration 3); creates issue (migration 4) |
 | default_stage | position, name, checklist[] | Server-only template data (12 stages) |
-| issue | stage_id, raised_by, title, status, checklist_result_id? | Flow in DM6 |
+| issue | project_id, stage_id, raised_by, title, description, status, checklist_result_id? | Flow in DM6; status server-set (DM30) |
+| issue_update | project_id, issue_id, action (resolve/close/reopen), note, evidence_id, author_id | Append-only; drives issue status (DM30) |
 | expense | stage_id, amount_kobo, category, description?, receipt_evidence_id?, recorded_by, reverses_id? | DM7, DM8, DM20 |
 | payment | project_id, stage_id?, amount_kobo, paid_to, recorded_by, contractor_status (pending/confirmed/disputed), reverses_id? | Contractor confirms (PRODUCT D34) |
 | document | project_id, type, version, file_path, uploaded_by | New upload of same type = new version (DM19); access via can_see_documents; views logged |
@@ -111,6 +112,8 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 **DM28 — Evidence files.** Private storage bucket `evidence`, path `<project_id>/<evidence_id>/<file>`, 50 MB limit, images and mp4/mov only. Members read; owner, contractor and surveyor upload; nobody overwrites or deletes. `distance_m` is computed from the project's pinned site (null until the site is pinned).
 
 **DM29 — One open submission per stage.** Submitting needs the stage `in_progress` and evidence from that stage, and moves it to `submitted`. Each submission is decided once; approve → `approved` (final), reject → `in_progress`.
+
+**DM30 — Issue status changes through issue_update.** Clients never edit `issue.status`. Each change is an append-only `issue_update` row: contractor `resolve` (open → resolved, evidence required), owner `close` (resolved → closed), owner `reopen` (resolved/closed → open, note required). A failed checklist result opens an issue automatically, titled with the checklist item. The "open issues" warning on the approval screen (DM6) is a plain count query in the app.
 
 ## Open
 None. Build order and SQL schema come next.
