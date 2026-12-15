@@ -42,8 +42,8 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 | expense | project_id, stage_id, amount_kobo, category, description?, receipt_evidence_id?, recorded_by, reverses_id?, reason? | Contractor only; DM7, DM8, DM20 |
 | payment | project_id, stage_id?, amount_kobo, paid_to, note, recorded_by, contractor_status (pending/confirmed/disputed), dispute_reason, responded_at, reverses_id?, reason? | Owner records; paid contractor answers once (PRODUCT D34) |
 | budget_alert | project_id, stage_id? (null = project), threshold (80/100), spent_kobo, budget_kobo | Server-written (DM9) |
-| document | project_id, type, version, file_path, uploaded_by | New upload of same type = new version (DM19); access via can_see_documents; views logged |
-| document_view | document_id, viewer_id, viewed_at | Append-only view log (PRODUCT D17) |
+| document | project_id, type, version, file_path, uploaded_by | Owner/contractor upload; version set by server (DM19, DM32) |
+| document_view | document_id, viewer_id, viewed_at | Written by `log_document_view()`; owner reads it (DM32) |
 | activity_event | project_id, actor_id, type, subject_id, payload | Written by DB triggers (DM12) |
 
 ## Decisions
@@ -123,6 +123,8 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 - The paid contractor answers a payment once: `confirmed`, or `disputed` with a reason. Reversals also wait for the contractor's answer.
 - Budget alerts fire once per threshold (stage 80/100 %, project 80 %); raising a budget does not re-arm them.
 - **Unaccounted money = confirmed payments − expenses** (pending and disputed payments are shown separately). The app computes the dashboard sums; there are no database views.
+
+**DM32 — Documents.** Owner and contractor upload; surveyor/viewer see documents only when granted (DM10). `type` is free text (the app suggests the five D15 types). Re-uploading a type adds the next version; older versions stay. Private `documents` bucket (PDF and images, 50 MB), path `<project_id>/<document_id>/<file>`. The view log is filled by `log_document_view()`, which the app calls before opening a file — a shortcut: storage downloads themselves are not logged. Upgrade to an Edge Function that logs and returns a signed URL if the log must be airtight.
 
 ## Open
 None. Build order and SQL schema come next.
