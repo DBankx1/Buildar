@@ -38,8 +38,10 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 | default_stage | position, name, checklist[] | Server-only template data (12 stages) |
 | issue | project_id, stage_id, raised_by, title, description, status, checklist_result_id? | Flow in DM6; status server-set (DM30) |
 | issue_update | project_id, issue_id, action (resolve/close/reopen), note, evidence_id, author_id | Append-only; drives issue status (DM30) |
-| expense | stage_id, amount_kobo, category, description?, receipt_evidence_id?, recorded_by, reverses_id? | DM7, DM8, DM20 |
-| payment | project_id, stage_id?, amount_kobo, paid_to, recorded_by, contractor_status (pending/confirmed/disputed), reverses_id? | Contractor confirms (PRODUCT D34) |
+| stage_budget | stage_id, project_id, amount_kobo | Owner edits; money-visible only |
+| expense | project_id, stage_id, amount_kobo, category, description?, receipt_evidence_id?, recorded_by, reverses_id?, reason? | Contractor only; DM7, DM8, DM20 |
+| payment | project_id, stage_id?, amount_kobo, paid_to, note, recorded_by, contractor_status (pending/confirmed/disputed), dispute_reason, responded_at, reverses_id?, reason? | Owner records; paid contractor answers once (PRODUCT D34) |
+| budget_alert | project_id, stage_id? (null = project), threshold (80/100), spent_kobo, budget_kobo | Server-written (DM9) |
 | document | project_id, type, version, file_path, uploaded_by | New upload of same type = new version (DM19); access via can_see_documents; views logged |
 | document_view | document_id, viewer_id, viewed_at | Append-only view log (PRODUCT D17) |
 | activity_event | project_id, actor_id, type, subject_id, payload | Written by DB triggers (DM12) |
@@ -114,6 +116,13 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 **DM29 — One open submission per stage.** Submitting needs the stage `in_progress` and evidence from that stage, and moves it to `submitted`. Each submission is decided once; approve → `approved` (final), reject → `in_progress`.
 
 **DM30 — Issue status changes through issue_update.** Clients never edit `issue.status`. Each change is an append-only `issue_update` row: contractor `resolve` (open → resolved, evidence required), owner `close` (resolved → closed), owner `reopen` (resolved/closed → open, note required). A failed checklist result opens an issue automatically, titled with the checklist item. The "open issues" warning on the approval screen (DM6) is a plain count query in the app.
+
+**DM31 — Money rules.**
+- Only the contractor records expenses; only the owner records payments, and only to someone who is (or was) a contractor on the project.
+- A reversal is a new row with `reverses_id` and a reason; the server copies the original and negates its amount. One reversal per row; reversals cannot be reversed.
+- The paid contractor answers a payment once: `confirmed`, or `disputed` with a reason. Reversals also wait for the contractor's answer.
+- Budget alerts fire once per threshold (stage 80/100 %, project 80 %); raising a budget does not re-arm them.
+- **Unaccounted money = confirmed payments − expenses** (pending and disputed payments are shown separately). The app computes the dashboard sums; there are no database views.
 
 ## Open
 None. Build order and SQL schema come next.
