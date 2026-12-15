@@ -56,12 +56,12 @@ select throws_ok($$ insert into checklist_result (project_id, checklist_item_id,
 select throws_ok($$ update checklist_result set result = 'fail' $$, '42501', null, 'checklist results are append-only');
 reset role;
 
--- ---- surveyor records a fail with a note
+-- ---- surveyor records a result (fail-with-photo is covered in evidence_test.sql)
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003"}', true);
 set local role authenticated;
 select lives_ok($$ insert into checklist_result (project_id, checklist_item_id, result, note)
-  select project_id, id, 'fail', 'East beacon missing' from checklist_item where label = 'Boundary beacons located and intact' $$,
-  'surveyor records a fail with a note');
+  select project_id, id, 'na', 'No beacons on this plot' from checklist_item where label = 'Boundary beacons located and intact' $$,
+  'surveyor records a result');
 reset role;
 
 -- ---- viewer

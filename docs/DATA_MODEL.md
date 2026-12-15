@@ -30,9 +30,9 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 | membership | user_id, project_id, role, can_see_money, can_see_documents, ended_at | One role per person per project |
 | invite | project_id, phone, role, invited_by, expires_at, accepted_at, cancelled_at | Sent by SMS; matched on signup (DM18) |
 | stage | project_id, name, position, status, planned_start, planned_end | Status machine in DM2; dates optional (DM17); budget lives in money tables (DM23) |
-| evidence | stage_id, author_id, media_path, original_path, kind (photo/video), lat, lng, accuracy_m, captured_at, distance_m, checklist_item_id? | Distance computed on server |
+| evidence | project_id, stage_id, author_id, media_path, original_path, kind (photo/video), lat, lng, accuracy_m, captured_at, distance_m, checklist_item_id?, note | GPS required; distance set by server (DM28) |
 | submission | stage_id, submitted_by, evidence_ids[], note | One per submit attempt |
-| decision | submission_id, decided_by, outcome (approved/rejected), reason | Reason required on reject |
+| decision | project_id, submission_id (unique), decided_by, outcome (approved/rejected), reason, evidence_id? | Reason required on reject; optional photo it points at |
 | checklist_item | project_id, stage_id, label, position | Copied from `default_stage` at project creation |
 | checklist_result | project_id, checklist_item_id, result (pass/fail/na), note, evidence_id, recorded_by | Fail requires note (photo from migration 3); creates issue (migration 4) |
 | default_stage | position, name, checklist[] | Server-only template data (12 stages) |
@@ -105,6 +105,12 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 **DM25 — project_id on every child row.** Child tables repeat `project_id` so offline sync can filter by project without joins. A composite foreign key `(parent_id, project_id)` stops rows being attached to the wrong project.
 
 **DM26 — Stage status is server-only.** Clients cannot write `status`; `start_stage()` and the migration 3 submit/decide functions change it, and a trigger enforces DM2's allowed transitions.
+
+**DM27 — Server columns are not client-writable.** Inserts use column-level grants that leave out `created_at` and `distance_m`, so clients cannot forge server time or distance (D33).
+
+**DM28 — Evidence files.** Private storage bucket `evidence`, path `<project_id>/<evidence_id>/<file>`, 50 MB limit, images and mp4/mov only. Members read; owner, contractor and surveyor upload; nobody overwrites or deletes. `distance_m` is computed from the project's pinned site (null until the site is pinned).
+
+**DM29 — One open submission per stage.** Submitting needs the stage `in_progress` and evidence from that stage, and moves it to `submitted`. Each submission is decided once; approve → `approved` (final), reject → `in_progress`.
 
 ## Open
 None. Build order and SQL schema come next.
