@@ -303,25 +303,32 @@
     "sms": {
       // Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
       // To block new signups only, set enable_signup = false under [auth] instead.
-      "enabled": false,
+      "enabled": true,
       // If enabled, users need to confirm their phone number before signing in.
       "enable_confirmations": false,
       // Template for sending OTP to users
-      "template": "Your code is {{ .Code }}",
+      "template": "Your Buildar verification code is {{ .Code }}. It expires in 10 minutes. Do not share it with anyone.",
       // Controls the minimum amount of time that must pass before sending another sms otp.
       "max_frequency": "5s",
 
       // Use pre-defined map of phone number to OTP for testing.
       // Keys are the phone number with country code and without the + prefix.
-      // "test_otp": {
-      //   "14152127777": "123456"
-      // },
+      // Local only: these numbers sign in with fixed codes and no text is sent. Kept apart from the
+      // 23480000000xx numbers in supabase/tests so local sign-ins never break the test suite.
+      "test_otp": {
+        "2349000000001": "123456",
+        "2349000000002": "123456",
+        "2349000000003": "123456",
+        "2349000000004": "123456"
+      },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+      // Placeholder only: the CLI disables phone login unless a provider is on. The send_sms hook
+      // below replaces it, so Twilio is never called. Local config only; the cloud uses the hook alone.
       "twilio": {
-        "enabled": false,
-        "account_sid": "",
-        "message_service_sid": "",
+        "enabled": true,
+        "account_sid": "placeholder",
+        "message_service_sid": "placeholder",
         // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
         "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
       }
@@ -334,6 +341,16 @@
     //   // Force log out if the user has been inactive longer than the specified duration.
     //   "inactivity_timeout": "8h"
     // },
+
+    // Send SMS hook: sign-in codes go out through our Termii function (supabase/functions/send-sms).
+    // Locally the test_otp numbers above never reach it. In the cloud, set the same hook in Auth > Hooks.
+    "hook": {
+      "send_sms": {
+        "enabled": true,
+        "uri": "http://host.docker.internal:54321/functions/v1/send-sms",
+        "secrets": "env(SEND_SMS_HOOK_SECRET)"
+      }
+    },
 
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
     // "hook": {
@@ -364,7 +381,7 @@
         "enroll_enabled": false,
         "verify_enabled": false,
         "otp_length": 6,
-        "template": "Your code is {{ .Code }}",
+        "template": "Your Buildar verification code is {{ .Code }}. It expires in 10 minutes. Do not share it with anyone.",
         "max_frequency": "5s"
       },
 
@@ -460,9 +477,13 @@
     // The Deno major version to use.
     "deno_version": 2,
 
-    // "secrets": {
-    //   "secret_key": "env(SECRET_VALUE)"
-    // },
+    // Local function secrets, read from supabase/.env (gitignored; see .env.example).
+    "secrets": {
+      "SEND_SMS_HOOK_SECRET": "env(SEND_SMS_HOOK_SECRET)",
+      "TERMII_API_KEY": "env(TERMII_API_KEY)",
+      "TERMII_BASE_URL": "env(TERMII_BASE_URL)",
+      "TERMII_SENDER_ID": "env(TERMII_SENDER_ID)"
+    },
   },
 
   "analytics": {
@@ -493,6 +514,14 @@
       // formatted with uppercase keywords, indent 2, max width 180, trailing commas,
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
+    }
+  },
+  "functions": {
+    "send-sms": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/send-sms/deno.json",
+      "entrypoint": "./functions/send-sms/index.ts"
     }
   }
 }

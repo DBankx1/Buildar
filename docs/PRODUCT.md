@@ -1,5 +1,7 @@
 # Buildar — Product Brief
 
+<!-- impeccable:product-schema 1 -->
+
 _Status: MVP scope agreed 2026-12-15 (after strategy handoff). Next: validate, then build per the 90-day plan._
 
 Where a later decision changes an earlier one, the earlier one is marked _Superseded_ or _Deferred_.
@@ -13,11 +15,54 @@ A project management app for the Nigerian construction pipeline — developers, 
 3. **Less communication time** — fewer calls, site visits and WhatsApp chases to get status.
 4. **Save money** — catch problems with the building early, before they become expensive rework.
 
+## Platform
+
+android
+
+The Expo app on Android is the MVP's main surface (D5). The Next.js owner dashboard is web and iOS comes later from the same code; give each its own record when design work starts on them.
+
 ## Users (initial list)
 - Developers
 - Site surveyors
 - Contractors
 - Builders
+
+The design persona is the **absentee owner** (D1, D30): a person paying for a build in another city or abroad, who needs to know where it stands and whether to release the next payment. Contractors, surveyors and viewers join because the owner invites them (D8).
+
+## Positioning
+**Proof an owner can trust from far away.** A WhatsApp group or a generic project tool can show photos, but it can't show that they were taken on site and on that day. In Buildar:
+- evidence is captured in-app only, stamped with GPS and server time (D2, D26, D33)
+- a stage counts only once the owner approves it (D2)
+- payments are confirmed by both sides (D34)
+
+Budget alerts and stage checklists support this edge; they are not the edge.
+
+## Operating Context
+- **Owners today:** they follow builds through WhatsApp photos, phone calls, relatives sent to the site, and occasional trips home. They often check in from another time zone.
+- **Contractors and surveyors on site:** cheap Android phones, bright sunlight, poor or costly data, and dusty hands. The app must work offline and catch up later (D13).
+- **Money:** paid outside the app, by bank transfer, in naira or dollars (D3, D14).
+- **Sign-in:** phone number and SMS code, with no email (D8).
+
+## Evidence on Hand
+- 3 interviews with real-estate financiers and builders (D29), all positive. No owner interviews yet.
+- `docs/Buildar-MVP-Concept.pdf`: the concept and field-research document.
+- Logo kit in `docs/logo/`.
+- None of the following exist yet: testimonials, pilot results, customer logos, usage numbers, competitor research. Don't invent them.
+
+## Product Principles
+1. **Proof over claims.** Every status the owner sees traces back to evidence or an approval, never to someone's word.
+2. **The owner decides.** Nothing moves forward, and no money is marked as paid, without the owner's action and the contractor's confirmation.
+3. **Built for the site, not the office.** It must work offline, on cheap phones, in sunlight, in plain English.
+4. **Flag, don't block.** Suspicious evidence (far from the site, late upload) is shown to the owner rather than refused (D26, D33).
+5. **Lean first.** Keep to the D37 scope until paying pilots prove demand (D28).
+
+## Accessibility & Inclusion
+WCAG 2.2 AA plus site needs:
+- 4.5:1 contrast for text
+- 48 dp touch targets
+- layouts that hold at large system font sizes
+- plain English for second-language readers (DESIGN UI16)
+- readable in bright sunlight
 
 ## Decisions
 

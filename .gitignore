@@ -1,1 +1,26 @@
 .DS_Store
+
+# Secrets, anywhere in the repo (the .example files stay tracked)
+.env
+.env.local
+.env.*.local
+.env.keys
+*.pem
+
+# Dependencies and build output, anywhere
+node_modules/
+dist/
+*.tsbuildinfo
+__pycache__/
+
+# Logs
+*.log
+npm-debug.*
+
+# Editor and Claude per-person settings
+*.local.json
+.idea/
+
+# Impeccable working files (mocks/, review/ and questions/ ignore themselves)
+.impeccable/decision-*.json
+.impeccable/config.local.json
