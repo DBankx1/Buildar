@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
 import { ErrorLine, Field, Note } from "@/components/auth-controls";
 import { Crossfade, EASE_OUT_FN } from "@/components/motion";
+import { Bone, Skeleton, TextBone } from "@/components/skeleton";
 import { mapImage, newSession, place, suggest, type Place, type Suggestion } from "@/lib/places";
 import { setup as t } from "@/strings";
 import { color, radius, type } from "@/theme";
@@ -63,7 +64,8 @@ export function SiteSearch({ picked, onPick, onSearching }: {
       <Animated.View layout={LinearTransition.duration(240).easing(EASE_OUT_FN)} style={styles.box}>
         <Field value={query} onChangeText={search} placeholder={t.sitePlaceholder} accessibilityLabel={t.siteLabel}
           accessibilityHint={t.siteBody} autoCapitalize="words" autoCorrect={false} autoFocus={!picked} />
-        {looking && <ActivityIndicator color={color.purple} style={styles.looking} accessibilityLabel="Loading" />}
+        {/* Results already shown stay while newer ones load, so the list does not flicker as you type. */}
+        {looking && !results && <SuggestionsSkeleton />}
         {results && <Suggestions results={results} onChoose={choose} />}
         {picked && <SiteMap site={picked} />}
       </Animated.View>
@@ -90,7 +92,20 @@ function Suggestions({ results, onChoose }: { results: Suggestion[]; onChoose: (
   );
 }
 
-// Google's point for the picked address; the spinner crossfades into the map (UI19 rule 3).
+function SuggestionsSkeleton() {
+  return (
+    <Skeleton style={styles.results}>
+      {[0, 1, 2].map((i) => (
+        <View key={i} style={styles.result}>
+          <TextBone size={15} w="55%" />
+          <TextBone size={13} w="80%" />
+        </View>
+      ))}
+    </Skeleton>
+  );
+}
+
+// Google's point for the picked address; the skeleton crossfades into the map (UI19 rule 3).
 function SiteMap({ site }: { site: Place }) {
   const [image, setImage] = useState<{ for: Place; uri: string | null }>();
   useEffect(() => {
@@ -102,7 +117,7 @@ function SiteMap({ site }: { site: Place }) {
 
   return (
     <Crossfade active={uri ? "map" : "wait"} from={0.96} style={styles.map} items={{
-      wait: <ActivityIndicator color={color.purple} accessibilityLabel="Loading map" />,
+      wait: <Skeleton style={StyleSheet.absoluteFill}><Bone h="100%" r={0} /></Skeleton>,
       // `alt` for Android and iOS; react-native-web reads only accessibilityLabel.
       map: uri && <Image source={{ uri }} alt={t.siteMapLabel(site.address)} accessible accessibilityRole="image"
         accessibilityLabel={t.siteMapLabel(site.address)} style={StyleSheet.absoluteFill} resizeMode="cover" />,
@@ -113,7 +128,6 @@ function SiteMap({ site }: { site: Place }) {
 const styles = StyleSheet.create({
   stack: { gap: 12 },
   box: { backgroundColor: color.white, borderRadius: radius, overflow: "hidden" },
-  looking: { paddingVertical: 12 },
   results: { borderTopWidth: 1, borderTopColor: color.line },
   result: { minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: color.line, justifyContent: "center" },
   resultPressed: { backgroundColor: color.concrete },

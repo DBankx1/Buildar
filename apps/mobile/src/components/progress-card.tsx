@@ -1,7 +1,8 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Chip } from "@/components/chip";
 import { Pulse } from "@/components/motion";
-import { StageCourse } from "@/components/stage-course";
+import { Bone, TextBone } from "@/components/skeleton";
+import { CourseSkeleton, StageCourse } from "@/components/stage-course";
 import type { StageStatus } from "@/lib/progress";
 import { dash as t } from "@/strings";
 import { card, color } from "@/theme";
@@ -34,6 +35,22 @@ export function ProgressCard({ stage, line, waiting, statuses, courseLabel, firs
         <Text style={styles.small} numberOfLines={1}>{last}</Text>
       </View>
     </Pulse>
+  );
+}
+
+export function ProgressCardSkeleton() {
+  return (
+    <View style={[card, styles.card]}>
+      <View style={styles.row}>
+        <View style={styles.grow}>
+          <TextBone size={20} w="60%" />
+          <TextBone size={13} w="45%" />
+        </View>
+        <Bone w={96} h={28} r={14} />
+      </View>
+      <CourseSkeleton large />
+      <TextBone size={12} w="80%" />
+    </View>
   );
 }
 

@@ -1,13 +1,15 @@
 import { StatusBar } from "expo-status-bar";
-import type { ReactElement } from "react";
+import { Fragment, type ReactElement } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { DashError, DashLoading } from "@/components/dash-states";
+import { DashError } from "@/components/dash-states";
+import { Skeleton } from "@/components/skeleton";
 import { dash } from "@/strings";
 import { color, screen } from "@/theme";
 
 // A list tab under the floating bar (Updates, Team): title, then rows, with loading, error and empty states.
-export function TabPage<T extends { id: string }>({ title, items, failed, failedText, emptyText, onRetry, renderItem }: {
+// While loading, the title is real and `placeholder` (a row skeleton) fills the list.
+export function TabPage<T extends { id: string }>({ title, items, failed, failedText, emptyText, onRetry, renderItem, placeholder }: {
   title: string;
   items: T[] | undefined;
   failed: boolean;
@@ -15,20 +17,23 @@ export function TabPage<T extends { id: string }>({ title, items, failed, failed
   emptyText: string;
   onRetry: () => void;
   renderItem: (item: T, index: number) => ReactElement;
+  placeholder: ReactElement;
 }) {
   const insets = useSafeAreaInsets();
-  if (!items) return failed ? <DashError message={failedText} retry={dash.tryAgain} onRetry={onRetry} /> : <DashLoading />;
+  if (!items && failed) return <DashError message={failedText} retry={dash.tryAgain} onRetry={onRetry} />;
   return (
     <View style={screen}>
       <StatusBar style="dark" />
       <FlatList
-        data={items}
+        data={items ?? []}
         keyExtractor={(item) => item.id}
         renderItem={({ item, index }) => renderItem(item, index)}
         contentContainerStyle={[styles.list, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 120 }]}
         ItemSeparatorComponent={Gap}
         ListHeaderComponent={<Text style={styles.title} accessibilityRole="header">{title}</Text>}
-        ListEmptyComponent={<Text style={styles.empty}>{emptyText}</Text>}
+        ListEmptyComponent={items
+          ? <Text style={styles.empty}>{emptyText}</Text>
+          : <Skeleton style={styles.rows}>{Array.from({ length: 6 }, (_, i) => <Fragment key={i}>{placeholder}</Fragment>)}</Skeleton>}
       />
     </View>
   );
@@ -41,4 +46,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 30, fontWeight: "800", color: color.ink, letterSpacing: -0.6, marginBottom: 20 },
   empty: { fontSize: 15, lineHeight: 22, color: color.cement },
   gap: { height: 10 },
+  rows: { gap: 10 },
 });

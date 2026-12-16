@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Placeholder: an unfinished building">
+  <!-- Stand-in for a project with no site photos yet: flat grey line drawing, so it never passes for a real photo.
+       Drawn inside the middle 480 x 440, which survives cropping to a 350 x 200 card and a 390 x 420 hero. -->
+  <rect width="800" height="600" fill="#7E7B88"/>
+  <g fill="none" stroke="#A29FAC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- ground -->
+    <path d="M60 470H740"/>
+    <!-- ground floor blockwork, a door and a window opening -->
+    <rect x="250" y="370" width="300" height="100"/>
+    <path d="M250 395H300M340 395H420M490 395H550M250 420H300M340 420H420M490 420H550M250 445H300M340 445H550"/>
+    <path d="M275 370V395M380 370V395M520 370V395M325 395V420M380 420V445M290 445V470M410 445V470M505 445V470"/>
+    <rect x="300" y="395" width="40" height="75" fill="#7E7B88"/>
+    <rect x="420" y="388" width="70" height="44" fill="#7E7B88"/>
+    <!-- first floor slab -->
+    <path d="M238 364H562"/>
+    <!-- columns going up, rebar sticking out of the tops -->
+    <path d="M255 364V282M345 364V282M455 364V282M545 364V282"/>
+    <path d="M251 282V258M259 282V262M341 282V260M349 282V256M451 282V258M459 282V262M541 282V260M549 282V256" stroke-width="3"/>
+    <!-- half a course of blocks between the first two columns -->
+    <path d="M255 340H345M255 316H345M300 340V364M278 316V340M322 316V340"/>
+    <!-- scaffold on the right: standards, ledgers, braces and a board -->
+    <path d="M580 470V236M640 470V236"/>
+    <path d="M570 420H650M570 360H650M570 300H650M570 244H650"/>
+    <path d="M580 470L640 420M580 420L640 360M580 360L640 300M580 300L640 244" stroke-width="3"/>
+    <path d="M566 296H654" stroke-width="8"/>
+    <!-- a stack of blocks waiting on the left -->
+    <path d="M140 470V446H210V470M150 446V422H200V446M175 422V446M163 446V470M187 446V470"/>
+  </g>
+  <!-- what is still to come is dashed, as on the stage blocks -->
+  <path d="M238 282H562M238 282L400 172L562 282" fill="none" stroke="#95929F" stroke-width="4" stroke-dasharray="14 12" stroke-linecap="round"/>
+</svg>

@@ -3,6 +3,7 @@ import { Check, MapPin } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, type SharedValue } from "react-native-reanimated";
 import { Chip } from "@/components/chip";
+import { SitePlaceholder } from "@/components/site-placeholder";
 import { color, photoFade } from "@/theme";
 
 export const HERO_HEIGHT = 420;
@@ -23,7 +24,7 @@ export function ProjectHero({ photoUrl, photoLabel, scrollY }: { photoUrl: strin
         {photoUrl
           ? <Image source={photoUrl} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} alt={photoLabel}
               accessible accessibilityRole="image" accessibilityLabel={photoLabel} />
-          : <View style={[StyleSheet.absoluteFill, styles.noPhoto]} />}
+          : <SitePlaceholder label={photoLabel} />}
       </Animated.View>
       <View style={[StyleSheet.absoluteFill, styles.fade]} />
     </View>
@@ -49,7 +50,6 @@ export function HeroTitle({ name, address, stamp }: { name: string; address: str
 const styles = StyleSheet.create({
   hero: { position: "absolute", top: 0, left: 0, right: 0, height: HERO_HEIGHT, overflow: "hidden" },
   origin: { transformOrigin: "top" },
-  noPhoto: { backgroundColor: color.purple },
   fade: { experimental_backgroundImage: photoFade },
   title: { paddingHorizontal: 20, gap: 8 },
   name: { color: color.white, fontSize: 28, fontWeight: "700", letterSpacing: -0.6, lineHeight: 32 },

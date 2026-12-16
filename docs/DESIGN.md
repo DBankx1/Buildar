@@ -69,6 +69,8 @@ Not yet checked on a phone in sunlight. Live tuning sheet: `docs/palette.html`.
 ### UI10 — Shape and spacing
 Slightly rounded corners (8–12px), roomy spacing, flat cards with thin borders and no heavy shadows. It looks calm without being playful, and draws fast on cheap phones.
 
+**Loading is a skeleton, never a spinner.** While data loads, a screen shows its own layout in pulsing bones (`src/components/skeleton.tsx`): real titles stay, only the data is stood in for. Each card or row exports its skeleton beside it, built on its own styles (`ProjectCardSkeleton`, `FeedRowSkeleton`…), and whole screens compose them (`screen-skeletons.tsx`). Spinners remain only inside a button while its action runs.
+
 ### UI11 — Mobile navigation
 One floating bar at the bottom, on a soft lilac-to-peach ground with frosted white cards (prototype: `.impeccable/mocks/dash/glass.html`, chosen Dec 2026). The bar changes what it holds instead of being replaced: its contents crossfade with scale and blur (UI19 rules 2 and 3).
 - **Home (the project list):** Home, Updates, a raised round **Review** button in the centre with a count of submissions waiting, Team, You. Home always shows, even with one project, because it holds the "needs you" banner. For a contractor the centre button becomes the camera.
@@ -96,6 +98,8 @@ Evidence photos and videos are shown large, with a strip showing the **server ti
 - **Further away:** it shows the distance in amber, for example "Taken 2.3 km from site".
 
 This makes the hard-to-fake part visible without the owner reading any data (PRODUCT D31, D33).
+
+**No photos yet:** a project card or hero with no site photos shows a flat grey line drawing of an unfinished building, with the "No site photos yet" chip, so it can never pass for evidence. The first time placeholders appear in a session, the drawing rises from the ground (a cover of its grey slides up, 900 ms). It is an app file in the public `app-assets` bucket (source in `supabase/assets/app-assets/`), not a user file.
 
 ### UI15 — Mockups before code
 Before any app screens are built, clickable mockups of three screens are made as a web page to open on a phone:

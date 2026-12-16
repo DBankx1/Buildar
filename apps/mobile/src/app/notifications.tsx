@@ -1,9 +1,10 @@
 import { router } from "expo-router";
 import { Eye, TriangleAlert, Wallet, type LucideIcon } from "lucide-react-native";
 import { useCallback } from "react";
-import { ActivityIndicator, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { DashError } from "@/components/dash-states";
-import { FeedRow } from "@/components/feed-row";
+import { FeedRow, FeedRowSkeleton } from "@/components/feed-row";
+import { Skeleton } from "@/components/skeleton";
 import { SubPage } from "@/components/sub-page";
 import { useAuth } from "@/lib/auth";
 import { listProjects, type ProjectSummary } from "@/lib/dashboard";
@@ -35,7 +36,7 @@ export default function Notifications() {
 
   return (
     <SubPage title={t.title}>
-      {!notices && <ActivityIndicator color={color.purple} />}
+      {!notices && <Skeleton style={styles.rows}>{[0, 1, 2].map((i) => <FeedRowSkeleton key={i} />)}</Skeleton>}
       {notices?.length === 0 && <Text style={styles.empty}>{t.empty}</Text>}
       {notices?.map((n) => <FeedRow key={n.key} Icon={n.Icon} tone={n.tone} text={n.text} meta={n.project} onPress={n.open} />)}
     </SubPage>
@@ -43,5 +44,6 @@ export default function Notifications() {
 }
 
 const styles = StyleSheet.create({
+  rows: { gap: 14 },
   empty: { fontSize: 15, lineHeight: 22, color: color.cement },
 });

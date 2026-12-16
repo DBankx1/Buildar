@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { tintFor } from "@/components/faces";
+import { Bone, TextBone } from "@/components/skeleton";
 import { card, color } from "@/theme";
 
 // Someone on your projects, and what they are on each.
@@ -11,6 +12,18 @@ export function PersonRow({ name, detail, index }: { name: string; detail: strin
       <View style={styles.text}>
         <Text style={styles.name}>{name}</Text>
         <Text style={styles.detail}>{detail}</Text>
+      </View>
+    </View>
+  );
+}
+
+export function PersonRowSkeleton() {
+  return (
+    <View style={[card, styles.row]}>
+      <Bone w={44} h={44} r={22} />
+      <View style={styles.text}>
+        <TextBone size={16} w="50%" />
+        <TextBone size={13} w="70%" />
       </View>
     </View>
   );

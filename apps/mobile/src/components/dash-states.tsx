@@ -1,16 +1,9 @@
 import { RotateCw } from "lucide-react-native";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { Press } from "@/components/motion";
 import { color, radius, screen } from "@/theme";
 
-// Loading and failed states for the dashboard screens, on the same ground.
-export function DashLoading() {
-  return (
-    <View style={[screen, styles.center]} accessibilityRole="progressbar" accessibilityLabel="Loading">
-      <ActivityIndicator color={color.purple} />
-    </View>
-  );
-}
+// The failed state for the dashboard screens, on the same ground. Loading is a skeleton of each screen.
 
 export function DashError({ message, retry, onRetry }: { message: string; retry: string; onRetry: () => void }) {
   return (

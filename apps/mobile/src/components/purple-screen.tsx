@@ -1,6 +1,6 @@
 import { StatusBar } from "expo-status-bar";
 import type { ReactNode } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { color } from "@/theme";
 
@@ -21,19 +21,10 @@ export function PurpleScreen({ children, contentStyle, columnStyle }: {
   );
 }
 
-export function LoadingScreen() {
-  return (
-    <View style={[styles.screen, styles.center]} accessibilityLabel="Loading" accessibilityRole="progressbar">
-      <StatusBar style="light" />
-      <ActivityIndicator color={color.white} />
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.purple },
   flex: { flex: 1 },
-  center: { alignItems: "center", justifyContent: "center" },
   content: { flexGrow: 1 },
   column: { width: "100%", alignSelf: "center" },
 });

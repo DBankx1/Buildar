@@ -6,7 +6,8 @@ import { StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedReaction, useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { DashError, DashLoading } from "@/components/dash-states";
+import { DashError } from "@/components/dash-states";
+import { ProjectSkeleton } from "@/components/screen-skeletons";
 import { FloatingBar, type BarItem } from "@/components/floating-bar";
 import { IssueRow } from "@/components/issue-row";
 import { MoneyCard } from "@/components/money-card";
@@ -62,7 +63,7 @@ export default function Project() {
   // The status bar turns dark once the frosted bar covers the photo; React hears only the crossing.
   useAnimatedReaction(() => scrollY.get() > SOLID_AT - 20, (now, before) => { if (now !== before) scheduleOnRN(setSolid, now); });
 
-  if (!data) return failed ? <DashError message={t.loadFailed} retry={t.tryAgain} onRetry={load} /> : <DashLoading />;
+  if (!data) return failed ? <DashError message={t.loadFailed} retry={t.tryAgain} onRetry={load} /> : <ProjectSkeleton />;
 
   const { project: p, recent, review } = data;
   const at = progress(p.stages);
@@ -86,7 +87,7 @@ export default function Project() {
   return (
     <View style={screen}>
       <StatusBar style={solid ? "dark" : "light"} />
-      <ProjectHero photoUrl={p.photo?.url ?? null} photoLabel={newest ? t.heroPhoto(when(newest.takenAt)) : ""} scrollY={scrollY} />
+      <ProjectHero photoUrl={p.photo?.url ?? null} photoLabel={newest ? t.heroPhoto(when(newest.takenAt)) : t.noPhotos} scrollY={scrollY} />
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}

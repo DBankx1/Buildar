@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
 import { Press } from "@/components/motion";
+import { Bone, TextBone } from "@/components/skeleton";
 import { card, color } from "@/theme";
 
 const TONE = {
@@ -23,6 +24,18 @@ export function FeedRow({ Icon, tone, text, meta, onPress }: {
         <Text style={styles.meta}>{meta}</Text>
       </View>
     </Press>
+  );
+}
+
+export function FeedRowSkeleton() {
+  return (
+    <View style={[card, styles.row]}>
+      <Bone w={40} h={40} r={12} />
+      <View style={styles.text}>
+        <TextBone size={15} w="85%" />
+        <TextBone size={13} w="45%" />
+      </View>
+    </View>
   );
 }
 

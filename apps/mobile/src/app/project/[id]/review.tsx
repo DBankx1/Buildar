@@ -5,6 +5,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from
 import Animated, { LinearTransition, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Checklist } from "@/components/checklist";
+import { ReviewSkeleton } from "@/components/screen-skeletons";
 import { Crossfade, EASE_OUT_FN, Press } from "@/components/motion";
 import { ReviewPhotos } from "@/components/review-photos";
 import { authMessage } from "@/lib/auth";
@@ -33,7 +34,7 @@ export default function ReviewSheet() {
   }, [id]);
 
   if (review === undefined) {
-    return <View style={[styles.sheet, styles.center]}>{error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : <ActivityIndicator color={color.purple} />}</View>;
+    return error ? <View style={[styles.sheet, styles.center]}><Text style={styles.error} accessibilityRole="alert">{error}</Text></View> : <ReviewSkeleton />;
   }
   if (!review) return <View style={[styles.sheet, styles.center]}><Text style={styles.muted}>{t.nothingToReview}</Text></View>;
 

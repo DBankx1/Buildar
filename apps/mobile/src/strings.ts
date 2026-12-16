@@ -105,6 +105,7 @@ export const setup = {
 // Owner home and project dashboard (DESIGN UI11, UI12, UI14).
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const dash = {
+  loading: "Loading",
   morning: "Good morning",
   afternoon: "Good afternoon",
   evening: "Good evening",

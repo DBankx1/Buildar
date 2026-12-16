@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BackHandler, StyleSheet, View } from "react-native";
 import { AboutYouForm } from "@/components/about-you-form";
 import { ErrorLine, Field, Label, MainButton } from "@/components/auth-controls";
-import { LoadingScreen } from "@/components/purple-screen";
+import { FormSkeleton } from "@/components/screen-skeletons";
 import { SetupScreen } from "@/components/setup-screen";
 import { SiteSearch } from "@/components/site-search";
 import { TeamCard, type Row } from "@/components/team-card";
@@ -84,7 +84,7 @@ export default function NewProject() {
     return run(async () => setProjectId(await saveProject(projectId, projectName, site)), Step.Invite);
   }
 
-  if (first === undefined) return <LoadingScreen />;
+  if (first === undefined) return <FormSkeleton />;
 
   const rows: Row[] = [
     row(t.rowProject, projectName.trim(), Step.Name, step, go),

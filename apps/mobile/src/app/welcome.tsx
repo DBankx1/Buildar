@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { ErrorLine, MainButton } from "@/components/auth-controls";
 import { Reveal } from "@/components/motion";
-import { LoadingScreen } from "@/components/purple-screen";
+import { FormSkeleton } from "@/components/screen-skeletons";
 import { SetupScreen } from "@/components/setup-screen";
 import { TeamCard, type Row } from "@/components/team-card";
 import { authMessage, useAuth } from "@/lib/auth";
@@ -22,7 +22,7 @@ export default function Welcome() {
     loadInvite(userId).then(setInvite, (e) => { setError(authMessage(e)); setInvite(null); });
   }, [userId]);
 
-  if (invite === undefined) return <LoadingScreen />;
+  if (invite === undefined) return <FormSkeleton />;
 
   const project = invite?.project;
   const owner = project?.owner?.name ?? "The owner";

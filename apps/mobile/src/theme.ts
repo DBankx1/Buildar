@@ -28,6 +28,7 @@ export const color = {
   outlineYellow: "rgba(243,179,62,0.6)",
   // Dashboard (DESIGN UI11): frosted cards on a soft ground, dark glass over photos.
   ground: "#F4F2F6",
+  placeholder: "#7E7B88", // the ground of app-assets/placeholders/site-v1.svg; keep them the same
   glass: "rgba(255,255,255,0.8)",
   glassLine: "rgba(255,255,255,0.95)",
   onPhoto: "rgba(29,22,48,0.5)", // stamps and buttons over a photo
@@ -40,6 +41,8 @@ export const color = {
   blockEmpty: "rgba(51,0,114,0.07)",
   blockLine: "rgba(51,0,114,0.25)",
   pill: "rgba(51,0,114,0.09)",
+  bone: "rgba(51,0,114,0.12)", // skeletons on the light ground and cards
+  bonePurple: "rgba(255,255,255,0.2)", // skeletons on purple
   askBg: "#FFF6F0",
   askLine: "#F6D2BA",
 };

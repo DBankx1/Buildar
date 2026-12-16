@@ -4,7 +4,9 @@ import { StyleSheet, Text, View } from "react-native";
 import { Chip } from "@/components/chip";
 import { Faces } from "@/components/faces";
 import { Press } from "@/components/motion";
-import { StageCourse } from "@/components/stage-course";
+import { CourseSkeleton, StageCourse } from "@/components/stage-course";
+import { SitePlaceholder } from "@/components/site-placeholder";
+import { Bone, TextBone } from "@/components/skeleton";
 import type { StageStatus } from "@/lib/progress";
 import { dash as t } from "@/strings";
 import { cardFade, color, shadow } from "@/theme";
@@ -31,7 +33,7 @@ export function ProjectCard(p: {
       <View style={styles.photo}>
         {p.photoUrl
           ? <Image source={p.photoUrl} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} alt="" />
-          : <View style={[StyleSheet.absoluteFill, styles.noPhoto]} />}
+          : <SitePlaceholder />}
         <View style={[StyleSheet.absoluteFill, styles.fade]} />
         <View style={styles.chips}>
           <Chip tone="photo">{p.photoWhen ? t.photosAt(p.photoWhen) : t.noPhotos}</Chip>
@@ -67,10 +69,32 @@ export function ProjectCard(p: {
   );
 }
 
+// The card while projects load, on the card's own frame. Use inside a <Skeleton>.
+export function ProjectCardSkeleton() {
+  return (
+    <View style={styles.card}>
+      <Bone h={200} r={0} />
+      <View style={styles.body}>
+        <View style={styles.row}>
+          <View style={styles.grow}>
+            <TextBone size={16} w="55%" />
+            <TextBone size={13} w="40%" />
+          </View>
+          <Bone w={52} h={30} />
+        </View>
+        <CourseSkeleton />
+        <View style={[styles.row, styles.foot]}>
+          <TextBone size={13} w="45%" />
+          <Bone w={28} h={28} r={14} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { borderRadius: 26, overflow: "hidden", backgroundColor: color.white, boxShadow: shadow },
   photo: { minHeight: 200, justifyContent: "space-between" },
-  noPhoto: { backgroundColor: color.purple },
   fade: { experimental_backgroundImage: cardFade },
   chips: { flexDirection: "row", justifyContent: "space-between", gap: 8, padding: 14 },
   name: { padding: 18, paddingTop: 0, gap: 4 },

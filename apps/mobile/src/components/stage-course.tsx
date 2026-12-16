@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { EASE_OUT } from "@/components/motion";
+import { Bone } from "@/components/skeleton";
 import type { StageStatus } from "@/lib/progress";
 import { color, shadowOrange } from "@/theme";
 
@@ -47,6 +48,15 @@ export function StageCourse({ statuses, label, large = false, build = false }: {
   );
 }
 
+// The course while stages load: twelve flat blocks, the usual count (DATA_MODEL template).
+export function CourseSkeleton({ large = false }: { large?: boolean }) {
+  return (
+    <View style={[styles.row, large && styles.rowLarge]}>
+      {Array.from({ length: 12 }, (_, i) => <Bone key={i} h={large ? 22 : 14} r={large ? 6 : 4} style={styles.grow} />)}
+    </View>
+  );
+}
+
 const look = StyleSheet.create({
   approved: { backgroundColor: color.purple, borderColor: color.purple, borderStyle: "solid" },
   submitted: { backgroundColor: color.orange, borderColor: color.orange, borderStyle: "solid", boxShadow: shadowOrange },
@@ -59,4 +69,5 @@ const styles = StyleSheet.create({
   rowLarge: { gap: 5, height: 42, paddingTop: 14 },
   block: { flex: 1, height: 14, borderRadius: 4, borderWidth: 1.5 },
   blockLarge: { height: 22, borderRadius: 6 },
+  grow: { flex: 1 }, // flex basis 0 wins over the bone's width
 });

@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { Camera, Layers, TriangleAlert, Users, Wallet } from "lucide-react-native";
-import { FeedRow } from "@/components/feed-row";
+import { FeedRow, FeedRowSkeleton } from "@/components/feed-row";
 import { TabPage } from "@/components/tab-page";
 import { listUpdates } from "@/lib/activity";
 import { when } from "@/lib/progress";
@@ -15,6 +15,7 @@ export default function Updates() {
   const { data, failed, retry } = useOnFocus(listUpdates);
   return (
     <TabPage
+      placeholder={<FeedRowSkeleton />}
       title={t.title}
       items={data}
       failed={failed}

@@ -1,0 +1,111 @@
+import { StatusBar } from "expo-status-bar";
+import { StyleSheet, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { ProgressCardSkeleton } from "@/components/progress-card";
+import { HERO_HEIGHT } from "@/components/project-hero";
+import { ProjectCardSkeleton } from "@/components/project-card";
+import { Bone, Skeleton, TextBone } from "@/components/skeleton";
+import { color, radius, screen, shadowUp } from "@/theme";
+
+// Whole-screen skeletons, laid out on the same spacing as the screens they stand in for.
+
+export function HomeSkeleton() {
+  const insets = useSafeAreaInsets();
+  return (
+    <Skeleton style={[screen, styles.page, { paddingTop: insets.top + 12 }]}>
+      <StatusBar style="dark" />
+      <View style={styles.hello}>
+        <Bone w={48} h={48} r={24} />
+        <View style={styles.grow}>
+          <TextBone size={13} w="30%" />
+          <TextBone size={22} w="55%" />
+        </View>
+        <Bone w={48} h={48} r={24} />
+      </View>
+      <View style={styles.heading}>
+        <TextBone size={18} w="35%" />
+      </View>
+      <View style={styles.cards}>
+        <ProjectCardSkeleton />
+        <ProjectCardSkeleton />
+      </View>
+    </Skeleton>
+  );
+}
+
+export function ProjectSkeleton() {
+  const insets = useSafeAreaInsets();
+  return (
+    <Skeleton style={screen}>
+      <StatusBar style="dark" />
+      <Bone h={HERO_HEIGHT} r={0} style={styles.hero} />
+      <View style={[styles.title, { paddingTop: insets.top + HERO_HEIGHT - 240 }]}>
+        <TextBone size={28} w="60%" />
+        <TextBone size={14} w="75%" />
+      </View>
+      <View style={styles.sheet}>
+        <ProgressCardSkeleton />
+        <Bone h={150} r={24} />
+      </View>
+    </Skeleton>
+  );
+}
+
+export function ReviewSkeleton() {
+  return (
+    <Skeleton style={styles.review}>
+      <View style={styles.reviewHead}>
+        <TextBone size={22} w="70%" />
+        <TextBone size={13} w="50%" />
+      </View>
+      <View style={styles.inset}><Bone h={340} r={24} /></View>
+      <View style={styles.reviewHead}>
+        <TextBone size={15} lines={3} />
+      </View>
+      <View style={[styles.inset, styles.actions]}>
+        <Bone h={52} r={16} style={styles.grow} />
+        <Bone h={52} r={16} style={styles.grow} />
+      </View>
+    </Skeleton>
+  );
+}
+
+// Sign-in, setup and account forms on purple: a heading, three labelled fields and the main button.
+export function FormSkeleton() {
+  return (
+    <SafeAreaView style={styles.purple}>
+      <StatusBar style="light" />
+      <Skeleton tone="purple" style={styles.form}>
+        <TextBone size={22} w="60%" />
+        <TextBone size={15} lines={2} />
+        {Array.from({ length: 3 }, (_, i) => (
+          <View key={i} style={styles.field}>
+            <TextBone size={13} w="30%" />
+            <Bone h={56} r={radius} />
+          </View>
+        ))}
+        <Bone h={56} r={radius} style={styles.button} />
+      </Skeleton>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { paddingHorizontal: 20, gap: 22 },
+  hello: { flexDirection: "row", alignItems: "center", gap: 12 },
+  grow: { flex: 1 },
+  heading: { marginTop: 4 },
+  cards: { gap: 14 },
+  hero: { position: "absolute", top: 0, left: 0 },
+  title: { paddingHorizontal: 20, gap: 4 },
+  sheet: { marginTop: 22, borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingTop: 16, paddingHorizontal: 20, gap: 14,
+    flex: 1, backgroundColor: color.ground, boxShadow: shadowUp },
+  review: { flex: 1, backgroundColor: color.ground, paddingTop: 20, gap: 16 },
+  reviewHead: { paddingHorizontal: 20 },
+  inset: { marginHorizontal: 20 },
+  actions: { flexDirection: "row", gap: 10, marginTop: "auto", marginBottom: 32 },
+  purple: { flex: 1, backgroundColor: color.purple },
+  form: { padding: 24, gap: 14 },
+  field: { gap: 6 },
+  button: { marginTop: 10 },
+});

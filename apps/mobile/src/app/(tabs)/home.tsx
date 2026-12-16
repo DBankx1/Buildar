@@ -4,7 +4,8 @@ import { Plus } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { DashError, DashLoading } from "@/components/dash-states";
+import { DashError } from "@/components/dash-states";
+import { HomeSkeleton } from "@/components/screen-skeletons";
 import { Press } from "@/components/motion";
 import { NeedsBanner } from "@/components/needs-banner";
 import { BellButton } from "@/components/bell-button";
@@ -34,7 +35,7 @@ export default function Home() {
   }, [me]);
   useFocusEffect(load); // refresh on coming back, e.g. after approving a stage
 
-  if (!projects) return failed ? <DashError message={t.loadFailed} retry={t.tryAgain} onRetry={load} /> : <DashLoading />;
+  if (!projects) return failed ? <DashError message={t.loadFailed} retry={t.tryAgain} onRetry={load} /> : <HomeSkeleton />;
   if (!projects.length) return <Redirect href="/new-project" />; // no project yet: set one up
 
   const open = (id: string) => router.push({ pathname: "/project/[id]", params: { id } });

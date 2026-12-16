@@ -5,7 +5,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { AboutYouForm } from "@/components/about-you-form";
 import { ErrorLine, Field, Label, MainButton, Note } from "@/components/auth-controls";
 import { Press } from "@/components/motion";
-import { LoadingScreen, PurpleScreen } from "@/components/purple-screen";
+import { PurpleScreen } from "@/components/purple-screen";
+import { FormSkeleton } from "@/components/screen-skeletons";
 import { authMessage, useAuth } from "@/lib/auth";
 import { detailsError, loadOwnerDetails, saveOwnerDetails, type OwnerDetails } from "@/lib/owner";
 import { showPhone } from "@/lib/phone";
@@ -29,7 +30,7 @@ export default function Account() {
 
   // Never show an empty form after a failed load: saving it would wipe what is stored.
   if (!details) {
-    if (!error) return <LoadingScreen />;
+    if (!error) return <FormSkeleton />;
     return (
       <PurpleScreen contentStyle={styles.content}>
         <ErrorLine text={error} />

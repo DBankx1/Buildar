@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { PersonRow } from "@/components/person-row";
+import { PersonRow, PersonRowSkeleton } from "@/components/person-row";
 import { TabPage } from "@/components/tab-page";
 import { useAuth } from "@/lib/auth";
 import { listTeam, type Teammate } from "@/lib/team";
@@ -21,6 +21,7 @@ export default function Team() {
   const { data, failed, retry } = useOnFocus(useCallback(() => listTeam(me), [me]));
   return (
     <TabPage
+      placeholder={<PersonRowSkeleton />}
       title={t.title}
       items={data}
       failed={failed}
