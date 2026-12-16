@@ -8,7 +8,7 @@ insert into auth.users (id, phone) values
   ('00000000-0000-0000-0000-000000000001', '2348000000001'),
   ('00000000-0000-0000-0000-000000000002', '2348000000002'),
   ('00000000-0000-0000-0000-000000000004', '2348000000004');
-select is((select count(*)::int from profile), 3, 'sign-up creates a profile');
+select is((select count(*)::int from profile where phone like '23480000000%'), 3, 'sign-up creates a profile');
 
 -- ---- as owner
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001"}', true);

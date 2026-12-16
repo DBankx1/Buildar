@@ -2,9 +2,8 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { AuthScreen } from "@/components/auth-screen";
 import { ErrorLine, Field, MainButton } from "@/components/auth-controls";
-import { authMessage } from "@/lib/auth";
+import { authMessage, sendCode as requestCode } from "@/lib/auth";
 import { toPhone } from "@/lib/phone";
-import { supabase } from "@/lib/supabase";
 import { auth as t } from "@/strings";
 
 export default function SignIn() {
@@ -17,10 +16,14 @@ export default function SignIn() {
     if (!phone) return setError(t.phoneInvalid);
     setBusy(true);
     setError(null);
-    const { error } = await supabase.auth.signInWithOtp({ phone });
-    setBusy(false);
-    if (error) return setError(authMessage(error));
-    router.push({ pathname: "/verify", params: { phone } });
+    try {
+      await requestCode(phone);
+      router.push({ pathname: "/verify", params: { phone } });
+    } catch (e) {
+      setError(authMessage(e));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (

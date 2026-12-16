@@ -27,7 +27,21 @@ function Routes() {
         <Stack.Screen name="welcome" />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && !onboarding}>
-        <Stack.Screen name="home" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="notifications" />
+        <Stack.Screen name="you/account" />
+        <Stack.Screen name="you/privacy" />
+        <Stack.Screen name="you/accessibility" />
+        <Stack.Screen name="you/about" />
+        <Stack.Screen name="project/[id]/index" />
+        <Stack.Screen
+          name="project/[id]/review"
+          options={{ presentation: "formSheet", sheetAllowedDetents: [0.94], sheetGrabberVisible: true, sheetCornerRadius: 30 }}
+        />
+      </Stack.Protected>
+      {/* Open to anyone signed in, so the name step can go straight here while the guards above switch. */}
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="new-project" />
       </Stack.Protected>
     </Stack>
   );

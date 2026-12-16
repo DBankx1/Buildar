@@ -2,7 +2,8 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { AuthScreen } from "@/components/auth-screen";
 import { ErrorLine, Field, MainButton } from "@/components/auth-controls";
-import { useAuth } from "@/lib/auth";
+import { authMessage, useAuth } from "@/lib/auth";
+import { wasInvited } from "@/lib/projects";
 import { auth as t } from "@/strings";
 
 export default function YourName() {
@@ -15,10 +16,17 @@ export default function YourName() {
   async function save() {
     if (!value) return;
     setBusy(true);
-    const message = await saveName(value);
-    setBusy(false);
-    if (message) return setError(message);
-    router.replace("/welcome");
+    try {
+      // Invited people see their project; everyone else sets one up.
+      const invited = await wasInvited();
+      const message = await saveName(value, invited);
+      if (message) return setError(message);
+      router.replace(invited ? "/welcome" : "/new-project");
+    } catch (e) {
+      setError(authMessage(e));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (

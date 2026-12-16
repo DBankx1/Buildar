@@ -1,4 +1,5 @@
 import { Image, Text, View } from "react-native";
+import { color } from "@/theme";
 
 const mark = require("../../assets/images/logo/buildar-mark.png");
 const markReversed = require("../../assets/images/logo/buildar-mark-reversed.png");
@@ -13,14 +14,16 @@ export function Logo({ height = 32, reversed = false }: { height?: number; rever
       accessibilityLabel="Buildar"
       style={{ flexDirection: "row", alignItems: "flex-end", gap: height * 0.28 }}
     >
-      <Image source={reversed ? markReversed : mark} style={{ width: (height * 160) / 216, height }} />
+      {/* Decorative: the wrapper already reads "Buildar". */}
+      <Image source={reversed ? markReversed : mark} alt="" accessibilityElementsHidden importantForAccessibility="no" style={{ width: (height * 160) / 216, height }} />
       <Text
+        importantForAccessibility="no"
         style={{
           fontSize,
           lineHeight: fontSize,
           fontWeight: "700",
           letterSpacing: -fontSize * 0.03,
-          color: reversed ? "#FFFFFF" : "#330072",
+          color: reversed ? color.white : color.purple,
           marginBottom: -fontSize * 0.04, // sit the text baseline on the mark's bottom edge
         }}
       >

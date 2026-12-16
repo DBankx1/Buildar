@@ -70,9 +70,16 @@ Not yet checked on a phone in sunlight. Live tuning sheet: `docs/palette.html`.
 Slightly rounded corners (8–12px), roomy spacing, flat cards with thin borders and no heavy shadows. It looks calm without being playful, and draws fast on cheap phones.
 
 ### UI11 — Mobile navigation
-The app opens on a Projects list, skipped when the person has only one project. Inside a project, bottom tabs: **Overview, Stages, Issues, Money, Documents**.
+One floating bar at the bottom, on a soft lilac-to-peach ground with frosted white cards (prototype: `.impeccable/mocks/dash/glass.html`, chosen Dec 2026). The bar changes what it holds instead of being replaced: its contents crossfade with scale and blur (UI19 rules 2 and 3).
+- **Home (the project list):** Home, Updates, a raised round **Review** button in the centre with a count of submissions waiting, Team, You. Home always shows, even with one project, because it holds the "needs you" banner. For a contractor the centre button becomes the camera.
+- **Inside a project:** the project tabs **Overview, Stages, Issues, Money, Documents**, each an icon above its label, with a pill behind the chosen tab. Stages carries the count waiting for review, Issues the open count. Tab content never animates (used dozens of times a day).
+- The top of a project is the latest site photo with the name, address and an "On site" stamp, and a back arrow; a glass header with the name fades in once the photo scrolls away. No second tab bar at the top (Hick's law).
 - The Money tab is hidden for anyone without money access (`can_see_money`).
 - Activity is a "Recent activity" section on Overview, not its own tab.
+- Reviewing a stage opens as a sheet over the project: large photos with server time and distance (UI14), the contractor's checklist, then "Ask for changes" and "Approve".
+- On home, the bar is the tab bar of Home, Updates, Team and You, so it stays put between them. **Updates** lists what happened on every site, newest first, and each line opens its project. **Team** lists everyone on your projects once, with their role on each. A **bell** at the top right of home rings once when pressed and opens Notifications: only what needs the owner (stages to review, budget alerts, disputed payments).
+- **You** shows the person's name large with their photo (an initial until photo upload exists) and phone number, then four pages: Account settings (the About you form, on purple, plus the name), Privacy (who sees what, read-only), Accessibility (the phone's text size and reduce-motion settings, with a link to change them) and About. Sign out is not a link: it is a **hold-to-confirm** button.
+- **Hold to confirm** (`components/hold-button.tsx`) guards actions that are hard to undo. Holding fills the button with its colour from the left, through a moving clip (UI19 rule 5); letting go early drains it; once full it pulses (rule 1) and acts. Screen readers activate it with a double tap. Use it for sign out, and for any later action like removing someone from a project.
 
 ### UI12 — Overview tab order
 - **Owner:** "Needs your action" first (submissions to review, payment disputes, budget alerts, issues to close), then progress (current stage, share of stages approved), then money (spent against budget).
@@ -113,6 +120,31 @@ Asked for by the founder: sign-in and sign-up are three steps, one task per scre
 - **Controls:** white inputs and a white button with purple text. Yellow marks focus. Muted text `#CFC4E6` (9.2:1), errors `#FFC9C4` (10.4:1).
 - New and returning people use the same phone screen. Returning people skip the name step.
 - Code: `apps/mobile/src/components/auth-screen.tsx`, `block-mark.tsx`, `auth-controls.tsx`.
+
+### UI18 — Owner setup on the team card
+Picked by the founder from three prototypes (`.impeccable/mocks/decision/owner-team-card-v2.html`). Setup stays in the UI17 purple world. A white **team card** at the top shows what the team will see: the owner's initials, name and city, then the Project, Site and Contractor lines. The card is also the progress display, so there are no step tabs or "1 of 3" line:
+- A finished line shows its value and a chevron; tap it to change that answer.
+- The current line has a purple left bar on a concrete tint. Later lines say "Next".
+- Contractor turns to the waiting tint ("Invite next") on the last step.
+- Steps: About you (once per person, DM34), Name your project, Where is the site? (Google suggestions, then a map preview, DM35), then Invite your contractor. The back arrow and Android Back step back through setup before leaving it.
+- Country is a row of radio chips. Europe changes the city label to "City and country". Date of birth is typed DD/MM/YYYY.
+- Invited people see the same card read-only on their welcome, with their own line tagged "You".
+- Code: `apps/mobile/src/app/new-project.tsx` (steps only), `welcome.tsx`; components `team-card`, `setup-screen`, `about-you-form`, `country-picker`, `site-search`; data in `lib/owner.ts` and `lib/projects.ts`.
+
+### UI19 — Motion and interaction rules (compulsory)
+Set by the founder. Every new or changed component is checked against all nine rules before it ships. If a rule doesn't apply, say why in one line. The shared pieces live in `apps/mobile/src/components/motion.tsx`; use them before writing new motion.
+
+1. **Pulse to confirm success.** When something is saved or finished, the element that changed pulses once: scale 1 → 1.03 → 1, plus a green tint `#E3F1E8` that fades. With reduce motion on, only the tint stays. (`Pulse`)
+2. **Expand the same element.** New content grows out of the thing the person touched, so their eyes never lose it. For example, the address field's own white box grows to hold the suggestions and then the map. Never swap one card for a different one somewhere else. (`Reanimated LinearTransition`)
+3. **Crossfade icons with scale + blur.** When an icon or label swaps (label ↔ spinner, chevron ↔ check), the old one leaves as opacity 0, scale 0.5, blur 4, and the new one arrives the reverse way. 200 ms ease-out. (`Crossfade`)
+4. **Rubberband past bounds, then spring back.** Scroll views never hard-stop: `overScrollMode="always"` (Android stretch) and iOS bounce stay on. Anything draggable resists past its edge, then springs home: `{ duration: 400, dampingRatio: 0.8, velocity }`.
+5. **Reveal with masks, not just fades.** Content that appears is uncovered by a wipe: a cover of the ground colour slides off it, or it comes out from behind a clipping edge. A plain opacity fade alone is not enough. (`Reveal`)
+6. **Stage the focus, dim everything else.** While a person is busy with one thing (an open suggestion list, a sheet), everything else dims to 35 % opacity and comes back when they're done. (`SetupScreen dim`)
+7. **The more it's used, the less it animates.** Used 100+ times a day (tabs, typing, scrolling, focus): no animation. Tens of times a day (presses, row taps): under 150 ms, scale 0.97 at most. Occasional (steps, sheets): standard, under 300 ms. Rare (first project, sign-up finished): the only place for a moment like the Block b mark (UI17).
+8. **Fitts's law: big, close targets.** Every target is at least 48 dp. The main action is full width, at the bottom of the screen near the thumb. Small icons get `hitSlop`, not a bigger drawing.
+9. **Hick's law: every extra choice slows people down.** One main action per screen. Secondary actions are text links. Show only the options this step needs; leave the rest for later screens.
+
+Build motion with Reanimated (CSS transitions and animations first, shared values only for gestures), never core `Animated`. Use the `animate-expo` skill when building app components, and `animate` for web pages.
 
 ## Post-MVP
 - [ ] Dark mode (UI3)

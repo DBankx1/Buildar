@@ -6,3 +6,6 @@ export function toPhone(input: string): string | null {
   const local = digits.startsWith("234") ? digits.slice(3) : digits.replace(/^0/, "");
   return /^[789]\d{9}$/.test(local) ? `234${local}` : null;
 }
+
+// 2347012570681 -> +234 701 257 0681, with no-break spaces so the number never splits across lines.
+export const showPhone = (p = "") => [`+${p.slice(0, 3)}`, p.slice(3, 6), p.slice(6, 9), p.slice(9)].join("\u00A0");

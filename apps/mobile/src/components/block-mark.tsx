@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Animated, { useReducedMotion } from "react-native-reanimated";
+import { EASE_OUT } from "@/components/motion";
 import { color } from "@/theme";
 
 // The Block b mark built from plain views (it is only rectangles), in units of the
 // 160×216 logo grid (docs/logo/make_logos.py). `built` is how many of its three pieces
-// are in place: 1 column, 2 block, 3 next floor. The newest piece animates in on mount;
-// unbuilt pieces show as dashed outlines.
+// are in place: 1 column, 2 block, 3 next floor. The newest piece is set down on mount;
+// unbuilt pieces show as dashed outlines. Sign-up happens once, so it may carry a moment (UI19 rule 7).
 const PIECES = {
   column: { left: 0, top: 0, width: 40, height: 80 },
   block: { left: 0, top: 80, width: 160, height: 136 },
@@ -13,20 +14,8 @@ const PIECES = {
 };
 
 export function BlockMark({ built, height = 96 }: { built: 1 | 2 | 3; height?: number }) {
+  const reduced = useReducedMotion();
   const k = height / 216;
-  const [grow] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then((reduce) =>
-      Animated.timing(grow, {
-        toValue: 1,
-        duration: reduce ? 0 : 420,
-        delay: reduce ? 0 : 120,
-        easing: Easing.out(Easing.exp),
-        useNativeDriver: true,
-      }).start(),
-    );
-  }, [grow]);
 
   const box = (p: { left: number; top: number; width: number; height: number }) => ({
     position: "absolute" as const,
@@ -35,10 +24,16 @@ export function BlockMark({ built, height = 96 }: { built: 1 | 2 | 3; height?: n
     width: p.width * k,
     height: p.height * k,
   });
-  // The newest piece fades in while settling from slightly above, like a block being set down.
+  // The newest piece settles from slightly above, like a block being set down.
   const arriving = (n: number) =>
-    n === built
-      ? { opacity: grow, transform: [{ translateY: grow.interpolate({ inputRange: [0, 1], outputRange: [-10 * k, 0] }) }] }
+    n === built && !reduced
+      ? {
+          animationName: {
+            from: { opacity: 0, transform: [{ translateY: -10 * k }] },
+            to: { opacity: 1, transform: [{ translateY: 0 }] },
+          },
+          animationDuration: 420, animationDelay: 120, animationTimingFunction: EASE_OUT, animationFillMode: "backwards" as const,
+        }
       : null;
 
   return (
@@ -50,12 +45,12 @@ export function BlockMark({ built, height = 96 }: { built: 1 | 2 | 3; height?: n
         <Animated.View style={[box(PIECES.block), { borderColor: color.white, borderWidth: 40 * k }, arriving(2)]} />
       )}
 
-      {built < 3 && <View style={[box(PIECES.floor), styles.outline, { borderColor: "rgba(243,179,62,0.6)" }]} />}
+      {built < 3 && <View style={[box(PIECES.floor), styles.outline, { borderColor: color.outlineYellow }]} />}
       {built >= 3 && <Animated.View style={[box(PIECES.floor), { backgroundColor: color.yellow }, arriving(3)]} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  outline: { borderWidth: 1.5, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.4)" },
+  outline: { borderWidth: 1.5, borderStyle: "dashed", borderColor: color.outline },
 });

@@ -1,0 +1,35 @@
+import type { LucideIcon } from "lucide-react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { Press } from "@/components/motion";
+import { card, color } from "@/theme";
+
+const TONE = {
+  approved: { bg: color.approvedBg, ink: color.approved },
+  problem: { bg: color.problemBg, ink: color.problem },
+  waiting: { bg: color.waitingBg, ink: color.waiting },
+  none: { bg: color.pill, ink: color.purple },
+};
+
+// One line in Updates or Notifications: what happened, where and when. Opens its project.
+export function FeedRow({ Icon, tone, text, meta, onPress }: {
+  Icon: LucideIcon; tone: keyof typeof TONE; text: string; meta: string; onPress: () => void;
+}) {
+  const { bg, ink } = TONE[tone];
+  return (
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${text}. ${meta}`} style={[card, styles.row]}>
+      <View style={[styles.icon, { backgroundColor: bg }]}><Icon size={20} color={ink} aria-hidden /></View>
+      <View style={styles.text}>
+        <Text style={styles.title}>{text}</Text>
+        <Text style={styles.meta}>{meta}</Text>
+      </View>
+    </Press>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 20, minHeight: 68 },
+  icon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  text: { flex: 1 },
+  title: { fontSize: 15, fontWeight: "600", color: color.ink, lineHeight: 20 },
+  meta: { fontSize: 13, color: color.cement, marginTop: 2 },
+});

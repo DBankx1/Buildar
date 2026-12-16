@@ -1,13 +1,13 @@
-import type { AuthError, Session } from "@supabase/supabase-js";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { auth as t } from "@/strings";
 import { supabase } from "@/lib/supabase";
 
 type Auth = {
   session: Session | null | undefined; // undefined while loading
   name: string | null | undefined;     // profile name; null = new person who hasn't named themselves
-  welcomePending: boolean;             // true from saving a name until the welcome screen is done
-  saveName: (name: string) => Promise<string | null>;
+  welcomePending: boolean;             // true from an invited person saving their name until the welcome screen is done
+  saveName: (name: string, invited: boolean) => Promise<string | null>;
   finishWelcome: () => void;
 };
 
@@ -34,24 +34,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(({ data }) => setLoaded({ userId, name: data?.name?.trim() || null }));
   }, [userId]);
 
-  async function saveName(value: string) {
-    const { error } = await supabase.from("profile").update({ name: value }).eq("id", userId!);
+  const saveName = useCallback(async (value: string, invited: boolean) => {
+    if (!userId) return t.failed;
+    const { error } = await supabase.from("profile").update({ name: value }).eq("id", userId);
     if (error) return authMessage(error);
-    setWelcomePending(true);
-    setLoaded({ userId: userId!, name: value });
+    setWelcomePending(invited);
+    setLoaded({ userId, name: value });
     return null;
-  }
+  }, [userId]);
+  const finishWelcome = useCallback(() => setWelcomePending(false), []);
 
-  return (
-    <AuthContext.Provider value={{ session, name, welcomePending, saveName, finishWelcome: () => setWelcomePending(false) }}>
-      {children}
-    </AuthContext.Provider>
+  // Stable value, so screens re-render only when what they read changes.
+  const value = useMemo(
+    () => ({ session, name, welcomePending, saveName, finishWelcome }),
+    [session, name, welcomePending, saveName, finishWelcome],
   );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+// Phone sign-in. Each throws the Supabase error; show it with authMessage.
+export async function sendCode(phone: string) {
+  const { error } = await supabase.auth.signInWithOtp({ phone });
+  if (error) throw error;
+}
+export async function verifyCode(phone: string, code: string) {
+  const { error } = await supabase.auth.verifyOtp({ phone, token: code, type: "sms" });
+  if (error) throw error;
+}
+export const signOut = () => supabase.auth.signOut();
+
 // Supabase errors in the app's own words (DESIGN UI16).
-export function authMessage(error: AuthError | { message: string; status?: number; name?: string }, wrongCode?: string) {
-  if ("status" in error && error.status === 429) return t.tooMany;
-  if (error.name === "AuthRetryableFetchError" || /network|fetch/i.test(error.message)) return t.offline;
+export function authMessage(error: unknown, wrongCode?: string) {
+  const e = (error ?? {}) as { message?: string; status?: number; name?: string };
+  if (e.status === 429) return t.tooMany;
+  if (e.name === "AuthRetryableFetchError" || /network|fetch/i.test(e.message ?? "")) return t.offline;
   return wrongCode ?? t.failed;
 }

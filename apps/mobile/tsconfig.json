@@ -2,6 +2,7 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
+    "allowImportingTsExtensions": true, // pure lib modules import each other as ./x.ts so tests run under plain node
     "paths": {
       "@/*": [
         "./src/*"

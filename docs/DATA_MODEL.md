@@ -128,5 +128,9 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 
 **DM33 — Activity events.** One shared trigger function logs: `member_joined`, `member_left`, `stage_started`, `stage_submitted`, `stage_decided` (payload.outcome), `evidence_posted` (payload.distance_m), `issue_opened`, `issue_updated` (payload.action), and money events `expense_recorded`, `payment_recorded`, `payment_answered` (payload.contractor_status), `budget_alert`. The payload is the source row, so an event is exactly as visible as its source table: money events need money access; removed members see nothing. Documents are not logged here (they have their own view log). Notifications will read from this table.
 
+**DM34 — Owner details (migration 8).** Owners give their details once, before their first project. City and country (`GB`, `CA`, `US`, `EU`, `NG`) go on `profile`, because teammates see them on the team card. Email (required), occupation and date of birth (both optional) go in `profile_private`, which only its owner can read or write. Co-members can read whole `profile` rows, so private details can't live there. Invited people are never asked. First sign-up with no invite means owner; the role comes from the invite matched to the phone number (DM18), never from the link.
+
+**DM35 — Site address and site pin are separate.** The owner picks `project.address` from Google suggestions; `address_lat`/`address_lng` are Google's point, used only for the map preview. The contractor sets `site_lat`/`site_lng`, the exact pin, from the plot on their first visit. DM28 distances use only that pin, so evidence is never measured against Google's guess. Google is called through the `places` Edge Function (secret `GOOGLE_MAPS_API_KEY`, signed-in callers only), so the key never ships in the app.
+
 ## Open
 None. Build order and SQL schema come next.

@@ -1,50 +1,62 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { AuthScreen } from "@/components/auth-screen";
+import { StyleSheet, View } from "react-native";
 import { ErrorLine, MainButton } from "@/components/auth-controls";
+import { Reveal } from "@/components/motion";
+import { LoadingScreen } from "@/components/purple-screen";
+import { SetupScreen } from "@/components/setup-screen";
+import { TeamCard, type Row } from "@/components/team-card";
 import { authMessage, useAuth } from "@/lib/auth";
-import { supabase } from "@/lib/supabase";
-import { auth as t } from "@/strings";
-import { color, radius, type } from "@/theme";
+import { loadInvite, type Invite } from "@/lib/projects";
+import { auth as a, setup as t } from "@/strings";
+import { radius } from "@/theme";
 
-type Invite = { role: string; project: { name: string; profile: { name: string | null } | null } | null };
-
-// Shown once, after a new person names themselves: which projects they were added to, and by whom.
+// Shown once, after an invited person names themselves: the project's team card with them on it.
 export default function Welcome() {
   const { session, name, finishWelcome } = useAuth();
-  const [invites, setInvites] = useState<Invite[] | null>(null);
-  const [error, setError] = useState("");
+  const userId = session!.user.id;
+  const [invite, setInvite] = useState<Invite | null>();
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.from("membership").select("role, project(name, profile(name))")
-      .eq("user_id", session!.user.id).is("ended_at", null).neq("role", "owner")
-      .then(({ data, error }) => {
-        // A failed load must not read as "you have no projects"; Continue still works.
-        if (error) setError(authMessage(error));
-        setInvites((data as Invite[] | null) ?? []);
-      });
-  }, [session]);
+    // A failed load must not trap them here; Continue still works.
+    loadInvite(userId).then(setInvite, (e) => { setError(authMessage(e)); setInvite(null); });
+  }, [userId]);
 
+  if (invite === undefined) return <LoadingScreen />;
+
+  const project = invite?.project;
+  const owner = project?.owner?.name ?? "The owner";
   return (
-    <AuthScreen built={3} title={t.welcomeTitle(name ?? "")}>
-      {error ? <ErrorLine text={error} /> : invites === null ? null : invites.length === 0 ? (
-        <Text style={styles.body}>{t.noProjects}</Text>
-      ) : (
-        invites.map((i, n) => (
-          <View key={n} style={styles.card}>
-            <Text style={styles.project}>{i.project?.name}</Text>
-            <Text style={styles.detail}>{t.invitedBy(i.project?.profile?.name ?? "The owner", i.project?.name ?? "", i.role)}</Text>
-          </View>
-        ))
+    <SetupScreen
+      caption={t.cardCaptionInvited}
+      card={invite && (
+        <Reveal style={styles.card}>
+          <TeamCard name={owner} line={t.ownerLine(project?.owner?.city ?? null)} rows={rowsFor(invite, name ?? "")} />
+        </Reveal>
       )}
-      <MainButton label={invites?.length ? t.openProject : t.continue} onPress={finishWelcome} disabled={invites === null} />
-    </AuthScreen>
+      title={a.welcomeTitle(name ?? "")}
+      body={invite ? `${t.welcomeBody(owner, invite.role)} ${t.roleDoes[invite.role] ?? ""}` : a.noProjects}
+    >
+      <ErrorLine text={error} />
+      <View style={styles.push} />
+      <MainButton label={invite ? a.openProject : a.continue} onPress={finishWelcome} />
+    </SetupScreen>
   );
 }
 
+// Read-only card: the project, its site, and this person's own line tagged "You".
+function rowsFor({ role, project }: Invite, name: string): Row[] {
+  const you: Row = role === "contractor"
+    ? { label: t.rowContractor, value: name, state: "current", you: true }
+    : { label: t.rowRole, value: role.replace(/^./, (c) => c.toUpperCase()), state: "current", you: true };
+  return [
+    { label: t.rowProject, value: project.name, state: "plain" },
+    { label: t.rowSite, value: project.address, state: "plain" },
+    you,
+  ];
+}
+
 const styles = StyleSheet.create({
-  body: { fontSize: type.body, lineHeight: 22, color: color.onPurpleMuted, textAlign: "center", marginBottom: 8 },
-  card: { borderRadius: radius, borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", padding: 16, gap: 4 },
-  project: { fontSize: 17, fontWeight: "700", color: color.white },
-  detail: { fontSize: type.body, lineHeight: 21, color: color.onPurpleMuted },
+  card: { borderRadius: radius },
+  push: { flexGrow: 1 },
 });

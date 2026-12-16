@@ -3,15 +3,13 @@ import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { AuthScreen } from "@/components/auth-screen";
 import { ErrorLine, Hint, MainButton, TextLink } from "@/components/auth-controls";
-import { authMessage } from "@/lib/auth";
-import { supabase } from "@/lib/supabase";
+import { authMessage, sendCode, verifyCode } from "@/lib/auth";
+import { showPhone } from "@/lib/phone";
 import { auth as t } from "@/strings";
 import { color, radius } from "@/theme";
 
 const RESEND_AFTER = 60; // Supabase allows one SMS a minute per number
 
-// 2347012570681 -> +234 701 257 0681
-const pretty = (p = "") => `+${p.slice(0, 3)} ${p.slice(3, 6)} ${p.slice(6, 9)} ${p.slice(9)}`;
 
 export default function Verify() {
   const { phone } = useLocalSearchParams<{ phone: string }>();
@@ -32,30 +30,38 @@ export default function Verify() {
     if (value.length !== 6 || busy) return;
     setBusy(true);
     setError(null);
-    const { error } = await supabase.auth.verifyOtp({ phone, token: value, type: "sms" });
-    setBusy(false);
-    // On success the layout moves on to your-name (new people) or home.
-    if (error) { setError(authMessage(error, t.codeWrong)); setCode(""); input.current?.focus(); }
+    try {
+      await verifyCode(phone, value); // on success the layout moves on to your-name (new people) or home
+    } catch (e) {
+      setError(authMessage(e, t.codeWrong));
+      setCode("");
+      input.current?.focus();
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function resend() {
     setError(null);
-    const { error } = await supabase.auth.signInWithOtp({ phone });
-    if (error) return setError(authMessage(error));
-    setNote(t.resent);
-    setWait(RESEND_AFTER);
+    try {
+      await sendCode(phone);
+      setNote(t.resent);
+      setWait(RESEND_AFTER);
+    } catch (e) {
+      setError(authMessage(e));
+    }
   }
 
   // Opened without a number (app restored here, or a stray link): start again from the phone step.
   if (!phone) return <Redirect href="/sign-in" />;
 
   return (
-    <AuthScreen built={2} step={t.step(2)} title={t.codeTitle} body={t.codeBody(pretty(phone))}>
+    <AuthScreen built={2} step={t.step(2)} title={t.codeTitle} body={t.codeBody(showPhone(phone))}>
       <Pressable onPress={() => input.current?.focus()} accessible={false}>
         <View style={styles.boxes}>
           {Array.from({ length: 6 }, (_, i) => (
             <View key={i} style={[styles.box, i === code.length && styles.current]}>
-              <Text style={styles.digit}>{code[i] ?? ""}</Text>
+              <Text style={styles.digit} maxFontSizeMultiplier={1.5}>{code[i] ?? ""}</Text>
             </View>
           ))}
         </View>
@@ -91,7 +97,7 @@ export default function Verify() {
 const styles = StyleSheet.create({
   boxes: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
   box: {
-    flex: 1, maxWidth: 52, height: 58, borderRadius: radius, backgroundColor: color.white,
+    flex: 1, maxWidth: 52, minHeight: 58, borderRadius: radius, backgroundColor: color.white,
     alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: color.white,
   },
   current: { borderColor: color.yellow },

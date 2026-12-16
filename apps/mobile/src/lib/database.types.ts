@@ -457,28 +457,48 @@ isOneToOne: false
                   ]
                 },"profile": {
                   Row: {
-                    "created_at": string,"id": string,"name": string | null,"phone": string | null
+                    "city": string | null,"country": string | null,"created_at": string,"id": string,"name": string | null,"phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id": string,"name"?: string | null,"phone"?: string | null
+                    "city"?: string | null,"country"?: string | null,"created_at"?: string,"id": string,"name"?: string | null,"phone"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string | null,"phone"?: string | null
+                    "city"?: string | null,"country"?: string | null,"created_at"?: string,"id"?: string,"name"?: string | null,"phone"?: string | null
                   }
                   Relationships: [
                     
                   ]
-                },"project": {
+                },"profile_private": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"owner_id": string,"site_lat": number | null,"site_lng": number | null,"status": string
+                    "date_of_birth": string | null,"email": string | null,"id": string,"occupation": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"owner_id"?: string,"site_lat"?: number | null,"site_lng"?: number | null,"status"?: string
+                    "date_of_birth"?: string | null,"email"?: string | null,"id"?: string,"occupation"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"owner_id"?: string,"site_lat"?: number | null,"site_lng"?: number | null,"status"?: string
+                    "date_of_birth"?: string | null,"email"?: string | null,"id"?: string,"occupation"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profile_private_id_fkey"
+      columns: ["id"]
+isOneToOne: true
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"project": {
+                  Row: {
+                    "address": string | null,"address_lat": number | null,"address_lng": number | null,"created_at": string,"id": string,"name": string,"owner_id": string,"site_lat": number | null,"site_lng": number | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"address_lat"?: number | null,"address_lng"?: number | null,"created_at"?: string,"id"?: string,"name": string,"owner_id"?: string,"site_lat"?: number | null,"site_lng"?: number | null,"status"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"address_lat"?: number | null,"address_lng"?: number | null,"created_at"?: string,"id"?: string,"name"?: string,"owner_id"?: string,"site_lat"?: number | null,"site_lng"?: number | null,"status"?: string
                   }
                   Relationships: [
                     {
