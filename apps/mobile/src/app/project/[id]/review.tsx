@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { Check } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -13,6 +13,7 @@ import { decide, loadReview, type Review } from "@/lib/dashboard";
 import { when } from "@/lib/progress";
 import { dash as t } from "@/strings";
 import { color, radius } from "@/theme";
+import { backOr, projectHref } from "@/lib/navigation";
 
 type Step = "look" | "changes" | "sending" | "approved";
 
@@ -44,9 +45,9 @@ export default function ReviewSheet() {
     setStep("sending");
     try {
       await decide(review, outcome, reason);
-      if (outcome === "rejected") return router.back();
+      if (outcome === "rejected") return backOr(projectHref(id));
       setStep("approved"); // the label turns into a tick, then the sheet closes (UI19 rule 3)
-      setTimeout(() => router.back(), reduced ? 300 : 650);
+      setTimeout(() => backOr(projectHref(id)), reduced ? 300 : 650);
     } catch (e) {
       setError(authMessage(e));
       setStep(outcome === "rejected" ? "changes" : "look");

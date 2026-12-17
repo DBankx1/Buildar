@@ -40,3 +40,9 @@ export async function saveProject(id: string | null, name: string, site?: Place)
   if (error) throw error;
   return data.id;
 }
+
+/** Invites the contractor by phone (stored format, see lib/phone). The database allows it only after the owner's part of setup. */
+export async function inviteContractor(projectId: string, phone: string) {
+  const { error } = await supabase.from("invite").insert({ project_id: projectId, phone, role: "contractor" });
+  if (error) throw error;
+}

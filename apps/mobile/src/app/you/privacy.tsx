@@ -2,10 +2,11 @@ import { InfoList } from "@/components/info-list";
 import { SubPage } from "@/components/sub-page";
 import { you as t } from "@/strings";
 
+
 // Privacy: who sees what (DM34, D26, D33, DM10). Read-only, because every rule here is the database's.
 export default function Privacy() {
   return (
-    <SubPage title={t.privacy} intro={t.privacyIntro}>
+    <SubPage backTo="/you" title={t.privacy} intro={t.privacyIntro}>
       <InfoList rows={t.privacyRows} />
     </SubPage>
   );

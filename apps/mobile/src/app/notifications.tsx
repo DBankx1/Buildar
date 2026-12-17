@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Eye, TriangleAlert, Wallet, type LucideIcon } from "lucide-react-native";
+import { Eye, FileText, Handshake, TriangleAlert, Wallet, type LucideIcon } from "lucide-react-native";
 import { useCallback } from "react";
 import { StyleSheet, Text } from "react-native";
 import { DashError } from "@/components/dash-states";
@@ -9,21 +9,27 @@ import { SubPage } from "@/components/sub-page";
 import { useAuth } from "@/lib/auth";
 import { listProjects, type ProjectSummary } from "@/lib/dashboard";
 import { useOnFocus } from "@/lib/use-on-focus";
-import { dash, notices as t } from "@/strings";
+import { budget, dash, docs, notices as t } from "@/strings";
 import { color } from "@/theme";
 
 type Notice = { key: string; Icon: LucideIcon; tone: "waiting" | "problem"; text: string; project: string; open: () => void };
 
-// What needs the owner across every project: stages to review, budget alerts, disputed payments (D18).
+// What needs this person across every project: for the owner stages to review, budget alerts, disputed payments and
+// requests for papers (D18, D41); for the owner and the contractor, their turns in the budget agreement (D42).
 function noticesFor(p: ProjectSummary): Notice[] {
-  if (p.role !== "owner") return [];
+  const budgetNotice: Notice[] = p.budgetTurns ? [{ key: `${p.id}-b`, Icon: Handshake, tone: "waiting", text: budget.notice(p.budgetTurns), project: p.name,
+    open: () => router.push({ pathname: "/project/[id]/budget", params: { id: p.id } }) }] : [];
+  if (p.role !== "owner") return budgetNotice;
   const project = { pathname: "/project/[id]", params: { id: p.id } } as const;
   const review = p.stages.find((s) => s.status === "submitted");
   return [
     ...(review ? [{ key: `${p.id}-r`, Icon: Eye, tone: "waiting" as const, text: t.review(review.name), project: p.name,
       open: () => router.push({ pathname: "/project/[id]/review", params: { id: p.id } }) }] : []),
     ...(p.alerts ? [{ key: `${p.id}-a`, Icon: Wallet, tone: "waiting" as const, text: t.alerts(p.alerts), project: p.name, open: () => router.push(project) }] : []),
+    ...(p.docAsks ? [{ key: `${p.id}-q`, Icon: FileText, tone: "waiting" as const, text: docs.noticeAsks(p.docAsks), project: p.name,
+      open: () => router.push({ pathname: "/project/[id]", params: { id: p.id, tab: "documents" } }) }] : []),
     ...(p.disputes ? [{ key: `${p.id}-d`, Icon: TriangleAlert, tone: "problem" as const, text: t.disputes(p.disputes), project: p.name, open: () => router.push(project) }] : []),
+    ...budgetNotice,
   ];
 }
 

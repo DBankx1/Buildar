@@ -52,6 +52,7 @@ export const ground =
   "radial-gradient(circle at 0% 0%, rgba(51,0,114,0.14), transparent 60%), radial-gradient(circle at 0% 60%, rgba(236,95,10,0.11), transparent 55%), radial-gradient(circle at 100% 100%, rgba(51,0,114,0.1), transparent 60%)";
 export const shadow = "0px 10px 28px -8px rgba(51,0,114,0.2)";
 export const shadowUp = "0px -10px 30px -10px rgba(29,22,48,0.25)"; // a sheet over a photo
+export const shadowThumb = "0px 1px 3px rgba(29,22,48,0.3)"; // a switch thumb
 export const shadowOrange = "0px 6px 12px -4px rgba(236,95,10,0.55)"; // the "needs you" accents
 // Darkening over photos so white text stays readable: top and bottom for the hero, bottom for cards.
 export const photoFade = "linear-gradient(180deg, rgba(29,22,48,0.45) 0%, rgba(29,22,48,0) 30%, rgba(29,22,48,0) 50%, rgba(29,22,48,0.72) 88%)";

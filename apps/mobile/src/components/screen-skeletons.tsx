@@ -90,6 +90,47 @@ export function FormSkeleton() {
   );
 }
 
+// A page pushed over the dashboard (SubPage): back button, large title, intro, then a few cards.
+export function SubPageSkeleton() {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={screen}>
+      <StatusBar style="dark" />
+      <Skeleton style={[styles.page, { paddingTop: insets.top + 8 }]}>
+        <Bone w={48} h={48} r={24} />
+        <View style={styles.intro}>
+          <TextBone size={30} w="65%" />
+          <TextBone size={15} lines={2} />
+        </View>
+        <View style={styles.cards}>
+          {[120, 150, 150].map((h, i) => <Bone key={i} h={h} r={24} />)}
+        </View>
+      </Skeleton>
+    </View>
+  );
+}
+
+// The budget agreement: back button, title, intro, the deal card, then a column of stage rows.
+export function BudgetSkeleton() {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={screen}>
+      <StatusBar style="dark" />
+      <Skeleton style={[styles.page, { paddingTop: insets.top + 8 }]}>
+        <Bone w={48} h={48} r={24} />
+        <View style={styles.intro}>
+          <TextBone size={30} w="40%" />
+          <TextBone size={15} lines={2} />
+        </View>
+        <View style={styles.cards}>
+          <Bone h={220} r={24} />
+          {[0, 1, 2, 3, 4].map((i) => <Bone key={i} h={84} r={24} />)}
+        </View>
+      </Skeleton>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 20, gap: 22 },
   hello: { flexDirection: "row", alignItems: "center", gap: 12 },
@@ -98,6 +139,7 @@ const styles = StyleSheet.create({
   cards: { gap: 14 },
   hero: { position: "absolute", top: 0, left: 0 },
   title: { paddingHorizontal: 20, gap: 4 },
+  intro: { gap: 6 },
   sheet: { marginTop: 22, borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingTop: 16, paddingHorizontal: 20, gap: 14,
     flex: 1, backgroundColor: color.ground, boxShadow: shadowUp },
   review: { flex: 1, backgroundColor: color.ground, paddingTop: 20, gap: 16 },

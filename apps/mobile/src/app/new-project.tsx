@@ -13,7 +13,7 @@ import type { Place } from "@/lib/places";
 import { saveProject } from "@/lib/projects";
 import { setup as t } from "@/strings";
 
-enum Step { About, Name, Site, Invite }
+enum Step { About, Name, Site, Invite } // Invite: points on to project setup, where the invite now happens
 
 // Owner setup (DESIGN UI18): About you (once per person), name the project, pick the site address,
 // then invite. One route, so the team card stays put while the step under it changes.
@@ -132,8 +132,8 @@ export default function NewProject() {
       return (
         <SetupScreen {...frame} title={t.inviteTitle} body={t.inviteBody}>
           <View style={styles.push} />
-          {/* shortcut: the invite screens aren't designed yet, so this goes home; point it at the invite flow when it exists. */}
-          <MainButton label={t.done} onPress={() => router.replace("/home")} />
+          {/* The contractor is invited from setup, once the budget and papers are in (PRODUCT D40). */}
+          <MainButton label={t.done} onPress={() => projectId && router.replace({ pathname: "/project/[id]", params: { id: projectId } })} />
         </SetupScreen>
       );
   }

@@ -19,6 +19,14 @@ select is(role_in('aaaaaaaa-0000-0000-0000-000000000001'), 'owner', 'creator bec
 select lives_ok($$ insert into project (name) values ('Abuja bungalow') returning id $$,
   'owner can read back a new project (insert ... returning, as supabase-js .select() does)');
 
+-- The owner's part of setup is done (migration 10), so a contractor can be invited.
+reset role;
+update project set budget_approved_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+insert into document (id, project_id, type, file_path)
+  select i, 'aaaaaaaa-0000-0000-0000-000000000001', t, 'aaaaaaaa-0000-0000-0000-000000000001/' || i || '/f.pdf'
+  from (select gen_random_uuid() as i, t from unnest(array['deed_of_assignment', 'survey_plan',
+    'architectural_drawings', 'structural_drawings', 'building_approval']) as t) x;
+set local role authenticated;
 insert into invite (project_id, phone, role) values
   ('aaaaaaaa-0000-0000-0000-000000000001', '2348000000002', 'contractor'),  -- existing user
   ('aaaaaaaa-0000-0000-0000-000000000001', '2348000000003', 'viewer');      -- not signed up yet
@@ -28,8 +36,8 @@ select is((select count(*)::int from membership where role = 'contractor'), 1, '
 
 select throws_ok($$ insert into invite (project_id, phone, role) values
   ('aaaaaaaa-0000-0000-0000-000000000001', '2348000000009', 'owner') $$, '23514', null, 'cannot invite a second owner');
-select throws_ok($$ update project set owner_id = '00000000-0000-0000-0000-000000000002' $$, '42501', null,
-  'owner_id cannot be changed');
+select throws_ok($$ update project set owner_organization_id = (select id from organization limit 1) $$, '42501', null,
+  'the owning organisation cannot be changed directly');
 reset role;
 
 -- Viewer and late user sign up after being invited.

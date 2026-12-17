@@ -1,0 +1,173 @@
+import { router, useLocalSearchParams } from "expo-router";
+import { Check, Clock, Eye, MessageSquare, Users, X } from "lucide-react-native";
+import { useCallback, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AccessSwitch } from "@/components/access-switch";
+import { Chip } from "@/components/chip";
+import { DashError } from "@/components/dash-states";
+import { DecidePanel } from "@/components/decide-panel";
+import { DocPanel, DocPerson } from "@/components/doc-panel";
+import { DocTop } from "@/components/doc-top";
+import { tintFor } from "@/components/faces";
+import { Reveal } from "@/components/motion";
+import { PickTiles } from "@/components/pick-tiles";
+import { SubPageSkeleton } from "@/components/screen-skeletons";
+import { SubPage } from "@/components/sub-page";
+import { Toast } from "@/components/toast";
+import { VersionList } from "@/components/version-list";
+import { useAuth } from "@/lib/auth";
+import { canReplace, fixedAccess, formatOf, needsReview, reviewState, sees, type Decision } from "@/lib/document-rules";
+import {
+  downloadDocument, loadDocuments, MAX_BYTES, openDocument, pickFile, reviewDocument, shareDocument, uploadDocument, type Doc,
+} from "@/lib/documents";
+import { when } from "@/lib/progress";
+import { useOnFocus } from "@/lib/use-on-focus";
+import { dash, docs as t, projectSetup } from "@/strings";
+import { color } from "@/theme";
+import { backOr, projectHref } from "@/lib/navigation";
+
+// One paper: open it, download it, add a new version, and, by role, decide on it (contractor, drawings)
+// or choose who sees it and see who opened it (owner). PRODUCT D41.
+export default function DocumentPage() {
+  const { id, type } = useLocalSearchParams<{ id: string; type: string }>();
+  const { session } = useAuth();
+  const me = session?.user.id ?? "";
+  const insets = useSafeAreaInsets();
+  const { data, failed, retry } = useOnFocus(useCallback(() => loadDocuments(id, me), [id, me]));
+  const [picking, setPicking] = useState(false);
+  const [replacing, setReplacing] = useState(false);
+  const [shared, setShared] = useState<Record<string, boolean>>({}); // switches flipped on this visit
+  const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string>();
+
+  const paper = data?.papers.find((p) => p.type === type);
+  if (failed || (data && !paper)) return <DashError message={t.loadFailed} retry={dash.tryAgain} onRetry={data ? () => backOr(projectHref(id)) : retry} />;
+  if (!data || !paper) return <SubPageSkeleton />;
+
+  const owner = data.role === "owner";
+  const name = t.name(paper.type);
+  const newest = paper.versions[0];
+  const format = formatOf(newest.name);
+  const state = reviewState(paper.section, newest.version, paper.reviews);
+  const decision = paper.reviews.find((r) => r.version === newest.version);
+  const contractor = data.team.find((m) => m.role === "contractor");
+  const say = (text: string) => { setToast(text); setTimeout(() => setToast((now) => (now === text ? undefined : now)), 3000); };
+  const fail = (message = t.failed) => setError(message);
+
+  const view = (doc: Doc) => {
+    setError(null);
+    if (formatOf(doc.name).kind === "pdf") return openDocument(doc).catch(() => fail(t.openFailed));
+    router.push({ pathname: "/project/[id]/view", params: { id, doc: doc.id } });
+  };
+  async function replace(how: "camera" | "file") {
+    setPicking(false);
+    setError(null);
+    const picked = await pickFile(how, paper!.type, true);
+    if (picked === "denied") return fail(projectSetup.cameraDenied);
+    if (!picked) return;
+    if (picked.size && picked.size > MAX_BYTES) return fail(projectSetup.tooBig);
+    setReplacing(true);
+    try {
+      await uploadDocument(id, paper!.type, picked.file);
+      say(needsReview(paper!.section) && contractor ? t.replacedReview(newest.version + 1, contractor.name) : t.replacedToast(newest.version + 1));
+      retry();
+    } catch { fail(projectSetup.uploadFailed); } finally { setReplacing(false); }
+  }
+  async function share(userId: string, who: string, on: boolean) {
+    setError(null);
+    setShared((s) => ({ ...s, [userId]: on }));
+    try {
+      await shareDocument(id, paper!.type, userId, on);
+      say(t.sharedToast(who, name, on));
+    } catch {
+      setShared(({ [userId]: _, ...rest }) => rest);
+      fail();
+    }
+  }
+  async function decide(d: Decision, note: string | null) {
+    try {
+      await reviewDocument(newest.id, d, note);
+      say(d === "approved" ? t.approvedToast(name) : d === "rejected" ? t.rejectedToast(name) : t.changesToast(data!.owner));
+      setTimeout(retry, 900); // let the button's pulse land first (UI19 rule 1)
+      return true;
+    } catch { return false; }
+  }
+
+  const statusChip = state === "approved" ? <Chip tone="approved" icon={<Check size={13} color={color.approved} strokeWidth={2.6} aria-hidden />}>{t.approvedBy(decision?.by ?? "")}</Chip>
+    : state === "rejected" ? <Chip tone="problem" icon={<X size={13} color={color.problem} strokeWidth={2.6} aria-hidden />}>{t.rejectedBy(decision?.by ?? "")}</Chip>
+    : state === "changes" ? <Chip tone="waiting" icon={<MessageSquare size={13} color={color.waiting} aria-hidden />}>{t.changesBy(decision?.by ?? "")}</Chip>
+    : state === "waiting" ? <Chip tone="waiting" icon={<Clock size={13} color={color.waiting} aria-hidden />}>
+      {data.role === "contractor" ? t.yourTurn : contractor ? t.waitingOn(contractor.name) : t.waitingOnContractor}</Chip>
+    : null;
+  const history = paper.reviews.filter((r) => r.version < newest.version && r.note).map((r) => ({ version: r.version, note: r.note ?? "" }));
+  const views = data.views[newest.id] ?? [];
+
+  return (
+    <View style={styles.fill}>
+      <SubPage backTo={projectHref(id)} title={name} intro={t.section[paper.section]}>
+        <DocTop format={format} canReplace={canReplace(paper.section, data.role)} replacing={replacing}
+          onView={() => view(newest)} onDownload={() => downloadDocument(newest).catch(() => fail(t.openFailed))}
+          onReplace={() => setPicking((p) => !p)}
+          tags={<>
+            <Reveal key={newest.id} ground={color.ground}><Chip tone="neutral">{t.version(newest.version)}</Chip></Reveal>
+            <Chip tone="neutral">{t.added(when(newest.addedAt), newest.byMe ? t.you : t.first(newest.by))}</Chip>
+            {statusChip}
+          </>} />
+        {picking && <Reveal ground={color.ground}><PickTiles onPick={replace} fileHint={t.chooseAny} /></Reveal>}
+        {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+
+        {data.role === "contractor" && state === "waiting" && (
+          <DecidePanel key={newest.id} owner={data.owner} version={newest.version} history={history} onDecide={decide} />
+        )}
+        {needsReview(paper.section) && !(data.role === "contractor" && state === "waiting") && (
+          <DocPanel Icon={Users} title={t.approval}>
+            <Text style={styles.lede}>{state === "approved" ? t.approvalLine.approved(decision?.by ?? "", newest.version, when(decision?.at ?? newest.addedAt))
+              : state === "rejected" ? t.approvalLine.rejected(decision?.by ?? "", newest.version)
+              : state === "changes" ? t.approvalLine.changes(decision?.by ?? "", newest.version)
+              : t.approvalLine.waiting(contractor?.name ?? t.waitingOnContractor, newest.version)}</Text>
+            {state === "changes" && decision?.note && <Text style={styles.quote}>“{decision.note}”</Text>}
+            {history.map((h) => <Text key={h.version} style={styles.quote}>{t.pastNote(h.version, h.note)}</Text>)}
+          </DocPanel>
+        )}
+
+        {owner && data.team.length > 0 && (
+          <DocPanel Icon={Eye} title={t.whoSees} note={paper.section === "ownership" || paper.section === "survey" ? t.privateNote : undefined}>
+            {data.team.map((m, i) => {
+              const fixed = fixedAccess(paper.section, m.role);
+              const on = shared[m.id] ?? sees(paper.section, m.role, m.seesAllPapers, data.access[paper.type]?.[m.id]);
+              return (
+                <DocPerson key={m.id} first={i === 0} name={m.name} tint={tintFor(i)}
+                  detail={fixed ? `${dash.role[m.role] ?? m.role}. ${t.approvesThis}` : dash.role[m.role] ?? m.role}>
+                  <AccessSwitch on={on} disabled={fixed} label={t.canSee(m.name, name)} onChange={(next) => share(m.id, m.name, next)} />
+                </DocPerson>
+              );
+            })}
+          </DocPanel>
+        )}
+        {owner && (
+          <DocPanel Icon={Eye} title={t.opened}>
+            {views.length === 0 && <Text style={styles.lede}>{t.nobodyOpened}</Text>}
+            {views.map((v, i) => (
+              <DocPerson key={v.name} first={i === 0} name={v.name} tint={tintFor(i)} detail={t.openedTimes(v.times, when(v.last))} />
+            ))}
+          </DocPanel>
+        )}
+        <DocPanel Icon={Clock} title={t.versions}>
+          <VersionList onOpen={(docId) => { const v = paper.versions.find((x) => x.id === docId); if (v) view(v); }}
+            versions={paper.versions.map((v) => ({ id: v.id, version: v.version, line: t.added(when(v.addedAt), v.byMe ? t.you : t.first(v.by)) }))} />
+        </DocPanel>
+        <Text style={styles.note}>{projectSetup.notVerified}</Text>
+      </SubPage>
+      {toast && <Toast key={toast} text={toast} bottom={insets.bottom + 16} />}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  error: { fontSize: 14, lineHeight: 20, color: color.problem },
+  lede: { fontSize: 14, lineHeight: 20, color: color.cement },
+  quote: { fontSize: 13, lineHeight: 19, color: color.waiting, backgroundColor: color.waitingBg, borderRadius: 10, padding: 10, marginTop: 6 },
+  note: { fontSize: 13, lineHeight: 19, color: color.cement, paddingHorizontal: 4 },
+});

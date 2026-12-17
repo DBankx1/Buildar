@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { fromIsoDate, isEmail, toDob } from "./dob.ts";
+import { fromIsoDate, isEmail, joinDob, splitDob, toDob } from "./dob.ts";
 
 assert.equal(toDob("02/04/1985"), "1985-04-02");
 assert.equal(toDob(" 2-4-1985 "), "1985-04-02");
@@ -12,4 +12,10 @@ assert.ok(!isEmail("ada@example"));
 assert.equal(fromIsoDate("1985-04-02"), "02/04/1985");
 assert.equal(fromIsoDate(null), "");
 assert.equal(toDob(fromIsoDate("1985-04-02")), "1985-04-02", "round trip");
+assert.deepEqual(splitDob("02/04/1985"), { day: "02", month: "04", year: "1985" });
+assert.deepEqual(splitDob(""), { day: "", month: "", year: "" });
+assert.equal(joinDob("", "", ""), "", "all empty stays empty");
+assert.equal(toDob(joinDob("29", "03", "1999")), "1999-03-29");
+assert.equal(toDob(joinDob("29", "", "1999")), undefined, "a missing month is caught");
+assert.deepEqual(splitDob(joinDob("", "03", "")), { day: "", month: "03", year: "" }, "parts survive a round trip");
 console.log("dob ok");

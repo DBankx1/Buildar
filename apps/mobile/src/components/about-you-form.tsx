@@ -1,5 +1,6 @@
 import { Field, Label, Note } from "@/components/auth-controls";
 import { CountryPicker } from "@/components/country-picker";
+import { DateOfBirthField } from "@/components/date-of-birth-field";
 import type { OwnerDetails } from "@/lib/owner";
 import { setup as t } from "@/strings";
 
@@ -20,8 +21,7 @@ export function AboutYouForm({ value, onChange }: { value: OwnerDetails; onChang
       <Field value={value.occupation} onChangeText={(occupation) => onChange({ occupation })} placeholder={t.occupationPlaceholder}
         accessibilityLabel={t.occupation} autoCapitalize="sentences" maxLength={80} />
       <Label text={t.dob} />
-      <Field value={value.dob} onChangeText={(dob) => onChange({ dob })} placeholder={t.dobPlaceholder} accessibilityLabel={t.dob}
-        accessibilityHint={t.dobPlaceholder} keyboardType="numbers-and-punctuation" autoComplete="birthdate-full" maxLength={10} />
+      <DateOfBirthField value={value.dob} onChange={(dob) => onChange({ dob })} />
       <Note text={t.private} />
     </>
   );

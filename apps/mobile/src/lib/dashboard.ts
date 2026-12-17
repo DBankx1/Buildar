@@ -1,5 +1,7 @@
+import { budgetGlance, turnsFor, type BudgetGlance } from "@/lib/budget-rules";
 import { supabase } from "@/lib/supabase";
 import type { StageStatus } from "@/lib/progress";
+import type { SetupFacts } from "@/lib/setup";
 
 // Data for the home list, the project overview and the review sheet. Each function throws the
 // Supabase error; show it with authMessage. Money arrays come back empty for anyone without money
@@ -20,24 +22,35 @@ export type ProjectSummary = {
   reviews: number; // stages waiting for the owner's decision
   alerts: number; // budget alerts on stages still being built
   disputes: number; // payments the contractor disputed
+  docAsks: number; // people asking the owner to see a paper
   openIssues: Issue[];
   pendingPaymentKobo: number;
+  budgetTurns: number; // stages, or the final hold, waiting on this person in the budget agreement (D42)
+  budget: BudgetGlance; // the Money tab's budget card
   team: Person[];
+  setup: SetupFacts;
 };
 
-const PROJECT = `id, name, address,
-  stage(id, name, position, status, stage_budget(amount_kobo), expense(amount_kobo),
+const PROJECT = `id, name, address, budget_approved_at, drawings_approved_at,
+  budget_agreed_at, budget_owner_agreed_at, budget_contractor_agreed_at,
+  document(type), invite(role, cancelled_at, accepted_at, expires_at),
+  stage(id, name, position, status, stage_budget(amount_kobo, offer_kobo, offer_by, agreed_at, question_by), expense(amount_kobo),
     issue(id, title, status, created_at, raiser:profile(name))),
-  budget_alert(stage_id), payment(amount_kobo, contractor_status),
+  budget_alert(stage_id), payment(amount_kobo, contractor_status), document_request(state),
   membership(role, ended_at, profile(id, name))`;
 
 type Row = {
-  id: string; name: string; address: string | null;
+  id: string; name: string; address: string | null; budget_approved_at: string | null; drawings_approved_at: string | null;
+  budget_agreed_at: string | null; budget_owner_agreed_at: string | null; budget_contractor_agreed_at: string | null;
+  document: { type: string }[];
+  invite: { role: string; cancelled_at: string | null; accepted_at: string | null; expires_at: string }[];
   stage: { id: string; name: string; position: number; status: string;
-    stage_budget: { amount_kobo: number }[]; expense: { amount_kobo: number }[];
+    stage_budget: { amount_kobo: number; offer_kobo: number | null; offer_by: string | null; agreed_at: string | null; question_by: string | null }[];
+    expense: { amount_kobo: number }[];
     issue: { id: string; title: string; status: string; created_at: string; raiser: { name: string | null } | null }[] }[];
   budget_alert: { stage_id: string | null }[];
   payment: { amount_kobo: number; contractor_status: string }[];
+  document_request: { state: string }[];
   membership: { role: string; ended_at: string | null; profile: { id: string; name: string | null } | null }[];
 };
 
@@ -51,23 +64,45 @@ function summarise(row: Row, me: string, photo: Photo | null): ProjectSummary {
   const building = new Set(stages.filter((s) => s.status !== "approved").map((s) => s.id));
   const team = row.membership.filter((m) => !m.ended_at && m.profile)
     .map((m) => ({ id: m.profile!.id, name: m.profile!.name ?? "", role: m.role }));
+  const role = team.find((p) => p.id === me)?.role ?? "viewer";
+  const lines = row.stage.flatMap((s) => s.stage_budget.map((b) => ({
+    stageId: s.id, name: s.name, amountKobo: b.amount_kobo, offerKobo: b.offer_kobo ?? b.amount_kobo,
+    offerBy: b.offer_by, agreedAt: b.agreed_at, questionBy: b.question_by, notes: [],
+  })));
+  const signedByMe = role === "owner" ? !!row.budget_owner_agreed_at : !!row.budget_contractor_agreed_at;
+  const signedByThem = role === "owner" ? !!row.budget_contractor_agreed_at : !!row.budget_owner_agreed_at;
+  const contractorOn = team.some((m) => m.role === "contractor");
   return {
     id: row.id, name: row.name, address: row.address,
-    role: team.find((p) => p.id === me)?.role ?? "viewer",
+    role,
     stages, photo,
     reviews: stages.filter((s) => s.status === "submitted").length,
     alerts: row.budget_alert.filter((a) => a.stage_id && building.has(a.stage_id)).length,
     disputes: row.payment.filter((p) => p.contractor_status === "disputed").length,
+    docAsks: row.document_request.filter((r) => r.state === "asked").length,
     openIssues: row.stage.flatMap((s) => s.issue).filter((i) => i.status === "open")
       .map((i) => ({ id: i.id, title: i.title, raisedBy: i.raiser?.name ?? "", raisedAt: i.created_at }))
       .sort((a, b) => b.raisedAt.localeCompare(a.raisedAt)),
     pendingPaymentKobo: sum(row.payment.filter((p) => p.contractor_status === "pending")),
+    budgetTurns: (role === "owner" || role === "contractor") && contractorOn
+      ? turnsFor(lines, me, !!row.budget_agreed_at, signedByMe) : 0,
+    budget: budgetGlance(lines, me, role, contractorOn, !!row.budget_agreed_at, { mine: signedByMe, theirs: signedByThem }),
     team,
+    setup: {
+      budgetApproved: !!row.budget_approved_at,
+      budgetAgreed: !!row.budget_agreed_at,
+      drawingsApproved: !!row.drawings_approved_at,
+      // Invites are visible to the owner only (RLS); everyone else sees the contractor once they join.
+      contractorAsked: team.some((m) => m.role === "contractor") || row.invite.some((i) => i.role === "contractor"
+        && !i.cancelled_at && (!!i.accepted_at || Date.parse(i.expires_at) > Date.now())),
+      types: new Set(row.document.map((d) => d.type)),
+    },
   };
 }
 
-/** What needs the owner now: reviews, budget alerts and disputed payments. Others act elsewhere. */
-export const needsYou = (p: ProjectSummary) => (p.role === "owner" ? p.reviews + p.alerts + p.disputes : 0);
+/** What needs this person now: for the owner reviews, budget alerts, disputed payments and requests for papers;
+ * for the owner and the contractor, their turns in the budget agreement. */
+export const needsYou = (p: ProjectSummary) => (p.role === "owner" ? p.reviews + p.alerts + p.disputes + p.docAsks : 0) + p.budgetTurns;
 
 type EvidenceRow = { id: string; project_id: string; media_path: string; created_at: string; distance_m: number | null };
 
@@ -172,8 +207,10 @@ export async function decide(review: Pick<Review, "submissionId" | "projectId">,
 
 /** Stages waiting for this owner's decision: how many, and the project of the first, for the Review button. */
 export async function loadReviewQueue(me: string) {
-  const { data, error } = await supabase.from("stage").select("project_id, project!inner(owner_id)")
-    .eq("status", "submitted").eq("project.owner_id", me).order("position");
+  // The owner is a person's active owner membership; a company owns the project (DM41).
+  const { data, error } = await supabase.from("stage").select("project_id, project!inner(membership!inner(user_id))")
+    .eq("status", "submitted").eq("project.membership.user_id", me).eq("project.membership.role", "owner")
+    .is("project.membership.ended_at", null).order("position");
   if (error) throw error;
   return { count: data.length, projectId: data[0]?.project_id ?? null };
 }

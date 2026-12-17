@@ -1,11 +1,14 @@
 import { Stack } from "expo-router";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AuthProvider, useAuth } from "@/lib/auth";
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <Routes />
-    </AuthProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AuthProvider>
+        <Routes />
+      </AuthProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -34,6 +37,16 @@ function Routes() {
         <Stack.Screen name="you/accessibility" />
         <Stack.Screen name="you/about" />
         <Stack.Screen name="project/[id]/index" />
+        <Stack.Screen name="project/[id]/budget" options={{ animation: "default" }} />
+        <Stack.Screen name="project/[id]/papers/[section]" options={{ animation: "default" }} />
+        <Stack.Screen name="project/[id]/invite" options={{ animation: "default" }} />
+        <Stack.Screen name="project/[id]/drawings" options={{ animation: "default" }} />
+        <Stack.Screen name="project/[id]/document" options={{ animation: "default" }} />
+        <Stack.Screen name="project/[id]/view" options={{ presentation: "fullScreenModal", animation: "fade" }} />
+        <Stack.Screen
+          name="project/[id]/add-document"
+          options={{ presentation: "formSheet", sheetAllowedDetents: [0.88], sheetGrabberVisible: true, sheetCornerRadius: 30 }}
+        />
         <Stack.Screen
           name="project/[id]/review"
           options={{ presentation: "formSheet", sheetAllowedDetents: [0.94], sheetGrabberVisible: true, sheetCornerRadius: 30 }}

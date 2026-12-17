@@ -1,13 +1,28 @@
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
 import Animated, {
-  cubicBezier, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming,
+  cubicBezier, Easing, FadeIn, FadeOut, Keyframe, LinearTransition, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue,
+  withSequence, withTiming,
 } from "react-native-reanimated";
 import { color } from "@/theme";
 
 // Shared motion for DESIGN UI19. Reuse these before writing new motion.
 export const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1); // CSS transitions and keyframes
 export const EASE_OUT_FN = Easing.bezier(0.23, 1, 0.32, 1); // withTiming and layout transitions
+// Rule 2: a card that opens in place grows to its new size, and the cards below move with it.
+export const GROW = LinearTransition.duration(260).easing(EASE_OUT_FN);
+
+// A rare hand-over between two states of a screen: the new cards rise into place, one after another.
+// Pass `on` only for the moment of the change, so opening the screen never plays it. Reduce motion keeps the fade.
+const RISE = { from: { opacity: 0, transform: [{ translateY: 16 }, { scale: 0.98 }] }, to: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }] } };
+const FADE = { from: { opacity: 0 }, to: { opacity: 1 } };
+export function useArrive(on: boolean) {
+  const reduced = useReducedMotion();
+  return (order: number) => on ? {
+    animationName: reduced ? FADE : RISE, animationDuration: reduced ? 200 : 320, animationDelay: reduced ? 0 : 80 + order * 60,
+    animationTimingFunction: EASE_OUT, animationFillMode: "backwards" as const,
+  } : undefined;
+}
 
 // Press feedback (rule 7: pressed tens of times a day, so 120 ms and scale 0.97 only).
 type AnimatedStyle = ComponentProps<typeof Animated.View>["style"];
@@ -64,6 +79,21 @@ export function Crossfade({ active, items, style, from = 0.5 }: {
   );
 }
 
+// Rule 3 for content whose size changes (a chip, an amount, a sentence): when `id` changes, the old one leaves
+// to scale `from` and opacity 0 while the new one arrives the reverse way. Wrap the screen part in
+// <LayoutAnimationConfig skipEntering skipExiting> so opening it or switching tabs never plays this (rule 7).
+// Reduce motion keeps the fade.
+const FADE_IN = FadeIn.duration(200).reduceMotion(ReduceMotion.Never);
+const FADE_OUT = FadeOut.duration(200).reduceMotion(ReduceMotion.Never);
+export function Swap({ id, from = 0.5, style, children }: { id: string; from?: number; style?: AnimatedStyle; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const [enter, exit] = useMemo(() => reduced ? [FADE_IN, FADE_OUT] : [
+    new Keyframe({ 0: { opacity: 0, transform: [{ scale: from }] }, 100: { opacity: 1, transform: [{ scale: 1 }], easing: EASE_OUT_FN } }).duration(200),
+    new Keyframe({ 0: { opacity: 1, transform: [{ scale: 1 }] }, 100: { opacity: 0, transform: [{ scale: from }], easing: EASE_OUT_FN } }).duration(200),
+  ], [reduced, from]);
+  return <Animated.View key={id} style={style} entering={enter} exiting={exit}>{children}</Animated.View>;
+}
+
 // Rule 1: pulse once when `when` turns truthy after mount. With reduce motion only the tint shows.
 export function Pulse({ when, children, style }: { when: unknown; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const reduced = useReducedMotion();
@@ -89,17 +119,23 @@ export function Pulse({ when, children, style }: { when: unknown; children: Reac
 }
 
 // Rule 5: reveal by wiping a cover of the ground colour off the content, top to bottom, on mount.
-// Give it a `key` to play again when the content changes.
+// Give it a `key` to play again when the content changes. The cover goes once wiped, so content that grows later shows whole.
+const WIPE = 280;
 export function Reveal({ children, ground = color.purple, style }: { children: ReactNode; ground?: string; style?: StyleProp<ViewStyle> }) {
   const reduced = useReducedMotion();
+  const [wiped, setWiped] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setWiped(true), WIPE + 40);
+    return () => clearTimeout(id);
+  }, []);
   return (
     <View style={[style, styles.clip]}>
       {children}
-      {!reduced && (
+      {!reduced && !wiped && (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, {
           backgroundColor: ground,
           animationName: { from: { transform: [{ translateY: "0%" }] }, to: { transform: [{ translateY: "101%" }] } },
-          animationDuration: 280, animationTimingFunction: EASE_OUT, animationFillMode: "forwards",
+          animationDuration: WIPE, animationTimingFunction: EASE_OUT, animationFillMode: "forwards",
         }]} />
       )}
     </View>

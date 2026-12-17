@@ -25,19 +25,25 @@ export type Database = {
           Tables: {
             "activity_event": {
                   Row: {
-                    "actor_id": string | null,"created_at": string,"id": string,"is_money": boolean,"payload": NonNullable<Json>,"project_id": string,"subject_id": string,"type": string
+                    "actor_id": string | null,"created_at": string,"for_user": string | null,"id": string,"is_money": boolean,"payload": NonNullable<Json>,"project_id": string,"subject_id": string,"type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_id"?: string | null,"created_at"?: string,"id"?: string,"is_money"?: boolean,"payload": NonNullable<Json>,"project_id": string,"subject_id": string,"type": string
+                    "actor_id"?: string | null,"created_at"?: string,"for_user"?: string | null,"id"?: string,"is_money"?: boolean,"payload": NonNullable<Json>,"project_id": string,"subject_id": string,"type": string
                   }
                   Update: {
-                    "actor_id"?: string | null,"created_at"?: string,"id"?: string,"is_money"?: boolean,"payload"?: NonNullable<Json>,"project_id"?: string,"subject_id"?: string,"type"?: string
+                    "actor_id"?: string | null,"created_at"?: string,"for_user"?: string | null,"id"?: string,"is_money"?: boolean,"payload"?: NonNullable<Json>,"project_id"?: string,"subject_id"?: string,"type"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "activity_event_actor_id_fkey"
       columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activity_event_for_user_fkey"
+      columns: ["for_user"]
 isOneToOne: false
       referencedRelation: "profile"
       referencedColumns: ["id"]
@@ -69,6 +75,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "budget_alert_stage_id_fkey"
+      columns: ["stage_id"]
+isOneToOne: false
+      referencedRelation: "stage"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"budget_note": {
+                  Row: {
+                    "amount_kobo": number | null,"author_id": string,"body": string | null,"created_at": string,"id": string,"kind": string,"project_id": string,"stage_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_kobo"?: number | null,"author_id"?: string,"body"?: string | null,"created_at"?: string,"id"?: string,"kind": string,"project_id": string,"stage_id": string
+                  }
+                  Update: {
+                    "amount_kobo"?: number | null,"author_id"?: string,"body"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"project_id"?: string,"stage_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "budget_note_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "budget_note_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "budget_note_stage_id_fkey"
       columns: ["stage_id"]
 isOneToOne: false
       referencedRelation: "stage"
@@ -194,6 +232,96 @@ isOneToOne: false
     },{
       foreignKeyName: "document_uploaded_by_fkey"
       columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"document_access": {
+                  Row: {
+                    "allowed": boolean,"project_id": string,"set_at": string,"set_by": string,"type": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allowed": boolean,"project_id": string,"set_at"?: string,"set_by"?: string,"type": string,"user_id": string
+                  }
+                  Update: {
+                    "allowed"?: boolean,"project_id"?: string,"set_at"?: string,"set_by"?: string,"type"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_access_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_access_set_by_fkey"
+      columns: ["set_by"]
+isOneToOne: false
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_access_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"document_request": {
+                  Row: {
+                    "created_at": string,"decided_at": string | null,"id": string,"project_id": string,"state": string,"type": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_at"?: string | null,"id"?: string,"project_id": string,"state"?: string,"type": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_at"?: string | null,"id"?: string,"project_id"?: string,"state"?: string,"type"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_request_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_request_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"document_review": {
+                  Row: {
+                    "created_at": string,"decision": string,"document_id": string,"id": string,"note": string | null,"project_id": string,"reviewer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decision": string,"document_id": string,"id"?: string,"note"?: string | null,"project_id": string,"reviewer_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"decision"?: string,"document_id"?: string,"id"?: string,"note"?: string | null,"project_id"?: string,"reviewer_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_review_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: true
+      referencedRelation: "document"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_review_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_review_reviewer_id_fkey"
+      columns: ["reviewer_id"]
 isOneToOne: false
       referencedRelation: "profile"
       referencedColumns: ["id"]
@@ -387,17 +515,23 @@ isOneToOne: false
                   ]
                 },"membership": {
                   Row: {
-                    "can_see_documents": boolean,"can_see_money": boolean,"created_at": string,"ended_at": string | null,"id": string,"project_id": string,"role": string,"user_id": string
+                    "can_see_documents": boolean,"can_see_money": boolean,"created_at": string,"ended_at": string | null,"id": string,"organization_id": string | null,"project_id": string,"role": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "can_see_documents"?: boolean,"can_see_money"?: boolean,"created_at"?: string,"ended_at"?: string | null,"id"?: string,"project_id": string,"role": string,"user_id": string
+                    "can_see_documents"?: boolean,"can_see_money"?: boolean,"created_at"?: string,"ended_at"?: string | null,"id"?: string,"organization_id"?: string | null,"project_id": string,"role": string,"user_id": string
                   }
                   Update: {
-                    "can_see_documents"?: boolean,"can_see_money"?: boolean,"created_at"?: string,"ended_at"?: string | null,"id"?: string,"project_id"?: string,"role"?: string,"user_id"?: string
+                    "can_see_documents"?: boolean,"can_see_money"?: boolean,"created_at"?: string,"ended_at"?: string | null,"id"?: string,"organization_id"?: string | null,"project_id"?: string,"role"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "membership_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organization"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "membership_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: false
@@ -405,6 +539,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "membership_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organization": {
+                  Row: {
+                    "created_at": string,"created_by": string,"id": string,"name": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string,"id"?: string,"name": string,"type": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"id"?: string,"name"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organization_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organization_member": {
+                  Row: {
+                    "created_at": string,"ended_at": string | null,"id": string,"organization_id": string,"role": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ended_at"?: string | null,"id"?: string,"organization_id": string,"role": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"ended_at"?: string | null,"id"?: string,"organization_id"?: string,"role"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organization_member_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organization"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "organization_member_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profile"
@@ -491,21 +671,59 @@ isOneToOne: true
                   ]
                 },"project": {
                   Row: {
-                    "address": string | null,"address_lat": number | null,"address_lng": number | null,"created_at": string,"id": string,"name": string,"owner_id": string,"site_lat": number | null,"site_lng": number | null,"status": string
+                    "address": string | null,"address_lat": number | null,"address_lng": number | null,"budget_agreed_at": string | null,"budget_approved_at": string | null,"budget_contractor_agreed_at": string | null,"budget_owner_agreed_at": string | null,"created_at": string,"created_by": string,"drawings_approved_at": string | null,"id": string,"name": string,"owner_organization_id": string,"site_lat": number | null,"site_lng": number | null,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"address_lat"?: number | null,"address_lng"?: number | null,"created_at"?: string,"id"?: string,"name": string,"owner_id"?: string,"site_lat"?: number | null,"site_lng"?: number | null,"status"?: string
+                    "address"?: string | null,"address_lat"?: number | null,"address_lng"?: number | null,"budget_agreed_at"?: string | null,"budget_approved_at"?: string | null,"budget_contractor_agreed_at"?: string | null,"budget_owner_agreed_at"?: string | null,"created_at"?: string,"created_by"?: string,"drawings_approved_at"?: string | null,"id"?: string,"name": string,"owner_organization_id"?: string,"site_lat"?: number | null,"site_lng"?: number | null,"status"?: string
                   }
                   Update: {
-                    "address"?: string | null,"address_lat"?: number | null,"address_lng"?: number | null,"created_at"?: string,"id"?: string,"name"?: string,"owner_id"?: string,"site_lat"?: number | null,"site_lng"?: number | null,"status"?: string
+                    "address"?: string | null,"address_lat"?: number | null,"address_lng"?: number | null,"budget_agreed_at"?: string | null,"budget_approved_at"?: string | null,"budget_contractor_agreed_at"?: string | null,"budget_owner_agreed_at"?: string | null,"created_at"?: string,"created_by"?: string,"drawings_approved_at"?: string | null,"id"?: string,"name"?: string,"owner_organization_id"?: string,"site_lat"?: number | null,"site_lng"?: number | null,"status"?: string
                   }
                   Relationships: [
                     {
-      foreignKeyName: "project_owner_id_fkey"
-      columns: ["owner_id"]
+      foreignKeyName: "project_created_by_fkey"
+      columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_owner_organization_id_fkey"
+      columns: ["owner_organization_id"]
+isOneToOne: false
+      referencedRelation: "organization"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"project_organization": {
+                  Row: {
+                    "capacities": (string)[],"created_at": string,"ended_at": string | null,"id": string,"invited_by": string | null,"organization_id": string,"project_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "capacities": (string)[],"created_at"?: string,"ended_at"?: string | null,"id"?: string,"invited_by"?: string | null,"organization_id": string,"project_id": string,"status": string
+                  }
+                  Update: {
+                    "capacities"?: (string)[],"created_at"?: string,"ended_at"?: string | null,"id"?: string,"invited_by"?: string | null,"organization_id"?: string,"project_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "project_organization_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_organization_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organization"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_organization_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "project"
       referencedColumns: ["id"]
     }
                   ]
@@ -531,17 +749,29 @@ isOneToOne: false
                   ]
                 },"stage_budget": {
                   Row: {
-                    "amount_kobo": number,"project_id": string,"stage_id": string
+                    "agreed_at": string | null,"amount_kobo": number,"offer_by": string | null,"offer_kobo": number | null,"project_id": string,"question_by": string | null,"stage_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_kobo": number,"project_id": string,"stage_id": string
+                    "agreed_at"?: string | null,"amount_kobo": number,"offer_by"?: string | null,"offer_kobo"?: number | null,"project_id": string,"question_by"?: string | null,"stage_id": string
                   }
                   Update: {
-                    "amount_kobo"?: number,"project_id"?: string,"stage_id"?: string
+                    "agreed_at"?: string | null,"amount_kobo"?: number,"offer_by"?: string | null,"offer_kobo"?: number | null,"project_id"?: string,"question_by"?: string | null,"stage_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "stage_budget_offer_by_fkey"
+      columns: ["offer_by"]
+isOneToOne: false
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stage_budget_question_by_fkey"
+      columns: ["question_by"]
+isOneToOne: false
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "stage_budget_stage_id_project_id_fkey"
       columns: ["stage_id","project_id"]
 isOneToOne: false
@@ -575,20 +805,88 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"updates_read": {
+                  Row: {
+                    "read_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "read_at": string,"user_id": string
+                  }
+                  Update: {
+                    "read_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "updates_read_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profile"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "can_see_documents":
+            "agree_budget":
+{ Args: { "p_project": string }; Returns: undefined
+                           },
+"agree_budget_stage":
+{ Args: { "p_stage": string }; Returns: undefined
+                           },
+"approve_budget":
+{ Args: { "p_amounts": (number)[],"p_project": string }; Returns: undefined
+                           },
+"approve_drawings":
+{ Args: { "p_project": string }; Returns: undefined
+                           },
+"ask_about_budget":
+{ Args: { "p_stage": string,"p_text": string }; Returns: undefined
+                           },
+"ask_document":
+{ Args: { "p_project": string,"p_type": string }; Returns: undefined
+                           },
+"budget_line_for":
+{ Args: { "p_stage": string }; Returns: {
+              "agreed_at": string | null,
+"amount_kobo": number,
+"offer_by": string | null,
+"offer_kobo": number | null,
+"project_id": string,
+"question_by": string | null,
+"stage_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "stage_budget"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"can_see_document":
+{ Args: { "p_project": string,"p_type": string }; Returns: boolean
+                           },
+"can_see_documents":
 { Args: { "p_project": string }; Returns: boolean
                            },
 "can_see_money":
 { Args: { "p_project": string }; Returns: boolean
                            },
+"can_see_organization":
+{ Args: { "p_org": string }; Returns: boolean
+                           },
 "distance_m":
 { Args: { "lat1": number,"lat2": number,"lng1": number,"lng2": number }; Returns: number
+                           },
+"document_section":
+{ Args: { "p_type": string }; Returns: string
+                           },
+"document_types":
+{ Args: { "p_project": string }; Returns: {
+              "can_see": boolean,"type": string
+            }[]
                            },
 "is_member":
 { Args: { "p_project": string }; Returns: boolean
@@ -596,14 +894,44 @@ isOneToOne: false
 "log_document_view":
 { Args: { "p_document": string }; Returns: undefined
                            },
+"mark_updates_read":
+{ Args: { "p_at": string }; Returns: undefined
+                           },
+"my_money_projects":
+{ Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"my_projects":
+{ Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"my_workspace":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"org_role":
+{ Args: { "p_org": string }; Returns: string
+                           },
+"owner_setup_done":
+{ Args: { "p_project": string }; Returns: boolean
+                           },
 "path_project":
 { Args: { "p_name": string }; Returns: string
+                           },
+"review_document":
+{ Args: { "p_decision": string,"p_document": string,"p_note": string }; Returns: undefined
                            },
 "role_in":
 { Args: { "p_project": string }; Returns: string
                            },
+"share_document":
+{ Args: { "p_allowed": boolean,"p_project": string,"p_type": string,"p_user": string }; Returns: undefined
+                           },
 "start_stage":
 { Args: { "p_stage": string }; Returns: undefined
+                           },
+"suggest_budget_amount":
+{ Args: { "p_amount": number,"p_reason": string,"p_stage": string }; Returns: undefined
+                           },
+"unread_updates":
+{ Args: Record<PropertyKey, never>; Returns: number
                            }
           }
           Enums: {

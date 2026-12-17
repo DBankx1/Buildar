@@ -4,11 +4,12 @@ import { useCallback, useState } from "react";
 import { FloatingBar, type BarItem } from "@/components/floating-bar";
 import { useAuth } from "@/lib/auth";
 import { loadReviewQueue } from "@/lib/dashboard";
+import { useLiveUnread, useUnread } from "@/lib/unread";
 import { dash as t } from "@/strings";
 
-const ITEMS: BarItem[] = [
+const items = (unread: number): BarItem[] => [
   { key: "home", label: t.home, Icon: House },
-  { key: "updates", label: t.updates, Icon: Activity },
+  { key: "updates", label: t.updates, Icon: Activity, badge: unread },
   { key: "team", label: t.teamTab, Icon: Users },
   { key: "you", label: t.you, Icon: UserRound },
 ];
@@ -18,6 +19,8 @@ const ITEMS: BarItem[] = [
 export default function TabsLayout() {
   const { session } = useAuth();
   const me = session?.user.id ?? "";
+  useLiveUnread(me);
+  const { count: unread } = useUnread();
   const [queue, setQueue] = useState<{ count: number; projectId: string | null }>({ count: 0, projectId: null });
 
   // Refreshed whenever the tabs come back into view, e.g. after a review.
@@ -33,7 +36,7 @@ export default function TabsLayout() {
       screenOptions={{ headerShown: false }}
       tabBar={({ state, navigateToTab }) => (
         <FloatingBar
-          items={ITEMS}
+          items={items(unread)}
           active={state.routes[state.index].name}
           onSelect={(name) => {
             const route = state.routes.find((r) => r.name === name);

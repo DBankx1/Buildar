@@ -50,7 +50,7 @@ export function FloatingBar({ items, active, onSelect, center }: {
             <item.Icon size={22} color={tint} strokeWidth={on ? 2.4 : 1.9} aria-hidden />
             {!!item.badge && (
               <View style={[styles.badge, item.badgeTone === "problem" ? styles.problem : styles.waiting]}>
-                <Text style={styles.badgeText} maxFontSizeMultiplier={1.2}>{item.badge}</Text>
+                <Text style={styles.badgeText} maxFontSizeMultiplier={1.2}>{item.badge > 99 ? "99+" : item.badge}</Text>
               </View>
             )}
           </View>

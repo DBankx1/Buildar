@@ -27,6 +27,14 @@ select lives_ok($$ insert into profile_private (id, email) values ('00000000-000
 insert into project (id, name, address, address_lat, address_lng) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'Lekki duplex', 'Admiralty Way, Lekki Phase 1', 6.4474, 3.4700);
 select is((select site_lat from project), null::double precision, 'the picked address does not set the exact site pin');
+-- The owner's part of setup is done (migration 10), so a contractor can be invited.
+reset role;
+update project set budget_approved_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+insert into document (id, project_id, type, file_path)
+  select i, 'aaaaaaaa-0000-0000-0000-000000000001', t, 'aaaaaaaa-0000-0000-0000-000000000001/' || i || '/f.pdf'
+  from (select gen_random_uuid() as i, t from unnest(array['deed_of_assignment', 'survey_plan',
+    'architectural_drawings', 'structural_drawings', 'building_approval']) as t) x;
+set local role authenticated;
 insert into invite (project_id, phone, role) values ('aaaaaaaa-0000-0000-0000-000000000001', '2348000000002', 'contractor');
 
 -- ---- as contractor (teammate)

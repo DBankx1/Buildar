@@ -15,6 +15,14 @@ insert into auth.users (id, phone) values
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001"}', true);
 set local role authenticated;
 insert into project (id, name) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Lekki duplex');
+-- The owner's part of setup is done (migration 10), so a contractor can be invited.
+reset role;
+update project set budget_approved_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+insert into document (id, project_id, type, file_path)
+  select i, 'aaaaaaaa-0000-0000-0000-000000000001', t, 'aaaaaaaa-0000-0000-0000-000000000001/' || i || '/f.pdf'
+  from (select gen_random_uuid() as i, t from unnest(array['deed_of_assignment', 'survey_plan',
+    'architectural_drawings', 'structural_drawings', 'building_approval']) as t) x;
+set local role authenticated;
 insert into invite (project_id, phone, role) values
   ('aaaaaaaa-0000-0000-0000-000000000001', '2348000000002', 'contractor'),
   ('aaaaaaaa-0000-0000-0000-000000000001', '2348000000003', 'surveyor'),

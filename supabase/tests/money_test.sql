@@ -15,15 +15,25 @@ insert into auth.users (id, phone) values
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001"}', true);
 set local role authenticated;
 insert into project (id, name) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Lekki duplex');
+-- The owner's part of setup is done (migration 10), so a contractor can be invited.
+reset role;
+update project set budget_approved_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+insert into document (id, project_id, type, file_path)
+  select i, 'aaaaaaaa-0000-0000-0000-000000000001', t, 'aaaaaaaa-0000-0000-0000-000000000001/' || i || '/f.pdf'
+  from (select gen_random_uuid() as i, t from unnest(array['deed_of_assignment', 'survey_plan',
+    'architectural_drawings', 'structural_drawings', 'building_approval']) as t) x;
+set local role authenticated;
 insert into invite (project_id, phone, role) values
   ('aaaaaaaa-0000-0000-0000-000000000001', '2348000000002', 'contractor'),
   ('aaaaaaaa-0000-0000-0000-000000000001', '2348000000003', 'surveyor'),
   ('aaaaaaaa-0000-0000-0000-000000000001', '2348000000004', 'viewer');
 
+reset role;
 insert into stage_budget (stage_id, project_id, amount_kobo)
-  select id, project_id, 100000000 from stage where name = 'Foundation';  -- NGN 1m
-update stage_budget set amount_kobo = 100000000;
-select is((select amount_kobo from stage_budget), 100000000::bigint, 'owner sets a stage budget');
+  select id, project_id, 100000000 from stage where name = 'Foundation' and project_id = 'aaaaaaaa-0000-0000-0000-000000000001';  -- NGN 1m
+set local role authenticated;
+-- Budgets move only through the agreement functions (migration 14).
+select throws_ok($$ update stage_budget set amount_kobo = 1 $$, '42501', null, 'owner cannot change a budget alone');
 
 select throws_ok($$ insert into payment (project_id, amount_kobo, paid_to)
   values ('aaaaaaaa-0000-0000-0000-000000000001', 50000000, '00000000-0000-0000-0000-000000000004') $$,
@@ -42,9 +52,7 @@ reset role;
 -- ================= contractor =================
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002"}', true);
 set local role authenticated;
--- RLS hides the row from the update, so check the value is unchanged.
-update stage_budget set amount_kobo = 1;
-select is((select amount_kobo from stage_budget), 100000000::bigint, 'contractor cannot change budgets');
+select throws_ok($$ update stage_budget set amount_kobo = 1 $$, '42501', null, 'contractor cannot change budgets');
 
 select throws_ok($$ insert into expense (project_id, stage_id, amount_kobo, category)
   select project_id, id, 100, 'snacks' from stage where name = 'Foundation' $$, '23514', null, 'category must be one of the fixed list');

@@ -14,6 +14,14 @@ insert into auth.users (id, phone) values
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001"}', true);
 set local role authenticated;
 insert into project (id, name) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Lekki duplex');
+-- The owner's part of setup is done (migration 10), so a contractor can be invited.
+reset role;
+update project set budget_approved_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+insert into document (id, project_id, type, file_path)
+  select i, 'aaaaaaaa-0000-0000-0000-000000000001', t, 'aaaaaaaa-0000-0000-0000-000000000001/' || i || '/f.pdf'
+  from (select gen_random_uuid() as i, t from unnest(array['deed_of_assignment', 'survey_plan',
+    'architectural_drawings', 'structural_drawings', 'building_approval']) as t) x;
+set local role authenticated;
 insert into invite (project_id, phone, role) values
   ('aaaaaaaa-0000-0000-0000-000000000001', '2348000000002', 'contractor'),
   ('aaaaaaaa-0000-0000-0000-000000000001', '2348000000003', 'surveyor'),
@@ -22,7 +30,7 @@ insert into invite (project_id, phone, role) values
 insert into document (id, project_id, type, file_path) values
   ('dddddddd-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'approved_drawings',
    'aaaaaaaa-0000-0000-0000-000000000001/dddddddd-0000-0000-0000-000000000001/drawings-v1.pdf');
-select is((select version from document), 1, 'first upload of a type is version 1');
+select is((select version from document where type = 'approved_drawings'), 1, 'first upload of a type is version 1');
 select throws_ok($$ insert into document (project_id, type, file_path, version)
   values ('aaaaaaaa-0000-0000-0000-000000000001', 'survey_plan', 'x', 7) $$, '42501', null, 'version cannot be set by the client');
 reset role;
@@ -34,7 +42,7 @@ insert into document (id, project_id, type, file_path) values
   ('dddddddd-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000001', 'approved_drawings',
    'aaaaaaaa-0000-0000-0000-000000000001/dddddddd-0000-0000-0000-000000000002/drawings-v2.pdf');
 select is((select max(version) from document where type = 'approved_drawings'), 2, 're-upload adds version 2');
-select is((select count(*)::int from document), 2, 'older versions are kept');
+select is((select count(*)::int from document where type = 'approved_drawings'), 2, 'older versions are kept');
 select throws_ok($$ update document set type = 'other' $$, '42501', null, 'documents are append-only');
 select lives_ok($$ select log_document_view('dddddddd-0000-0000-0000-000000000002') $$, 'contractor opens a document');
 select is((select count(*)::int from document_view), 0, 'contractor cannot read the view log');
@@ -57,7 +65,8 @@ reset role;
 update membership set can_see_documents = true where user_id = '00000000-0000-0000-0000-000000000003';
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003"}', true);
 set local role authenticated;
-select is((select count(*)::int from document), 2, 'surveyor sees documents once granted');
+-- 2 drawings versions + architectural, structural, building approval; not the ownership or survey papers (D40)
+select is((select count(*)::int from document), 5, 'surveyor sees documents once granted, but not the owner''s land papers');
 select log_document_view('dddddddd-0000-0000-0000-000000000001');
 reset role;
 

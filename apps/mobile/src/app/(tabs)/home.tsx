@@ -14,7 +14,8 @@ import { ProjectCard } from "@/components/project-card";
 import { useAuth } from "@/lib/auth";
 import { listProjects, needsYou, type ProjectSummary } from "@/lib/dashboard";
 import { naira, progress, when } from "@/lib/progress";
-import { dash as t, notices } from "@/strings";
+import { setupCard } from "@/lib/setup-view";
+import { dash as t, notices, projectSetup } from "@/strings";
 import { color, screen } from "@/theme";
 
 const greeting = (h = new Date().getHours()) => (h < 12 ? t.morning : h < 17 ? t.afternoon : t.evening);
@@ -60,7 +61,11 @@ export default function Home() {
               </View>
               <BellButton count={total} label={notices.bell(total)} onPress={() => router.push("/notifications")} />
             </View>
-            {first && <NeedsBanner count={total} detail={`${first.name}: ${t.needsParts(first.reviews, first.alerts, first.disputes)}`} onPress={() => open(first.id)} />}
+            {first && <NeedsBanner count={total} detail={`${first.name}: ${t.needsParts(first.role === "owner" ? first.reviews : 0, first.role === "owner" ? first.alerts : 0,
+              first.role === "owner" ? first.disputes : 0, first.role === "owner" ? first.docAsks : 0, first.budgetTurns)}`}
+              onPress={() => (total === first.budgetTurns ? router.push({ pathname: "/project/[id]/budget", params: { id: first.id } })
+                : total === first.docAsks ? router.push({ pathname: "/project/[id]", params: { id: first.id, tab: "documents" } })
+                : open(first.id))} />}
             <View style={styles.heading}>
               <Text style={styles.h2} accessibilityRole="header">{t.yourProjects}</Text>
               <Text style={styles.muted}>{t.projectCount(projects.length)}</Text>
@@ -73,6 +78,7 @@ export default function Home() {
           const state = at.approved === at.total ? t.allDone : t.stageLine(at.index + 1, at.total, at.current?.status ?? "not_started", p.role === "owner");
           const budget = p.stages.reduce((n, s) => n + s.budgetKobo, 0);
           const spent = p.stages.reduce((n, s) => n + s.spentKobo, 0);
+          const setup = setupCard(p);
           return (
             <ProjectCard
               name={p.name}
@@ -87,7 +93,8 @@ export default function Home() {
               money={budget ? t.spentOf(naira(spent), naira(budget)) : null}
               needs={needsYou(p)}
               team={p.team.map((m) => m.name)}
-              label={t.cardLabel(p.name, stage, state, needsYou(p))}
+              label={setup ? projectSetup.cardLabel(p.name, setup.chip, setup.title, setup.line) : t.cardLabel(p.name, stage, state, needsYou(p))}
+              setup={setup}
               onPress={() => open(p.id)}
             />
           );

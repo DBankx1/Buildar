@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
 import { Press } from "@/components/motion";
 import { Bone, TextBone } from "@/components/skeleton";
+import { updates } from "@/strings";
 import { card, color } from "@/theme";
 
 const TONE = {
@@ -12,17 +13,19 @@ const TONE = {
 };
 
 // One line in Updates or Notifications: what happened, where and when. Opens its project.
-export function FeedRow({ Icon, tone, text, meta, onPress }: {
-  Icon: LucideIcon; tone: keyof typeof TONE; text: string; meta: string; onPress: () => void;
+// An unread line is bolder and carries a dot, with "New" read out first (colour is never the only sign, UI7).
+export function FeedRow({ Icon, tone, text, meta, unread = false, onPress }: {
+  Icon: LucideIcon; tone: keyof typeof TONE; text: string; meta: string; unread?: boolean; onPress: () => void;
 }) {
   const { bg, ink } = TONE[tone];
   return (
-    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${text}. ${meta}`} style={[card, styles.row]}>
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${unread ? `${updates.unread}. ` : ""}${text}. ${meta}`} style={[card, styles.row]}>
       <View style={[styles.icon, { backgroundColor: bg }]}><Icon size={20} color={ink} aria-hidden /></View>
       <View style={styles.text}>
-        <Text style={styles.title}>{text}</Text>
+        <Text style={[styles.title, unread && styles.titleUnread]}>{text}</Text>
         <Text style={styles.meta}>{meta}</Text>
       </View>
+      {unread && <View style={styles.dot} />}
     </Press>
   );
 }
@@ -43,6 +46,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 20, minHeight: 68 },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   text: { flex: 1 },
-  title: { fontSize: 15, fontWeight: "600", color: color.ink, lineHeight: 20 },
+  title: { fontSize: 15, fontWeight: "500", color: color.ink, lineHeight: 20 },
+  titleUnread: { fontWeight: "800" },
   meta: { fontSize: 13, color: color.cement, marginTop: 2 },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: color.orange },
 });

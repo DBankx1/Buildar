@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -12,6 +11,7 @@ import { detailsError, loadOwnerDetails, saveOwnerDetails, type OwnerDetails } f
 import { showPhone } from "@/lib/phone";
 import { dash, you as t } from "@/strings";
 import { color, type } from "@/theme";
+import { backOr } from "@/lib/navigation";
 
 // Account settings: the same About you form people filled in at setup, on the same purple ground,
 // plus their name. The phone number is how they sign in, so it is shown, not edited.
@@ -54,14 +54,14 @@ export default function Account() {
       return;
     }
     setState("saved");
-    setTimeout(() => router.back(), 600); // long enough to read "Saved"
+    setTimeout(() => backOr("/you"), 600); // long enough to read "Saved"
   }
 
   const change = (patch: Partial<OwnerDetails>) => { setDetails((d) => ({ ...d!, ...patch })); setError(null); };
 
   return (
     <PurpleScreen contentStyle={styles.content}>
-      <Press onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t.back} style={styles.back}>
+      <Press onPress={() => backOr("/you")} accessibilityRole="button" accessibilityLabel={t.back} style={styles.back}>
         <ChevronLeft size={26} color={color.white} aria-hidden />
       </Press>
       <Text style={styles.title} accessibilityRole="header">{t.account}</Text>

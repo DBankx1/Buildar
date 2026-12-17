@@ -150,7 +150,7 @@ _Superseded by D35: no badge; "I agree" is post-MVP._
 Construction can start before the legal stage is complete, but the project shows a **"legal incomplete"** badge to all members. The contractor agreement still needs both owner and contractor to tap **"I agree"** in-app (records who/when; not a legal e-signature).
 
 ### D17 — Document access
-Visible to owner and contractor by default; owner can grant access to surveyor/viewers. Files encrypted at rest; every view is logged.
+Visible to owner and contractor by default; owner can grant access to surveyor/viewers. Files encrypted at rest; every view is logged. Ownership and survey papers start private to the owner; the owner shares each one person by person (D41).
 
 ### D18 — Owner dashboard home (one screen, in this order)
 1. Current stage + overall % complete
@@ -244,6 +244,15 @@ Pilot owners pay a discounted price (around ₦10,000/month per project) collect
 | 31 Dec – 29 Jan 2027 | Build | Lean MVP (D37). If behind, cut the web dashboard down before slipping the pilot. |
 | 30 Jan – 18 Feb 2027 | Pilot | Real sites; watch contractor usage, offline sync, engagement (D21). |
 | 19 Feb – 15 Mar 2027 | Launch | Paid subscriptions, referral partnerships, testimonials. |
+
+### D40 — Project setup before building
+A new project is "set up" before stages begin. The owner does their part first: propose a budget (one total, split across the stages by suggested shares, each line editable, hold to propose; D42) and add papers in four sections: ownership and land title (at least one), survey and site records (survey plan needed), technical drawings (architectural and structural needed) and permits (building plan approval needed). The owner decides which file fits which section; Buildar does not check them (D35). Only then can they invite the contractor, whose first jobs are to agree the budget with the owner (D42) and to open the drawings and approve them. Setup is finished once both are done. Until then the project card says "Set up project" instead of "Up to date". The contractor can also ask for changes instead (D41).
+
+### D41 — Documents tab
+Papers are grouped by section. Each section has a default audience (ownership and survey: only the owner; drawings: the contractor always; permits and others: the contractor and members allowed to see documents), and the owner can switch each paper on or off for each team member, except the contractor on drawings. Anyone who can't see a paper sees it locked, with its name, and can ask once; the owner is told (bell, home banner, tab badge, Updates) and answers yes or not now, and the asker is told the answer. The owner sees who opened each paper and how often. Owner and contractor can add a paper (named freely or picked from the setup list) and replace one with a new version; the contractor only in drawings, permits and other. Every new version of a drawing waits for the contractor, who holds to approve, holds to reject, or asks for changes with a note; the decision can't be taken back. The viewer follows the file: a PDF opens in the in-app browser, a photo opens full screen to pinch, drag and double-tap, and any other file (CAD, sheets) offers "Open in another app" and Download.
+
+### D42 — The budget is an agreement
+The owner proposes an amount for each stage; the contractor answers each one. Either person can agree the other's amount with one tap, suggest another amount (up or down, always with a reason, helped by ±5/10% steps and reason chips), or ask a question the other answers. A stage is agreed when one says yes to the other's amount. Once every stage is agreed, both hold to agree the whole budget, and setup's budget step is done. Suggesting a new amount before then undoes any hold already given. The budget is never set in stone: afterwards either person can suggest a change to a stage, and the agreed amount stays in force until the other agrees the change (no new holds). Every move is an update for the other person, and their turns count on the home banner, the bell, Notifications and Overview. Before a contractor joins, the owner reshapes the proposal freely without reasons. Viewers who can see money follow it but can't act.
 
 ## Backend choice
 

@@ -12,5 +12,12 @@ export function toDob(text: string): string | null | undefined {
 
 export const isEmail = (s: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.trim()); // same rule as the database
 
+// The date of birth is kept as "DD/MM/YYYY" text, typed in three parts; a part left empty fails toDob.
+export function splitDob(dob: string) {
+  const [day = "", month = "", year = ""] = dob.split("/");
+  return { day, month, year };
+}
+export const joinDob = (day: string, month: string, year: string) => (day || month || year ? `${day}/${month}/${year}` : "");
+
 // "1985-04-02" -> "02/04/1985", for showing a saved date in the field.
 export const fromIsoDate = (iso?: string | null) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");

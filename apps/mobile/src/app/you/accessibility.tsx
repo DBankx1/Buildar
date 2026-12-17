@@ -6,6 +6,7 @@ import { SubPage } from "@/components/sub-page";
 import { you as t } from "@/strings";
 import { card, color, radius } from "@/theme";
 
+
 // Accessibility: Buildar follows the phone's own settings, so this shows what they are set to now
 // and opens the place to change them, rather than keeping a second copy that could disagree.
 export default function AccessibilityPage() {
@@ -16,7 +17,7 @@ export default function AccessibilityPage() {
     { Icon: Wind, title: t.motion, value: reduced ? t.motionOn : t.motionOff },
   ];
   return (
-    <SubPage title={t.accessibility} intro={t.a11yIntro}>
+    <SubPage backTo="/you" title={t.accessibility} intro={t.a11yIntro}>
       <View style={[card, styles.card]}>
         {rows.map(({ Icon, title, value }, i) => (
           <View key={title} style={[styles.row, i > 0 && styles.line]} accessible accessibilityLabel={`${title}: ${value}`}>

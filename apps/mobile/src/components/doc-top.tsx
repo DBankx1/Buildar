@@ -1,0 +1,67 @@
+import { Download, Expand, Eye, RefreshCw, type LucideIcon } from "lucide-react-native";
+import type { ReactNode } from "react";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { FormatTile } from "@/components/format-tile";
+import { Crossfade, Press } from "@/components/motion";
+import type { Format } from "@/lib/document-rules";
+import { docs as t } from "@/strings";
+import { card, color } from "@/theme";
+
+// The top of a document's page: the paper as a large card (tap to open), its tags, and three tools.
+// The file isn't fetched for a preview, so the owner's "who opened it" log stays honest.
+export function DocTop({ format, tags, canReplace, replacing, onView, onDownload, onReplace }: {
+  format: Format; tags: ReactNode; canReplace: boolean; replacing: boolean;
+  onView: () => void; onDownload: () => void; onReplace: () => void;
+}) {
+  const kind = format.kind === "other" ? t.kind.other(format.label) : t.kind[format.kind];
+  return (
+    <View style={styles.top}>
+      <Press onPress={onView} accessibilityRole="button" accessibilityLabel={`${t.view}. ${kind}`} style={[card, styles.preview]}>
+        <FormatTile format={format} large />
+        <View style={styles.open}>
+          <Expand size={14} color={color.white} aria-hidden />
+          <Text style={styles.openText}>{kind}, {t.tapToOpen.toLowerCase()}</Text>
+        </View>
+      </Press>
+      <View style={styles.tags}>{tags}</View>
+      <View style={styles.tools}>
+        <Tool Icon={Eye} label={t.view} onPress={onView} />
+        <Tool Icon={Download} label={t.download} onPress={onDownload} />
+        <Tool Icon={RefreshCw} label={t.replace} onPress={onReplace} disabled={!canReplace} busy={replacing} />
+      </View>
+    </View>
+  );
+}
+
+function Tool({ Icon, label, onPress, disabled = false, busy = false }: {
+  Icon: LucideIcon; label: string; onPress: () => void; disabled?: boolean; busy?: boolean;
+}) {
+  const ink = disabled ? color.cement : color.purple;
+  return (
+    <View style={styles.grow}>
+      <Press onPress={onPress} disabled={disabled || busy} accessibilityRole="button" accessibilityLabel={label}
+        accessibilityState={{ disabled, busy }} style={[card, styles.tool, disabled && styles.off]}>
+        <Crossfade active={busy ? "busy" : "icon"} style={styles.icon} items={{
+          icon: <Icon size={22} color={ink} aria-hidden />,
+          busy: <ActivityIndicator size="small" color={color.purple} />,
+        }} />
+        <Text style={[styles.toolText, { color: ink }]}>{label}</Text>
+      </Press>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  top: { gap: 14 },
+  preview: { minHeight: 200, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: color.pill },
+  open: { position: "absolute", left: 12, bottom: 12, minHeight: 32, borderRadius: 16, paddingHorizontal: 12, flexDirection: "row",
+    alignItems: "center", gap: 6, backgroundColor: color.onPhoto },
+  openText: { fontSize: 13, fontWeight: "700", color: color.white },
+  tags: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  tools: { flexDirection: "row", gap: 8 },
+  grow: { flex: 1 },
+  tool: { minHeight: 76, borderRadius: 18, alignItems: "center", justifyContent: "center", gap: 6 },
+  off: { opacity: 0.5 },
+  icon: { width: 24, height: 24 },
+  toolText: { fontSize: 13, fontWeight: "700" },
+});

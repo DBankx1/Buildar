@@ -5,12 +5,19 @@ const LIMIT = 60; // shortcut: newest 60 events across projects, no paging; add 
 
 type Payload = FeedEvent["payload"] & { stage_id?: string; submission_id?: string; name?: string };
 
-/** The Updates tab: what happened on every site this person can see, newest first. Throws the Supabase error. */
-export async function listUpdates() {
-  const { data, error } = await supabase.from("activity_event")
-    .select("id, type, created_at, project_id, payload, actor:profile(name), project(name)")
-    .order("created_at", { ascending: false }).limit(LIMIT);
+/** The Updates tab: what happened on every site this person can see, newest first, each line marked unread or not.
+ * Throws the Supabase error. */
+export async function listUpdates(me: string) {
+  const [{ data, error }, read, mine] = await Promise.all([
+    supabase.from("activity_event")
+      .select("id, type, created_at, project_id, actor_id, payload, actor:profile!activity_event_actor_id_fkey(name), project(name)")
+      .order("created_at", { ascending: false }).limit(LIMIT),
+    supabase.from("updates_read").select("read_at").maybeSingle(),
+    supabase.from("membership").select("project_id, role").eq("user_id", me).is("ended_at", null),
+  ]);
   if (error) throw error;
+  if (read.error) throw read.error;
+  if (mine.error) throw mine.error;
   if (!data.length) return [];
 
   // Events carry ids, so look up stage names once; a decision points at its submission, not its stage.
@@ -30,9 +37,9 @@ export async function listUpdates() {
     const stageId = p.stage_id ?? (p.submission_id ? stageOfSubmission.get(p.submission_id) : undefined);
     return {
       id: e.id, type: e.type, at: e.created_at, projectId: e.project_id, project: e.project?.name ?? "",
-      actor: e.actor?.name ?? null,
+      actor: e.actor?.name ?? null, actorId: e.actor_id,
       stage: e.type === "stage_started" ? p.name ?? null : stageId ? stageName.get(stageId) ?? null : null,
       payload: p,
     };
-  }));
+  }), { me, readAt: read.data?.read_at ?? null, roles: Object.fromEntries(mine.data.map((m) => [m.project_id, m.role])) });
 }

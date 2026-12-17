@@ -1,4 +1,4 @@
-import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { Redirect, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { AuthScreen } from "@/components/auth-screen";
@@ -7,6 +7,7 @@ import { authMessage, sendCode, verifyCode } from "@/lib/auth";
 import { showPhone } from "@/lib/phone";
 import { auth as t } from "@/strings";
 import { color, radius } from "@/theme";
+import { backOr } from "@/lib/navigation";
 
 const RESEND_AFTER = 60; // Supabase allows one SMS a minute per number
 
@@ -89,7 +90,7 @@ export default function Verify() {
       {note && !error && <Hint text={note} />}
       <MainButton label={t.verify} onPress={() => verify()} busy={busy} disabled={code.length !== 6} />
       <TextLink label={wait > 0 ? t.resendIn(wait) : t.resend} onPress={resend} disabled={wait > 0} />
-      <TextLink label={t.changeNumber} onPress={() => router.back()} />
+      <TextLink label={t.changeNumber} onPress={() => backOr("/sign-in")} />
     </AuthScreen>
   );
 }

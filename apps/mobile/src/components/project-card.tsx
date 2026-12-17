@@ -1,13 +1,15 @@
 import { Image } from "expo-image";
-import { Check, MapPin } from "lucide-react-native";
+import { Check, Clock, MapPin, TriangleAlert } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
 import { Chip } from "@/components/chip";
 import { Faces } from "@/components/faces";
 import { Press } from "@/components/motion";
 import { CourseSkeleton, StageCourse } from "@/components/stage-course";
+import { SetupFooting } from "@/components/setup-footing";
 import { SitePlaceholder } from "@/components/site-placeholder";
 import { Bone, TextBone } from "@/components/skeleton";
 import type { StageStatus } from "@/lib/progress";
+import type { StepState } from "@/lib/setup";
 import { dash as t } from "@/strings";
 import { cardFade, color, shadow } from "@/theme";
 
@@ -27,7 +29,10 @@ export function ProjectCard(p: {
   team: string[];
   label: string;
   onPress: () => void;
+  // While the project is being set up the card shows setup in place of the stages (PRODUCT D40).
+  setup: { chip: string; waitingOnOthers: boolean; neutral: boolean; title: string; line: string; states: StepState[]; footingLabel: string } | null;
 }) {
+  const s = p.setup;
   return (
     <Press onPress={p.onPress} accessibilityRole="button" accessibilityLabel={p.label} style={styles.card}>
       <View style={styles.photo}>
@@ -37,7 +42,11 @@ export function ProjectCard(p: {
         <View style={[StyleSheet.absoluteFill, styles.fade]} />
         <View style={styles.chips}>
           <Chip tone="photo">{p.photoWhen ? t.photosAt(p.photoWhen) : t.noPhotos}</Chip>
-          {p.needs > 0
+          {s
+            ? <Chip tone={s.neutral ? "neutral" : "waiting"} icon={s.neutral ? undefined : s.waitingOnOthers
+                ? <Clock size={14} color={color.waiting} strokeWidth={2.4} aria-hidden />
+                : <TriangleAlert size={14} color={color.waiting} strokeWidth={2.4} aria-hidden />}>{s.chip}</Chip>
+            : p.needs > 0
             ? <Chip tone="waiting">{t.needsChip(p.needs)}</Chip>
             : <Chip tone="approved" icon={<Check size={14} color={color.approved} strokeWidth={2.6} aria-hidden />}>{t.upToDate}</Chip>}
         </View>
@@ -51,6 +60,14 @@ export function ProjectCard(p: {
           )}
         </View>
       </View>
+      {s ? (
+        <View style={styles.body}>
+          <Text style={styles.stage}>{s.title}</Text>
+          <Text style={styles.muted}>{s.line}</Text>
+          <SetupFooting states={s.states} label={s.footingLabel} />
+          {p.team.length > 1 && <View style={[styles.row, styles.foot]}><View /><Faces names={p.team} /></View>}
+        </View>
+      ) : (
       <View style={styles.body}>
         <View style={styles.row}>
           <View style={styles.grow}>
@@ -65,6 +82,7 @@ export function ProjectCard(p: {
           <Faces names={p.team} />
         </View>
       </View>
+      )}
     </Press>
   );
 }

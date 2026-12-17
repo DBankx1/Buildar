@@ -26,8 +26,11 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 | Table | Key fields | Notes |
 |---|---|---|
 | user | id, phone, name | Phone + OTP login |
-| project | id, owner_id, name, site_lat, site_lng, status (active/inactive) | Exactly one owner (DM4) |
-| membership | user_id, project_id, role, can_see_money, can_see_documents, ended_at | One role per person per project |
+| project | id, owner_organization_id, created_by, name, site_lat, site_lng, status (active/inactive) | Owned by an organisation; exactly one owner member (DM4, DM41) |
+| membership | user_id, project_id, role, organization_id, can_see_money, can_see_documents, ended_at | One role per person per project; organization_id null when here as themselves (DM41) |
+| organization | id, name, type (personal/company), created_by | One personal workspace per person (DM41) |
+| organization_member | organization_id, user_id, role (owner/admin/member), ended_at | Belonging to a company grants no project data (DM41) |
+| project_organization | project_id, organization_id, capacities[], status, invited_by, ended_at | One live row per company per project (DM41) |
 | invite | project_id, phone, role, invited_by, expires_at, accepted_at, cancelled_at | Sent by SMS; matched on signup (DM18) |
 | stage | project_id, name, position, status, planned_start, planned_end | Status machine in DM2; dates optional (DM17); budget lives in money tables (DM23) |
 | evidence | project_id, stage_id, author_id, media_path, original_path, kind (photo/video), lat, lng, accuracy_m, captured_at, distance_m, checklist_item_id?, note | GPS required; distance set by server (DM28) |
@@ -38,13 +41,15 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 | default_stage | position, name, checklist[] | Server-only template data (12 stages) |
 | issue | project_id, stage_id, raised_by, title, description, status, checklist_result_id? | Flow in DM6; status server-set (DM30) |
 | issue_update | project_id, issue_id, action (resolve/close/reopen), note, evidence_id, author_id | Append-only; drives issue status (DM30) |
-| stage_budget | stage_id, project_id, amount_kobo | Owner edits; money-visible only |
+| stage_budget | stage_id, project_id, amount_kobo, offer_kobo, offer_by, agreed_at, question_by | Written only by the budget agreement functions (DM40); money-visible only |
+| budget_note | project_id, stage_id, author_id, kind, amount_kobo, body | What was said about each stage's amount; written only by the functions (DM40) |
 | expense | project_id, stage_id, amount_kobo, category, description?, receipt_evidence_id?, recorded_by, reverses_id?, reason? | Contractor only; DM7, DM8, DM20 |
 | payment | project_id, stage_id?, amount_kobo, paid_to, note, recorded_by, contractor_status (pending/confirmed/disputed), dispute_reason, responded_at, reverses_id?, reason? | Owner records; paid contractor answers once (PRODUCT D34) |
 | budget_alert | project_id, stage_id? (null = project), threshold (80/100), spent_kobo, budget_kobo | Server-written (DM9) |
 | document | project_id, type, version, file_path, uploaded_by | Owner/contractor upload; version set by server (DM19, DM32) |
 | document_view | document_id, viewer_id, viewed_at | Written by `log_document_view()`; owner reads it (DM32) |
 | activity_event | project_id, actor_id, type, subject_id, payload, is_money | Written by DB triggers only (DM12, DM33) |
+| updates_read | user_id, read_at | One "read up to" time per person; written only by `mark_updates_read` (DM38) |
 
 ## Decisions
 
@@ -131,6 +136,47 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 **DM34 — Owner details (migration 8).** Owners give their details once, before their first project. City and country (`GB`, `CA`, `US`, `EU`, `NG`) go on `profile`, because teammates see them on the team card. Email (required), occupation and date of birth (both optional) go in `profile_private`, which only its owner can read or write. Co-members can read whole `profile` rows, so private details can't live there. Invited people are never asked. First sign-up with no invite means owner; the role comes from the invite matched to the phone number (DM18), never from the link.
 
 **DM35 — Site address and site pin are separate.** The owner picks `project.address` from Google suggestions; `address_lat`/`address_lng` are Google's point, used only for the map preview. The contractor sets `site_lat`/`site_lng`, the exact pin, from the plot on their first visit. DM28 distances use only that pin, so evidence is never measured against Google's guess. Google is called through the `places` Edge Function (secret `GOOGLE_MAPS_API_KEY`, signed-in callers only), so the key never ships in the app.
+
+**DM36 — Project setup (migration 10).** `project.budget_approved_at` and `project.drawings_approved_at`, each set only through an RPC: `approve_budget(project, amounts)` (owner, once, one amount per stage in position order) and `approve_drawings(project)` (contractor, once the owner's part is done). `document_section(type)` maps a type to ownership, survey, drawings, permits or other. `owner_setup_done(project)` is true when the budget is approved, an ownership paper exists, and survey_plan, architectural_drawings, structural_drawings and building_approval exist; a trigger refuses contractor invites until then. Ownership and survey papers are private to the owner by default, and drawings and permits follow DM10; DM37 adds per-person sharing. Projects that already had a contractor were backfilled as set up. `src/lib/setup.ts` mirrors these rules; change both together.
+
+**DM37 — Document sharing and reviews (migration 11).** `document_access(project, type, user, allowed)` overrides a section's default for one person, by paper type, so it carries across versions; `can_see_document` = owner, else contractor on drawings, else the override, else not private and `can_see_documents`. `document_types(project)` lists every type with `can_see`, so locked papers show by name. `document_request` (asked, granted, declined; one open request per person and type) is written by `ask_document` and answered by `share_document` (owner only; refused for the owner, non-members, and the contractor on drawings). `document_review` holds one decision per document version (approved, rejected, changes; changes needs a note), written by `review_document` (contractor, drawings, newest version only); `approve_drawings` also records approvals, and projects approved before this migration were backfilled. `activity_event.for_user` marks an event for one person: only they and the owner read it (`document_asked`, `document_shared`). The documents bucket also takes DWG, DXF, Word and Excel files.
+
+**DM38 — Read and unread updates (migration 12).** One `updates_read.read_at` per person, not a row per event: an update is unread when someone else caused it after that time. `unread_updates()` counts as the caller, so row-level security limits it to what their Updates tab can show, and photos one person posted of one stage count once, as the feed merges them. `mark_updates_read(at)` takes the newest event the person was shown, never moves back and never passes now, so an event that lands while the feed loads stays unread. `activity_event` is in the `supabase_realtime` publication; realtime applies the same select policy, and the app recounts on each insert and when it returns to the front.
+
+**DM39 — Document updates (migration 13).** Adding a paper, or a new version of one, logs `document_added` with the document row as payload (`type`, `version`). An update about a paper (`document_added`, `document_reviewed`) is visible only to people who can open that paper (`can_see_document`), so a viewer never hears of a private paper, and every update leads somewhere the reader can open. Asks and answers keep their `for_user` rule.
+
+**DM40 — The budget agreement (migration 14).** `stage_budget.amount_kobo` is the amount in force (agreed, or the proposal before the first agreement); `offer_kobo` and `offer_by` are what's on the table and who put it there; `agreed_at` is null while a different amount waits; `question_by` marks an open question. `budget_note` keeps the history (`proposed`, `suggested`, `agreed`, `asked`, `answered`). `approve_budget` is the owner's proposal; `agree_budget_stage`, `suggest_budget_amount` (reason of 8+ characters once a contractor is on the project) and `ask_about_budget` work for the owner and the contractor only; `agree_budget` records each person's hold on `project.budget_owner_agreed_at` / `budget_contractor_agreed_at` and sets `budget_agreed_at` when both have. Direct inserts and updates on `stage_budget` are revoked. Notes other than proposals log `budget_note` events and each hold logs `budget_agreed`, both money events. Projects already building were backfilled as agreed.
+
+**DM41 — Organisations (stage 1 built in migration 15).** Stage 1: the three tables, a personal workspace for every person, `project.owner_organization_id` and `created_by` in place of `owner_id`, `membership.organization_id` checked by a trigger, one owner member *at a time*, and read-only RLS for companies. Stage 2 adds the company functions with their screens: create a company, change roles, invite and accept a company, assign people, leave, suspend (which then also has to cut access in `role_in`), transfer, and copying the company name into activity entries. Authority checks keep going through `role_in()`; only the project insert policy and the transfer function read `owner_organization_id`.
+- **Tables.** `organization` (personal workspace or company), `organization_member` (person in a company, with `owner`/`admin`/`member` and `ended_at`), and `project_organization`: one row per company per project, holding its lifecycle (`invited`/`active`/`suspended`/`ended`) and `capacities text[]` checked against the allowed list (client, construction company, surveyor, consultant, supplier, other). Capacities are labels and grant nothing; they get their own table only if one ever needs its own permissions or dates.
+- **Ownership.** `project.owner_organization_id` replaces `owner_id`; every person gets a personal workspace, so people and companies own projects the same way. The person-level `owner` role stays one accountable approver (DM4); others from the owning company join as viewers with grants. Several owners is a later step if pilots ask.
+- **Two permission layers.** Belonging to a company never grants project data. An `owner`/`admin` of an active participating company can add or end project memberships for its own members only, through a security-definer function, and never above the role its company was given; adding themselves is allowed and logged.
+- **On whose behalf.** `membership.organization_id` is nullable: NULL means the person joined as themselves. When set, the company must be an active participant and the person an active member of it.
+- **Invites.** `invite` stays person to project, unchanged. A company is invited by a `project_organization` row with status `invited`, which an admin of that company accepts; accepting gives no one access until the admin assigns people.
+- **Transfer.** The owning company's admin offers the project to another company and an admin there accepts, each through a function; the offer can be cancelled until then. On acceptance `owner_organization_id` moves, the new company names its `owner` member, the old owner membership ends, and the old company's row ends unless it stays in another capacity. Logged as an update.
+- **A company leaves or is suspended.** Leaving ends every membership held on its behalf; people there as themselves stay. The owning company can't leave without transferring first. Suspending cuts those people's access without ending their memberships.
+- **A person leaves a company.** Their memberships on its behalf end. If one was the project's `owner` member, the company still owns the project and its admins are asked to name a new owner; approvals wait until then.
+- **Running a company.** Several owners and admins are allowed; the role-changing function keeps at least one active owner.
+- **Personal workspace.** Exactly one per person, created with the profile, with that person as its only member; never shown in the UI, never turned into a company.
+- **History.** Data tables keep crediting the person; membership history (company, joined, left) says on whose behalf. Activity entries copy the company's name at the time.
+- **Who sees a company.** Its name and logo: its own members and the members of projects it takes part in. Its member list: its own members only. Read through a security-definer helper so company and project policies never depend on each other in a loop.
+
+**DM42 — Read access that scales (migration 16).** Read policies check `project_id in (select my_projects())` (or `my_money_projects()` for money), which Postgres works out once per query, instead of calling `is_member()` for every row it scans; the rules are the same. New tables follow this form, and policies write `(select auth.uid())`. Every lookup the app or a policy makes by a column other than the key has an index: stage, checklist item and result, evidence, budget note and invite by project or parent, membership by person, document by file path (the storage read policy), and live invites by phone (sign-up). `unread_updates()` counts only the person's projects. Measured with 10k projects, 120k stages and 1M activity entries: the Updates tab went from 53 s to under 0.5 s, the review checklist from 26 s to under 1 ms.
+
+```mermaid
+erDiagram
+  profile ||--o{ organization_member : "belongs to"
+  organization ||--o{ organization_member : has
+  profile ||--|| organization : "personal workspace"
+  organization ||--o{ project : owns
+  organization ||--o{ project_organization : "takes part"
+  project ||--o{ project_organization : "has companies"
+  profile ||--o{ membership : "is on"
+  project ||--o{ membership : "has people"
+  organization |o--o{ membership : "on behalf of"
+  project ||--o{ stage : has
+  project ||--o{ invite : has
+```
 
 ## Open
 None. Build order and SQL schema come next.

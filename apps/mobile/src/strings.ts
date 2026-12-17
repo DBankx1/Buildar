@@ -11,7 +11,8 @@ export const auth = {
   codeTitle: "Enter the code",
   codeBody: (phone: string) => `We sent a 6-digit code to ${phone}.`,
   codeLabel: "6-digit code",
-  codeWrong: "That code is wrong or has expired. Check the SMS, or send a new code.",
+  codeWrong:
+    "That code is wrong or has expired. Check the SMS, or send a new code.",
   verify: "Sign in",
   resendIn: (s: number) => `Send a new code in ${s}s`,
   resend: "Send a new code",
@@ -25,7 +26,8 @@ export const auth = {
   nameSave: "Continue",
 
   welcomeTitle: (name: string) => `Welcome, ${name}`,
-  noProjects: "You're all set. Your projects will show here once you create one or someone adds you.",
+  noProjects:
+    "You're all set. Your projects will show here once you create one or someone adds you.",
   openProject: "Open project",
   continue: "Continue",
 
@@ -39,18 +41,20 @@ export const setup = {
   back: "Back",
   cardCaption: "What your team will see",
   cardCaptionInvited: "What your team sees",
-  ownerLine: (city: string | null) => (city ? `Owner, lives in ${city}` : "Owner"),
+  ownerLine: (city: string | null) =>
+    city ? `Owner, lives in ${city}` : "Owner",
   rowProject: "Project",
   rowSite: "Site",
   rowContractor: "Contractor",
   rowRole: "Your role",
   next: "Next",
-  inviteNow: "Invite next",
+  inviteNow: "After setup",
   you: "You",
   editRow: (row: string) => `Change ${row.toLowerCase()}`,
 
   aboutTitle: "About you",
-  aboutBody: "Your email gets receipts and payment links. Where you live sets your prices and alert times.",
+  aboutBody:
+    "Your email gets receipts and payment links. Where you live sets your prices and alert times.",
   email: "Email",
   emailPlaceholder: "you@example.com",
   emailInvalid: "Enter an email like name@example.com.",
@@ -68,9 +72,27 @@ export const setup = {
   occupation: "Occupation (optional)",
   occupationPlaceholder: "e.g. Pharmacist",
   dob: "Date of birth (optional)",
-  dobPlaceholder: "DD/MM/YYYY",
-  dobInvalid: "Enter a date like 02/04/1985, or leave it empty.",
-  private: "Your team sees your name and city. Your email, occupation and date of birth stay private.",
+  dobDay: "Day",
+  dobMonth: "Month",
+  dobYear: "Year",
+  months: [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ],
+  dobInvalid:
+    "Check your date of birth: pick a day, month and year, or leave all three empty.",
+  private:
+    "Your team sees your name and city. Your email, occupation and date of birth stay private.",
 
   projectTitle: "Name your project",
   projectBody: "Use the name your builder already calls it.",
@@ -82,18 +104,23 @@ export const setup = {
   siteLabel: "Site address",
   sitePlaceholder: "Search an address",
   siteGoogle: "Suggestions from Google",
-  siteFailed: "Address search isn't working right now. Check your connection and try again.",
+  siteFailed:
+    "Address search isn't working right now. Check your connection and try again.",
   siteNone: "No matches. Try a street name or an area like Lekki Phase 1.",
-  siteNote: "This is where Google puts the address. Your contractor sets the exact pin from the plot on their first visit. After that, photos taken more than 200 m from it are flagged to you.",
+  siteNote:
+    "This is where Google puts the address. Your contractor sets the exact pin from the plot on their first visit. After that, photos taken more than 200 m from it are flagged to you.",
   siteMapLabel: (address: string) => `Map showing ${address}`,
 
-  inviteTitle: "Invite your contractor",
-  inviteBody: "Your project is set up. Next, invite your contractor: they get an SMS with a link and join with their phone number.",
-  done: "Go to my project",
+  inviteTitle: "Next, set up your project",
+  inviteBody:
+    "Set the budget and add the papers for your land. Once they're in, you invite your contractor.",
+  done: "Set up project",
 
-  welcomeBody: (owner: string, role: string) => `${owner} added you as the ${role}.`,
+  welcomeBody: (owner: string, role: string) =>
+    `${owner} added you as the ${role}.`,
   roleDoes: {
-    contractor: "You post site photos, log spending and send stages for approval.",
+    contractor:
+      "You post site photos, log spending and send stages for approval.",
     surveyor: "You complete stage checklists and add notes.",
     viewer: "You can see how the build is going.",
   } as Record<string, string>,
@@ -103,18 +130,32 @@ export const setup = {
 };
 
 // Owner home and project dashboard (DESIGN UI11, UI12, UI14).
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many = `${one}s`) =>
+  `${n} ${n === 1 ? one : many}`;
+const waits = (n: number) => (n === 1 ? "waits" : "wait");
 export const dash = {
   loading: "Loading",
   morning: "Good morning",
   afternoon: "Good afternoon",
   evening: "Good evening",
-  needsTitle: (n: number) => (n === 1 ? "1 thing needs you" : `${n} things need you`),
-  needsParts: (reviews: number, alerts: number, disputes: number) => [
-    reviews && `${plural(reviews, "stage")} to review`,
-    alerts && plural(alerts, "budget alert"),
-    disputes && plural(disputes, "disputed payment"),
-  ].filter(Boolean).join(", "),
+  needsTitle: (n: number) =>
+    n === 1 ? "1 thing needs you" : `${n} things need you`,
+  needsParts: (
+    reviews: number,
+    alerts: number,
+    disputes: number,
+    asks: number,
+    budget: number,
+  ) =>
+    [
+      reviews && `${plural(reviews, "stage")} to review`,
+      alerts && plural(alerts, "budget alert"),
+      disputes && plural(disputes, "disputed payment"),
+      asks && plural(asks, "request for a paper", "requests for papers"),
+      budget && plural(budget, "budget item"),
+    ]
+      .filter(Boolean)
+      .join(", "),
   yourProjects: "Your projects",
   projectCount: (n: number) => plural(n, "project"),
   newProject: "New project",
@@ -132,7 +173,8 @@ export const dash = {
   stageLine: (n: number, total: number, status: string, owner: boolean) =>
     `${dash.stageOf(n, total)}, ${owner && status === "submitted" ? "waiting for you" : dash.stageState[status]}`,
   allDone: "All stages approved",
-  stagesApproved: (n: number, total: number) => `${n} of ${total} stages approved`,
+  stagesApproved: (n: number, total: number) =>
+    `${n} of ${total} stages approved`,
   spentOf: (spent: string, budget: string) => `${spent} of ${budget} spent`,
   noPhotos: "No site photos yet",
   photosAt: (when: string) => `Photos ${when}`,
@@ -144,7 +186,8 @@ export const dash = {
   home: "Home",
   updates: "Updates",
   review: "Review",
-  reviewLabel: (n: number) => (n ? `Review, ${n} waiting` : "Review, nothing waiting"),
+  reviewLabel: (n: number) =>
+    n ? `Review, ${n} waiting` : "Review, nothing waiting",
   teamTab: "Team",
   you: "You",
   overview: "Overview",
@@ -153,7 +196,8 @@ export const dash = {
   money: "Money",
   documents: "Documents",
   tabCount: (tab: string, n: number) => (n ? `${tab}, ${n}` : tab),
-  tabSoon: (tab: string) => `${tab} is the next screen we build. Overview has the latest for now.`,
+  tabSoon: (tab: string) =>
+    `${tab} is the next screen we build. Overview has the latest for now.`,
 
   // project overview
   back: "Back to projects",
@@ -161,7 +205,8 @@ export const dash = {
   onSiteAt: (when: string) => `On site, ${when}`,
   needsYouChip: "Needs you",
   next: (name: string) => `Next: ${name}`,
-  sentForReview: (by: string, stage: string) => `${by || "The contractor"} sent ${stage} for review`,
+  sentForReview: (by: string, stage: string) =>
+    `${by || "The contractor"} sent ${stage} for review`,
   reviewMeta: (photos: number, when: string, allOnSite: boolean) =>
     `${plural(photos, "photo")}, ${when}${allOnSite ? ", all on site" : ""}`,
   reviewPhotos: "Review photos",
@@ -174,9 +219,16 @@ export const dash = {
   openIssues: (n: number) => (n === 1 ? "Open issue" : "Open issues"),
   raised: (by: string, when: string) => `Raised by ${by || "someone"}, ${when}`,
   teamTitle: "Team",
-  role: { owner: "Owner", contractor: "Contractor", surveyor: "Surveyor", viewer: "Viewer" } as Record<string, string>,
-  approvedToast: (stage: string) => `${stage} approved. The contractor has been told.`,
-  loadFailed: "Couldn't load your projects. Check your connection and try again.",
+  role: {
+    owner: "Owner",
+    contractor: "Contractor",
+    surveyor: "Surveyor",
+    viewer: "Viewer",
+  } as Record<string, string>,
+  approvedToast: (stage: string) =>
+    `${stage} approved. The contractor has been told.`,
+  loadFailed:
+    "Couldn't load your projects. Check your connection and try again.",
   tryAgain: "Try again",
 
   // stamps (UI14)
@@ -186,10 +238,14 @@ export const dash = {
   serverTime: (when: string) => `${when}, server time`,
 
   // review sheet
-  sentBy: (by: string, when: string) => `Sent by ${by || "the contractor"}, ${when}`,
+  sentBy: (by: string, when: string) =>
+    `Sent by ${by || "the contractor"}, ${when}`,
   photoOf: (n: number, total: number) => `Photo ${n} of ${total}`,
   checklist: "Checklist",
-  check: { pass: "Done", fail: "Failed", na: "Not needed" } as Record<string, string>,
+  check: { pass: "Done", fail: "Failed", na: "Not needed" } as Record<
+    string,
+    string
+  >,
   notChecked: "Not checked",
   askChanges: "Ask for changes",
   approve: (stage: string) => `Approve ${stage}`,
@@ -205,27 +261,41 @@ export const dash = {
 // Updates tab: one line per thing that happened on a site (DM12 activity events).
 export const updates = {
   title: "Updates",
-  empty: "Nothing has happened on your sites yet. Photos, reviews and payments show up here.",
+  unread: "New",
+  empty:
+    "Nothing has happened on your sites yet. Photos, reviews and payments show up here.",
   loadFailed: "Couldn't load updates. Check your connection and try again.",
   someone: "Someone",
   aStage: "a stage",
   started: (who: string, stage: string) => `${who} started ${stage}`,
   submitted: (who: string, stage: string) => `${who} sent ${stage} for review`,
   approved: (who: string, stage: string) => `${who} approved ${stage}`,
-  rejected: (who: string, stage: string) => `${who} asked for changes to ${stage}`,
-  photos: (who: string, n: number, stage: string) => `${who} posted ${n === 1 ? "a photo" : `${n} photos`} of ${stage}`,
-  issueOpened: (who: string, title: string) => `${who} raised an issue: ${title}`,
+  rejected: (who: string, stage: string) =>
+    `${who} asked for changes to ${stage}`,
+  photos: (who: string, n: number, stage: string) =>
+    `${who} posted ${n === 1 ? "a photo" : `${n} photos`} of ${stage}`,
+  issueOpened: (who: string, title: string) =>
+    `${who} raised an issue: ${title}`,
   issueUpdated: (who: string, action: string) =>
     `${who} ${action === "resolve" ? "marked an issue fixed" : action === "close" ? "closed an issue" : "reopened an issue"}`,
-  expense: (who: string, amount: string, stage: string) => `${who} recorded ${amount} spent on ${stage}`,
-  payment: (who: string, amount: string) => `${who} recorded a ${amount} payment`,
+  expense: (who: string, amount: string, stage: string) =>
+    `${who} recorded ${amount} spent on ${stage}`,
+  payment: (who: string, amount: string) =>
+    `${who} recorded a ${amount} payment`,
   paymentAnswered: (who: string, amount: string, confirmed: boolean) =>
     `${who} ${confirmed ? "confirmed" : "disputed"} the ${amount} payment`,
   budgetAlert: (stage: string | null, threshold: number) =>
-    stage ? `${stage} has used ${threshold}% of its budget` : `The project has used ${threshold}% of its budget`,
+    stage
+      ? `${stage} has used ${threshold}% of its budget`
+      : `The project has used ${threshold}% of its budget`,
   joined: (role: string) => `A new ${role.toLowerCase()} joined`,
   left: (role: string) => `A ${role.toLowerCase()} left the project`,
-  role: { owner: "Owner", contractor: "Contractor", surveyor: "Surveyor", viewer: "Viewer" } as Record<string, string>,
+  role: {
+    owner: "Owner",
+    contractor: "Contractor",
+    surveyor: "Surveyor",
+    viewer: "Viewer",
+  } as Record<string, string>,
 };
 
 // Hold-to-confirm buttons (components/hold-button.tsx).
@@ -239,16 +309,19 @@ export const hold = {
 export const notices = {
   title: "Notifications",
   bell: (n: number) => (n ? `Notifications, ${n} need you` : "Notifications"),
-  empty: "You're up to date. Reviews, budget alerts and disputed payments show up here.",
+  empty:
+    "You're up to date. Reviews, budget alerts, disputed payments and requests for papers show up here.",
   review: (stage: string) => `${stage} is waiting for your review`,
-  alerts: (n: number) => `${plural(n, "budget alert")} on stages still being built`,
+  alerts: (n: number) =>
+    `${plural(n, "budget alert")} on stages still being built`,
   disputes: (n: number) => `The contractor disputed ${plural(n, "payment")}`,
 };
 
 // Team tab: everyone on your projects.
 export const team = {
   title: "Team",
-  empty: "No one else is on your projects yet. People you invite to a project show up here.",
+  empty:
+    "No one else is on your projects yet. People you invite to a project show up here.",
   loadFailed: "Couldn't load your team. Check your connection and try again.",
   roleOn: (role: string, project: string) => `${role} on ${project}`,
   roleOnMany: (role: string, n: number) => `${role} on ${n} projects`,
@@ -280,15 +353,31 @@ export const you = {
   // privacy
   privacyIntro: "What Buildar shows, and to whom.",
   privacyRows: [
-    { title: "Your team sees", body: "Your name, your role on each project, and the city and country you live in." },
-    { title: "Only you see", body: "Your email, occupation and date of birth. No one on your team can read them." },
-    { title: "Site photos", body: "Photos are taken in the app and stamped with server time and how far they were from the site. Only people on that project can see them." },
-    { title: "Your location", body: "Buildar reads your location only while you take a site photo, to check it was taken on site. It is never tracked in the background." },
-    { title: "Money", body: "Budgets, spending and payments are visible only to the owner and the people the owner allows." },
+    {
+      title: "Your team sees",
+      body: "Your name, your role on each project, and the city and country you live in.",
+    },
+    {
+      title: "Only you see",
+      body: "Your email, occupation and date of birth. No one on your team can read them.",
+    },
+    {
+      title: "Site photos",
+      body: "Photos are taken in the app and stamped with server time and how far they were from the site. Only people on that project can see them.",
+    },
+    {
+      title: "Your location",
+      body: "Buildar reads your location only while you take a site photo, to check it was taken on site. It is never tracked in the background.",
+    },
+    {
+      title: "Money",
+      body: "Budgets, spending and payments are visible only to the owner and the people the owner allows.",
+    },
   ],
 
   // accessibility
-  a11yIntro: "Buildar follows your phone's settings, so you set these once for every app.",
+  a11yIntro:
+    "Buildar follows your phone's settings, so you set these once for every app.",
   textSize: "Text size",
   textSizeValue: (pct: number) => `${pct}% of standard`,
   motion: "Reduce motion",
@@ -297,6 +386,592 @@ export const you = {
   openSettings: "Open phone settings",
 
   // about
-  aboutBody: "Buildar shows an owner far from site where their build stands, with photos they can trust, so they know when to release the next payment.",
+  aboutBody:
+    "Buildar shows an owner far from site where their build stands, with photos they can trust, so they know when to release the next payment.",
   version: "Version",
+};
+
+// Project setup: the budget, the papers for the land, and the contractor's check of the drawings (PRODUCT D40, DESIGN UI20).
+export const projectSetup = {
+  // home card
+  chipSetUp: "Set up project",
+  chipWaiting: (who: string) => `Waiting on ${who}`,
+  chipDrawings: "Drawings to check",
+  chipBeingSetUp: "Being set up",
+  cardTitle: (done: number) => `Setup, ${done} of 5 done`,
+  next: (step: string) => `Next: ${step}`,
+  inviteNext: "Invite your contractor next",
+  checking: (who: string) => `${who} is checking your drawings`,
+  joining: "Waiting for your contractor to join",
+  checkDrawings: "Check and approve the drawings",
+  agreeingBudget: (who: string) => `Agreeing the budget with ${who}`,
+  ownerBusy: (owner: string) => `${owner} is adding the budget and papers`,
+  footingLabel: (done: number) => `${done} of 5 setup steps done`,
+  yourContractor: "your contractor",
+  cardLabel: (name: string, chip: string, title: string, line: string) =>
+    `${name}. ${chip}. ${title}. ${line}.`,
+
+  // the steps, and who sees each besides the owner
+  step: {
+    budget: "Budget",
+    ownership: "Ownership & land title",
+    survey: "Survey & site records",
+    drawings: "Technical drawings",
+    permits: "Permits, taxes & clearances",
+  },
+  seen: {
+    owner: "Only you",
+    contractor: "Contractor can see",
+    approves: "Contractor approves",
+  },
+  seenLong: {
+    owner: "Only you can see these",
+    contractor: "Your contractor can see these",
+    approves: "Your contractor can see these and approves them",
+  },
+
+  // the checklist on the project
+  title: "Set up your project",
+  lede: "Before your contractor joins, set the budget and add the papers for your land.",
+  ledeInvite:
+    "Your part is done. Invite your contractor so they can agree the budget and check the drawings.",
+  ledeJoining:
+    "Your contractor is invited. They join when they sign in to Buildar with that number, then agree the budget and check your drawings.",
+  ledeChecking: (who: string) =>
+    `${who} is on the project. Setup is finished once you both agree the budget and they approve your drawings.`,
+  status: {
+    needed: "Needed",
+    notSet: "Not set",
+    added: "Added",
+    done: "Done",
+    waiting: (who: string) => `${who} to approve`,
+    some: (n: number) => `${n} added`,
+  },
+  continueTo: (step: string) => `Continue: ${step}`,
+  invite: "Invite your contractor",
+  lockedBody: "Opens once the budget is proposed and the needed papers are in.",
+  setUpToast: "Your project is set up",
+
+  // budget
+  totalLabel: "Total budget",
+  splitNote:
+    "We split it across your stages the way most builds go. Change any line to match your quotes.",
+  splitTitle: "Split by stage",
+  lineLabel: (stage: string) => `${stage} budget in naira`,
+  addsUp: (total: string) => `Adds up to ${total}`,
+  notPlaced: (left: string) => `${left} not placed yet`,
+  over: (by: string) => `${by} over the total`,
+  hintEmpty: "Type a total first",
+  hintOff: "Make the stages add up to the total",
+
+  // papers
+  rule: {
+    ownership:
+      "Add the papers that prove the land is yours. At least one; add every one you have.",
+    survey:
+      "The survey plan is needed. Add a soil test if your build needs one.",
+    drawings:
+      "Your contractor builds from these, so they check and approve them after they join.",
+    permits:
+      "The building plan approval is needed. Add the receipts and clearances your state asks for.",
+  },
+  need: {
+    required: "Needed",
+    any: "If you have it",
+    optional: "If it applies",
+  },
+  slot: {
+    purchase_record: {
+      name: "Purchase or allocation record",
+      hint: "Land purchase receipt, contract of sale, or family or government allocation papers",
+    },
+    deed_of_assignment: {
+      name: "Deed of Assignment",
+      hint: "The deed that passed the land to you",
+    },
+    c_of_o: {
+      name: "C of O or Governor's Consent",
+      hint: "Or the Gazette or Excision, depending on your land's history",
+    },
+    survey_plan: {
+      name: "Registered survey plan",
+      hint: "Signed by a registered surveyor",
+    },
+    soil_test: {
+      name: "Soil test report",
+      hint: "Needed above two floors, or on soft, wet or coastal ground",
+    },
+    architectural_drawings: {
+      name: "Architectural drawings",
+      hint: "Floor plans, elevations and sections",
+    },
+    structural_drawings: {
+      name: "Structural drawings and calculations",
+      hint: "Signed and sealed by a COREN-registered engineer",
+    },
+    mep_drawings: {
+      name: "Mechanical and electrical drawings",
+      hint: "Where the size of the build needs them",
+    },
+    building_approval: {
+      name: "Building plan approval",
+      hint: "From your state's planning agency, for example LASPPPA or LASBCA in Lagos",
+    },
+    fee_receipts: {
+      name: "Fee and tax receipts",
+      hint: "Application fees, land use charge, tax clearance",
+    },
+    environmental_clearance: {
+      name: "Environmental and safety clearances",
+      hint: "An EIA or fire service sign-off, for larger or commercial builds",
+    },
+  } as Record<string, { name: string; hint: string }>,
+  addFile: "Add file",
+  replaceFile: "Replace file",
+  takePhoto: "Take a photo",
+  takePhotoHint: "Of a paper document",
+  chooseFile: "Choose a file",
+  chooseFileHint: "PDF or photo",
+  cancel: "Cancel",
+  uploading: "Uploading…",
+  fileMeta: (version: number, when: string) =>
+    version > 1 ? `Version ${version}, added ${when}` : `Added ${when}`,
+  openFile: (name: string) => `Open ${name}`,
+  tooBig: "That file is over 50 MB. Choose a smaller one.",
+  uploadFailed: "Couldn't add the file. Check your connection and try again.",
+  cameraDenied:
+    "Buildar can't use the camera. Allow it in your phone's settings, or choose a file instead.",
+  openFailed: "Couldn't open the file. Check your connection and try again.",
+  notVerified:
+    "Buildar keeps your documents and records who opens them. It doesn't check that a title or approval is genuine.",
+  done: "Done",
+  backToSetup: "Back to setup",
+
+  // invite
+  inviteIntro:
+    "They join your project when they sign in to Buildar with this number. Their first job is to check your drawings and approve them.",
+  phoneLabel: "Their phone number",
+  phonePlaceholder: "0801 234 5678",
+  phoneInvalid: "Enter a Nigerian mobile number, like 0801 234 5678.",
+  send: "Send invite",
+  inviteFailed:
+    "Couldn't send the invite. Check your connection and try again.",
+
+  // the contractor
+  askTitle: (owner: string) => `${owner} wants you to check the drawings`,
+  askBody:
+    "Approve them once you can build from them. If something is missing or wrong, call the owner first.",
+  askOpen: "Check the drawings",
+  drawingsTitle: "Drawings to check",
+  drawingsIntro:
+    "Open each drawing. Approve them once you can build from them.",
+  holdDrawings: "Hold to approve drawings",
+  drawingsFailed:
+    "Couldn't approve the drawings. Check your connection and try again.",
+  noDrawings: "No drawings yet.",
+  drawingMeta: (file: string, when: string) => `${file}, added ${when}`,
+  loadFailed:
+    "Couldn't load this project. Check your connection and try again.",
+};
+
+// The Documents tab, a document's page, its viewer and the add sheet (PRODUCT D41).
+const first = (name: string) => name.trim().split(/\s+/)[0] || name;
+export const docs = {
+  first,
+  title: "Documents",
+  count: (n: number) => plural(n, "paper"),
+  sharedCount: (seen: number, all: number) =>
+    `${seen} of ${plural(all, "paper")} shared with you`,
+  add: "Add",
+  addLabel: "Add a document",
+  name: (type: string) => projectSetup.slot[type]?.name ?? type,
+  section: {
+    ownership: "Ownership and land title",
+    survey: "Survey and site records",
+    drawings: "Technical drawings",
+    permits: "Permits, taxes and clearances",
+    other: "Other documents",
+  } as Record<string, string>,
+  seen: {
+    ownership: "Only you, unless you share one",
+    survey: "Only you, unless you share one",
+    drawings: "Your contractor approves these",
+    permits: "Your contractor can see these",
+    other: "Named by whoever added them",
+  } as Record<string, string>,
+  sectionCount: (seen: number, all: number) => `${seen} of ${all}`,
+  meta: (version: number, when: string, by: string) =>
+    `Version ${version}, ${when}, ${by}`,
+  onlyYou: "Only you",
+  sharedWith: (names: string) => `Shared with ${names}`,
+  approvedBy: (who: string) => `Approved by ${first(who)}`,
+  rejectedBy: (who: string) => `Rejected by ${first(who)}`,
+  changesBy: (who: string) => `${first(who)} asked for changes`,
+  waitingOn: (who: string) => `${first(who)} to approve`,
+  waitingOnContractor: "Waiting for a contractor",
+  yourTurn: "Needs your approval",
+  lockedLine: (owner: string) => `Only people ${first(owner)} shares with`,
+  askedLine: (owner: string) => `${first(owner)} will get your request`,
+  declinedLine: (owner: string) => `${first(owner)} kept this private`,
+  ask: "Ask to see",
+  asked: "Asked",
+  saidNo: "Ask again",
+  askLabel: (paper: string) => `Ask to see ${paper}`,
+  askedLabel: (paper: string) => `You asked to see ${paper}`,
+  asks: (who: string, paper: string) => `${who} asked to see ${paper}`,
+  askMeta: (role: string, when: string) => `${role}, ${when}`,
+  allow: (who: string) => `Let ${first(who)} see it`,
+  decline: "Not now",
+  allowed: (who: string, paper: string) => `${first(who)} can see ${paper} now`,
+  declined: (who: string) => `${first(who)} will hear it stays private`,
+  needsYou: (n: number) =>
+    n === 1
+      ? "A drawing needs your approval"
+      : `${n} drawings need your approval`,
+  needsYouBody: (paper: string, version: number, owner: string) =>
+    `${paper}, version ${version} from ${first(owner)}`,
+  check: "Check it",
+  checkFirst: "Check the first one",
+  answerYes: (owner: string, paper: string) =>
+    `${first(owner)} let you see ${paper}`,
+  answerNo: (owner: string, paper: string) =>
+    `${first(owner)} kept ${paper} private`,
+  answerYesBody: "It's in your list now.",
+  answerNoBody: "You can ask again if you need it.",
+  emptyOwner: "No papers yet. Add the first one, and choose who sees it.",
+  empty: "No papers yet. They show here once they're added.",
+  loadFailed:
+    "Couldn't load the documents. Check your connection and try again.",
+  failed: "That didn't go through. Check your connection and try again.",
+  openFailed: "Couldn't open the file. Check your connection and try again.",
+  open: (paper: string) => `Open ${paper}`,
+  // a document's page
+  back: "Back to documents",
+  kind: {
+    pdf: "PDF document",
+    image: "Photo",
+    other: (label: string) => `${label} file`,
+  },
+  tapToOpen: "Tap to open",
+  view: "View",
+  download: "Download",
+  replace: "Replace",
+  version: (v: number) => `Version ${v}`,
+  added: (when: string, by: string) => `Added ${when} by ${by}`,
+  you: "you",
+  whoSees: "Who can see it",
+  privateNote: "Private until you share it",
+  approvesThis: "Approves this, so always sees it",
+  canSee: (who: string, paper: string) => `${first(who)} can see ${paper}`,
+  opened: "Who opened it",
+  openedTimes: (n: number, last: string) =>
+    `Opened ${n === 1 ? "once" : `${n} times`}, last ${last}`,
+  nobodyOpened: "No one else has opened it yet.",
+  versions: "Versions",
+  current: "Current version",
+  older: (v: number) => `Version ${v}`,
+  approval: "Approval",
+  approvalLine: {
+    approved: (who: string, v: number, when: string) =>
+      `${first(who)} approved version ${v} ${when}. Work can follow it.`,
+    rejected: (who: string, v: number) =>
+      `${first(who)} rejected version ${v}. Add a new version once it's fixed.`,
+    changes: (who: string, v: number) =>
+      `${first(who)} asked for changes to version ${v}:`,
+    waiting: (who: string, v: number) =>
+      `Waiting for ${first(who)} to check version ${v}.`,
+  },
+  pastNote: (v: number, note: string) => `Version ${v}: “${note}”`,
+  decideTitle: "Can you build from this?",
+  decideBody: (owner: string, v: number) =>
+    `${first(owner)} added version ${v}. Open every page, then decide. You can't take a decision back.`,
+  holdApprove: "Hold to approve",
+  holdReject: "Hold to reject",
+  approvedDone: "Approved",
+  rejectedDone: "Rejected",
+  askChanges: "Ask for changes",
+  changesLabel: "What needs to change?",
+  changesPlaceholder: "For example: move column C4 away from the soakaway",
+  send: (owner: string) => `Send to ${first(owner)}`,
+  cancel: "Cancel",
+  noteNeeded: "Say what needs to change first.",
+  holdNote: "Hold for a second. Let go to stop.",
+  approvedToast: (paper: string) => `You approved ${paper}`,
+  rejectedToast: (paper: string) => `You rejected ${paper}`,
+  changesToast: (owner: string) => `Sent to ${first(owner)}`,
+  replacedToast: (v: number) => `Version ${v} is in. Older versions stay here.`,
+  replacedReview: (v: number, who: string) =>
+    `Version ${v} is in. ${first(who)} will check it again.`,
+  sharedToast: (who: string, paper: string, on: boolean) =>
+    on
+      ? `${first(who)} can see ${paper} now`
+      : `${first(who)} can't see ${paper} any more`,
+  // the viewer
+  close: "Close",
+  zoomHint: "Double-tap or pinch to zoom",
+  otherTitle: "Open it in another app",
+  otherBody: (label: string) =>
+    label === "DWG" || label === "DXF"
+      ? "This is a CAD drawing. It opens in a CAD viewer such as AutoCAD or DWG FastView."
+      : `Buildar can't show ${label} files here. Your phone can open it in another app.`,
+  openElsewhere: "Open in another app",
+  // adding a document
+  addTitle: "Add a document",
+  addLedeOwner: "Name it the way you'd say it. You choose who sees it after.",
+  addLede: (owner: string) => `${first(owner)} sees everything you add.`,
+  nameLabel: "Name",
+  namePlaceholder: "For example: Roofing quote",
+  suggestions: "Or pick a paper",
+  addedDone: "Added",
+  nameNeeded: "Give the document a name first.",
+  nameTaken: (paper: string) =>
+    `${paper} is already here. Open it and use Replace to add a new version.`,
+  whoWill: {
+    private: "Only you can see it, until you share it.",
+    drawings: "Your contractor will be asked to approve it.",
+    owner: "Your contractor can see it. You can change that on the document.",
+    contractor: (owner: string) => `${first(owner)} and you can see it.`,
+  },
+  chooseAny: "PDF, photo, CAD drawing or sheet",
+  // Updates and the bell
+  feedAdded: (who: string, paper: string, version: number) =>
+    version > 1
+      ? `${who} added version ${version} of ${paper}`
+      : `${who} added ${paper}`,
+  feedAsked: (who: string, paper: string) => `${who} asked to see ${paper}`,
+  feedShared: (who: string, paper: string, allowed: boolean) =>
+    allowed ? `${who} shared ${paper}` : `${who} kept ${paper} private`,
+  feedReviewed: (who: string, paper: string, decision: string) =>
+    decision === "approved"
+      ? `${who} approved ${paper}`
+      : decision === "rejected"
+        ? `${who} rejected ${paper}`
+        : `${who} asked for changes to ${paper}`,
+  noticeAsks: (n: number) =>
+    `${plural(n, "person", "people")} asked to see a paper`,
+};
+
+// The budget agreement (PRODUCT D42). `other` is the other person's first name.
+export const budget = {
+  title: "Budget",
+  proposeIntro:
+    "What you plan to spend on the build. Your contractor agrees each stage or suggests another amount once they join.",
+  holdPropose: "Hold to propose this budget",
+  proposed: "Proposed",
+  proposeFailed:
+    "Couldn't save the budget. Check your connection and try again.",
+  loadFailed: "Couldn't load the budget. Check your connection and try again.",
+  intro: {
+    alone:
+      "Your proposal for each stage. Once your contractor joins, they agree each one or suggest another amount and say why.",
+    owner: (other: string) =>
+      `Your proposal for each stage. ${other} agrees it or suggests another amount and says why. You answer each one.`,
+    contractor: (other: string) =>
+      `${other}'s proposal for each stage. Agree to it, or suggest your own amount and say why. ${other} sees every change.`,
+    viewer:
+      "The amount for each stage, as the owner and the contractor agrees to it.",
+    agreed: (other: string) =>
+      `You and ${other} agreed this budget. When a price moves, either of you can suggest a change to a stage and say why.`,
+  },
+  // the deal card
+  onTable: "On the table",
+  agreedBudget: "Agreed budget",
+  agreedOf: (n: number, total: number) => `${n} of ${total} agreed`,
+  agreedOn: (when: string) => `Agreed ${when}`,
+  proposedTotal: "Proposed",
+  latestTotal: "Latest amounts",
+  same: "Same",
+  more: (by: string) => `${by} more`,
+  less: (by: string) => `${by} less`,
+  legend: {
+    agreed: (n: number) => `Agreed ${n}`,
+    yours: (n: number) => `Your turn ${n}`,
+    theirs: (other: string, n: number) => `Waiting on ${other} ${n}`,
+  },
+  slabsLabel: (agreed: number, total: number) =>
+    `${agreed} of ${total} stages agreed`,
+  // a stage
+  chip: {
+    agreed: "Agreed",
+    question: "Question for you",
+    asked: (other: string) => `Waiting on ${other}'s answer`,
+    theirs: (other: string) => `Waiting on ${other}`,
+    yours: "Your turn",
+    change: "Change to agree",
+    open: "Being agreed",
+  },
+  them: "them",
+  sub: {
+    agreed: "Agreed by both",
+    changedAgreed: "Changed and agreed by both",
+    proposed: (who: string) => `${who} proposed this`,
+    suggested: (who: string, change: string) => `${who} suggested ${change}`,
+    open: (who: string, inForce: string) =>
+      `${who} suggested a change. ${inForce} stays until you both agree.`,
+  },
+  you: "You",
+  asked: (amount: string) => `${amount} asked`,
+  lineLabel: (stage: string, amount: string, state: string) =>
+    `${stage}, ${amount}, ${state}`,
+  note: {
+    proposed: (who: string, amount: string) => `${who} proposed ${amount}`,
+    suggested: (who: string, amount: string) => `${who} suggested ${amount}`,
+    agreed: (who: string, amount: string) => `${who} agreed to ${amount}`,
+    asked: (who: string) => `${who} asked`,
+    answered: (who: string) => `${who} answered`,
+  },
+  // actions
+  agreeTo: (amount: string) => `Agree to ${amount}`,
+  suggestAnother: "Suggest another amount",
+  suggestChange: "Suggest a change",
+  changeYours: "Change your amount",
+  ask: (other: string) => `Ask ${other}`,
+  answer: (other: string) => `Answer ${other}`,
+  agreedNote:
+    "You both agreed this stage. If the price moves, suggest a change and say why.",
+  inForceNote:
+    "This amount is part of the agreed budget. If the price moves, suggest a change and say why.",
+  yoursNote: (amount: string, other: string) =>
+    `You suggested ${amount}. ${other} can agree to it or suggest another amount.`,
+  aloneNote: "Your contractor agrees this once they join.",
+  readOnly: "Only the owner and the contractor agree the budget.",
+  // the editor
+  amountFor: (stage: string) => `Your amount for ${stage}`,
+  moveMore: (by: string, from: string) => `${by} more than ${from}`,
+  moveLess: (by: string, from: string) => `${by} less than ${from}`,
+  moveSame: "The same amount",
+  percent: (p: number) => `${p > 0 ? "+" : "−"}${Math.abs(p)}%`,
+  percentLabel: (p: number) =>
+    `${p > 0 ? "Add" : "Take off"} ${Math.abs(p)} percent`,
+  why: "Why",
+  reasons: {
+    contractor: [
+      "Prices went up",
+      "More work than planned",
+      "Different material",
+      "I can do it for less",
+    ],
+    owner: [
+      "The drawings show less",
+      "I have a quote for less",
+      "Let's use another material",
+    ],
+  } as Record<string, string[]>,
+  whyPlaceholder: (other: string) =>
+    `Say what changed, so ${other} can check it`,
+  whyLabel: "Your reason",
+  question: (other: string) => `Your question for ${other}`,
+  answerLabel: "Your answer",
+  questionPlaceholder: "For example: does this include the scaffolding?",
+  answerPlaceholder: "For example: 6-inch blocks inside, 9-inch outside",
+  sendTo: (other: string) => `Send to ${other}`,
+  cancel: "Cancel",
+  problem: {
+    noAmount: "Enter an amount.",
+    theirAmount: (other: string) =>
+      `That's ${other}'s amount. Use “Agree” instead.`,
+    agreedAmount: "That's the agreed amount already.",
+    noReason: (other: string) => `Say why, so ${other} can check it.`,
+    noText: "Write something first.",
+  },
+  sendFailed: "Couldn't send. Check your connection and try again.",
+  // the footer
+  holdAgree: (total: string) => `Hold to agree ${total}`,
+  agreedDone: "Agreed",
+  holdNote: (other: string) =>
+    `Every stage is agreed. Hold to agree the whole budget; ${other} does the same.`,
+  waitingHold: (other: string) =>
+    `You agreed to the budget. Waiting on ${other} to agree to it too.`,
+  theirHold: (other: string) => `${other} agreed to the budget. Your turn.`,
+  toGo: (yours: number, theirs: number, other: string) =>
+    [
+      yours && `${plural(yours, "stage")} ${waits(yours)} for you`,
+      theirs && `${plural(theirs, "stage")} ${waits(theirs)} for ${other}`,
+    ]
+      .filter(Boolean)
+      .join(". ") + ".",
+  agreedBoth:
+    "Budget agreed by both. Either of you can suggest a change to a stage.",
+  openChanges: (n: number) =>
+    `${plural(n, "change")} open. The agreed amounts stand until you both agree the change.`,
+  invite:
+    "Invite your contractor next. They agree each stage or suggest another amount.",
+  // updates, notifications and setup
+  feedNote: (who: string, kind: string, amount: string, stage: string) =>
+    (
+      ({
+        suggested: `${who} suggested ${amount} for ${stage}`,
+        agreed: `${who} agreed to ${amount} for ${stage}`,
+        asked: `${who} asked about ${stage}`,
+        answered: `${who} answered about ${stage}`,
+      }) as Record<string, string>
+    )[kind] ?? "",
+  feedAgreed: (who: string, total: string, both: boolean) =>
+    both
+      ? `The budget is agreed by both: ${total}`
+      : `${who} agreed to the budget: ${total}`,
+  notice: (n: number) => `${plural(n, "budget item")} ${waits(n)} for you`,
+  // the Money tab's card
+  card: {
+    title: "Budget",
+    withOther: (other: string) => `You and ${first(other)}`,
+    yourProposal: "Your proposal",
+    between: (owner: string, contractor: string) =>
+      `${first(owner)} and ${first(contractor)}`,
+    ownerAlone: (owner: string) => `${first(owner)}'s proposal`,
+    label: {
+      unset: "Not set yet",
+      proposed: "Proposed",
+      agreeing: "On the table",
+      signing: "On the table",
+      agreed: "Agreed budget",
+    },
+    chip: {
+      unset: "Not set",
+      proposed: "Proposed",
+      agreeing: "Being agreed",
+      signing: "Being agreed",
+      agreed: "Agreed",
+    },
+    actionRequired: "Action required",
+    stages: (n: number) => (n === 1 ? "stage" : "stages"),
+    agreedOf: (n: number, total: number) => `${n} of ${total}`,
+    stagesAgreed: "stages agreed",
+    spentSoFar: "spent so far",
+    next: {
+      propose: "Set what you plan to spend on each stage",
+      awaitContractor: "Your contractor agrees each stage once they join",
+      awaitContractorViewer: "Waiting on the contractor to join",
+      yourStages: (n: number) =>
+        `${plural(n, "stage")} ${waits(n)} on your answer`,
+      theirStages: (other: string, n: number) =>
+        `Waiting on ${first(other)} for ${plural(n, "stage")}`,
+      hold: "Every stage is agreed. Hold to agree the whole budget",
+      theyHeld: (other: string) =>
+        `${first(other)} agreed to the budget. Hold to agree to it too`,
+      awaitHold: (other: string) =>
+        `You agreed to the budget. Waiting on ${first(other)} to agree to it too`,
+      yourChange: (stage: string) =>
+        `A change to ${stage} waits on your answer`,
+      yourChanges: (n: number) => `${n} changes wait on your answer`,
+      theirChanges: (other: string, n: number) =>
+        `Waiting on ${first(other)} to answer ${plural(n, "change")}`,
+      changesViewer: (n: number) => `${plural(n, "change")} being agreed`,
+      following: "The owner and contractor are agreeing it",
+      agreed: (other: string) => `Agreed by you and ${first(other)}`,
+      agreedViewer: "Agreed by the owner and contractor",
+    },
+    a11y: (label: string, amount: string, act: boolean, next: string) =>
+      `Budget. ${label} ${amount}.${act ? " Action required." : ""} ${next}`,
+    hint: "Opens the budget",
+  },
+  setupTitle: (other: string) => `Agree the budget with ${other}`,
+  setupBody: (n: number) =>
+    n
+      ? `${plural(n, "item")} ${waits(n)} for you. Agree each stage or suggest another amount.`
+      : "Waiting on the other side. You'll get an update when it moves.",
+  setupOpen: "Open the budget",
+  chipBudget: "Budget to agree",
+  someone: "your contractor",
+  theOwner: "the owner",
 };
