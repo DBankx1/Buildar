@@ -5,8 +5,8 @@ import { supabase } from "@/lib/supabase";
 
 export type BudgetDeal = {
   role: string; // the reader's role on the project
-  owner: { id: string; name: string } | null;
-  contractor: { id: string; name: string } | null;
+  owner: { id: string; name: string; colour: string } | null;
+  contractor: { id: string; name: string; colour: string } | null;
   stages: { id: string; name: string }[];
   lines: BudgetLine[]; // empty until the owner proposes
   proposedAt: string | null;
@@ -19,7 +19,7 @@ export async function loadDeal(projectId: string, me: string): Promise<BudgetDea
   const [project, notes] = await Promise.all([
     supabase.from("project").select(`budget_approved_at, budget_owner_agreed_at, budget_contractor_agreed_at, budget_agreed_at,
       stage(id, name, position, stage_budget(amount_kobo, offer_kobo, offer_by, agreed_at, question_by)),
-      membership(role, ended_at, profile(id, name))`).eq("id", projectId).single(),
+      membership(role, ended_at, profile(id, name, avatar_colour))`).eq("id", projectId).single(),
     supabase.from("budget_note").select("stage_id, author_id, kind, amount_kobo, body, created_at")
       .eq("project_id", projectId).order("created_at"),
   ]);
@@ -29,7 +29,7 @@ export async function loadDeal(projectId: string, me: string): Promise<BudgetDea
   const people = p.membership.filter((m) => !m.ended_at && m.profile);
   const person = (role: string) => {
     const m = people.find((x) => x.role === role);
-    return m?.profile ? { id: m.profile.id, name: m.profile.name ?? "" } : null;
+    return m?.profile ? { id: m.profile.id, name: m.profile.name ?? "", colour: m.profile.avatar_colour } : null;
   };
   const stages = [...p.stage].sort((a, b) => a.position - b.position);
   return {

@@ -1,7 +1,8 @@
 // expo-sqlite (session storage) needs its .wasm file and cross-origin isolation to run in a browser.
-const { getDefaultConfig } = require("expo/metro-config");
+// Sentry's config adds debug ids for source maps and wraps every route's error screen so it reports the error.
+const { getSentryExpoConfig } = require("@sentry/react-native/metro");
 
-const config = getDefaultConfig(__dirname);
+const config = getSentryExpoConfig(__dirname, { autoWrapExpoRouterErrorBoundary: true });
 config.resolver.assetExts.push("wasm");
 config.server.enhanceMiddleware = (middleware) => (req, res, next) => {
   res.setHeader("Cross-Origin-Embedder-Policy", "credentialless");

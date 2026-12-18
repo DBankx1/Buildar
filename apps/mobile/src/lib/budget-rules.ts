@@ -43,6 +43,12 @@ export function dealOf(lines: BudgetLine[], me: string, budgetAgreed: boolean, s
   };
 }
 
+/** The budget may be agreed stage by stage or all at once: once the stage being built is agreed, nothing about it needs anyone. */
+export function stageSettled(lines: BudgetLine[], stageId: string | null, me: string) {
+  const line = lines.find((l) => l.stageId === stageId);
+  return !!line && lineState(line, me) === "agreed";
+}
+
 /** How many things wait on this person: stages, plus the hold once every stage is agreed. */
 export function turnsFor(lines: BudgetLine[], me: string, budgetAgreed: boolean, signedByMe: boolean) {
   const d = dealOf(lines, me, budgetAgreed, signedByMe);

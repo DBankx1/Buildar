@@ -1,5 +1,5 @@
 import {
-  Check, ChevronRight, Clock, Eye, Landmark, Lock, Map as MapIcon, PencilRuler, Stamp, UserCheck, UserPlus, Wallet, type LucideIcon,
+  Check, ChevronRight, Eye, Landmark, Lock, Map as MapIcon, PencilRuler, Stamp, UserCheck, UserPlus, Wallet, type LucideIcon,
 } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
 import { Chip, type Tone } from "@/components/chip";
@@ -15,10 +15,9 @@ const SEEN_ICON: Record<Seen, LucideIcon> = { owner: Lock, contractor: Eye, appr
 const seenOf = (k: StepKey): Seen => (k === "budget" ? "contractor" : SECTIONS[k].seen); // contractors can see money (DM10)
 
 // The owner's setup on Overview: the foundation, one row per step with who sees it, and one main action (Hick's law).
-export function SetupCard({ states, added, contractor, lede, action, locked, onOpen }: {
+export function SetupCard({ states, added, lede, action, locked, onOpen }: {
   states: Record<StepKey, StepState>;
   added: Record<StepKey, number>; // papers in so far, per section
-  contractor: string;
   lede: string;
   action: { label: string; onPress: () => void; invite?: boolean } | null; // none while waiting on the contractor
   locked: boolean; // the invite isn't open yet
@@ -33,7 +32,7 @@ export function SetupCard({ states, added, contractor, lede, action, locked, onO
         <SetupFooting states={STEPS.map((k) => states[k])} label={t.footingLabel(done)} large />
         <View>
           {STEPS.map((k, i) => (
-            <StepRow key={k} step={k} state={states[k]} added={added[k]} contractor={contractor} first={i === 0} onPress={() => onOpen(k)} />
+            <StepRow key={k} step={k} state={states[k]} added={added[k]} first={i === 0} onPress={() => onOpen(k)} />
           ))}
         </View>
         {action && <SolidButton label={action.label} onPress={action.onPress} Icon={action.invite ? UserPlus : undefined} />}
@@ -51,20 +50,18 @@ export function SetupCard({ states, added, contractor, lede, action, locked, onO
   );
 }
 
-function status(step: StepKey, state: StepState, added: number, contractor: string): { text: string; tone: Tone; Icon?: LucideIcon } {
+function status(step: StepKey, state: StepState, added: number): { text: string; tone: Tone; Icon?: LucideIcon } {
   if (state === "done") return { text: t.status.done, tone: "approved", Icon: Check };
-  if (state === "waiting") return { text: t.status.waiting(contractor), tone: "waiting", Icon: Clock };
-  if (state === "added") return { text: t.status.added, tone: "neutral", Icon: Check };
   if (step === "budget") return { text: t.status.notSet, tone: "neutral" };
   return { text: added ? t.status.some(added) : t.status.needed, tone: "neutral" };
 }
 
-function StepRow({ step, state, added, contractor, first, onPress }: {
-  step: StepKey; state: StepState; added: number; contractor: string; first: boolean; onPress: () => void;
+function StepRow({ step, state, added, first, onPress }: {
+  step: StepKey; state: StepState; added: number; first: boolean; onPress: () => void;
 }) {
   const Icon = ICON[step];
   const Seen = SEEN_ICON[seenOf(step)];
-  const s = status(step, state, added, contractor);
+  const s = status(step, state, added);
   const done = state === "done";
   return (
     <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${t.step[step]}. ${t.seen[seenOf(step)]}. ${s.text}.`}

@@ -19,10 +19,10 @@ export function DocPanel({ Icon, title, note, children }: { Icon: LucideIcon; ti
 }
 
 // One person in a panel, with what they can do or did, and an optional control at the end.
-export function DocPerson({ name, detail, tint, first, children }: { name: string; detail: string; tint: string; first: boolean; children?: ReactNode }) {
+export function DocPerson({ name, detail, colour, first, children }: { name: string; detail: string; colour: string | null; first: boolean; children?: ReactNode }) {
   return (
     <View style={[styles.person, !first && styles.divider]}>
-      <Avatar name={name} size={40} tint={tint} />
+      <Avatar name={name} colour={colour} size={40} />
       <View style={styles.text} accessible={!children} accessibilityLabel={`${name}, ${detail}`}>
         <Text style={styles.name}>{name}</Text>
         <Text style={styles.detail}>{detail}</Text>

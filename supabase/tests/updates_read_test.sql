@@ -1,7 +1,7 @@
 -- Read and unread updates (migration 12: DM38). Run: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(12);
 
 -- owner (1), contractor (2)
 insert into auth.users (id, phone) values
@@ -56,6 +56,21 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 select is(unread_updates(), (select count(*)::int from activity_event where actor_id is distinct from auth.uid()),
   'your own actions are never unread');
+select is((select count(*)::int from updates_feed() where actor_id = auth.uid()), 0, 'the feed never shows your own actions');
+select ok(exists (select 1 from updates_feed() where actor_id is null), 'events nobody caused (budget alerts) still show');
+reset role;
+
+-- ---- the feed and the badge agree: after reading, a new event by someone else shows in both
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002"}', true);
+set local role authenticated;
+select mark_updates_read(now());
+reset role;
+insert into activity_event (project_id, actor_id, type, subject_id, payload, created_at) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'stage_started', gen_random_uuid(), '{}', now() + interval '1 minute'),
+  ('aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'stage_started', gen_random_uuid(), '{}', now() + interval '1 minute');
+set local role authenticated;
+select is(unread_updates(), (select count(*)::int from updates_feed() where created_at > now()),
+  'the unread count is exactly the new lines in the feed: the contractor''s own start is in neither');
 reset role;
 
 select * from finish();

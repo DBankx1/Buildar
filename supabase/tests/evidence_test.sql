@@ -1,7 +1,7 @@
 -- Evidence, submissions, decisions, evidence bucket (migration 3). Run: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(27);
 
 -- owner (1), contractor (2), surveyor (3), viewer (4), outsider (5)
 insert into auth.users (id, phone) values
@@ -49,6 +49,15 @@ from stage where name = 'Setting out';
 
 select ok((select distance_m < 200 from evidence where id = 'eeeeeeee-0000-0000-0000-000000000001'), 'on-site photo is within 200 m');
 select ok((select distance_m > 2000 from evidence where id = 'eeeeeeee-0000-0000-0000-000000000002'), 'off-site photo shows its distance');
+
+-- a general photo of the site, for no stage (migration 20)
+select lives_ok($$ insert into evidence (id, project_id, kind, media_path, lat, lng, captured_at)
+  values ('eeeeeeee-0000-0000-0000-000000000009', 'aaaaaaaa-0000-0000-0000-000000000001', 'photo',
+          'aaaaaaaa-0000-0000-0000-000000000001/eeeeeeee-0000-0000-0000-000000000009/p.jpg', 6.4475, 3.4721, now()) $$,
+  'a photo can be for no stage');
+select throws_ok($$ insert into evidence (id, project_id, stage_id, kind, media_path, lat, lng, captured_at)
+  values ('eeeeeeee-0000-0000-0000-000000000008', 'aaaaaaaa-0000-0000-0000-000000000001', gen_random_uuid(), 'photo', 'aaaaaaaa-0000-0000-0000-000000000001/eeeeeeee-0000-0000-0000-000000000008/p.jpg', 6.4, 3.4, now()) $$,
+  '23503', null, 'a stage that is set must still be one of the project''s');
 
 select throws_ok($$ insert into evidence (project_id, stage_id, kind, media_path, lat, lng, captured_at, created_at)
   select project_id, id, 'photo', 'x', 6.4, 3.4, now(), now() - interval '9 days' from stage where name = 'Site clearing' $$,
@@ -109,7 +118,7 @@ reset role;
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000004"}', true);
 set local role authenticated;
-select is((select count(*)::int from evidence), 3, 'viewer sees evidence');
+select is((select count(*)::int from evidence), 4, 'viewer sees evidence');
 select throws_ok($$ insert into evidence (project_id, stage_id, kind, media_path, lat, lng, captured_at)
   select project_id, id, 'photo', project_id || '/' || gen_random_uuid() || '/p.jpg', 6.4, 3.4, now()
   from stage where name = 'Site clearing' $$, '42501', null, 'viewer cannot post evidence');

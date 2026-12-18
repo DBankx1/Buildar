@@ -20,9 +20,9 @@ import { color, screen } from "@/theme";
 
 const greeting = (h = new Date().getHours()) => (h < 12 ? t.morning : h < 17 ? t.afternoon : t.evening);
 
-// Home: the "needs you" banner, then every project, those needing the owner first (DESIGN UI11, UI12).
+// Home: the "needs you" banner, then every project: those needing you first, newest first within each (DESIGN UI11).
 export default function Home() {
-  const { session, name } = useAuth();
+  const { session, name, colour } = useAuth();
   const me = session?.user.id ?? "";
   const insets = useSafeAreaInsets();
   const [projects, setProjects] = useState<ProjectSummary[]>();
@@ -54,7 +54,7 @@ export default function Home() {
         ListHeaderComponent={
           <View style={styles.header}>
             <View style={styles.hello}>
-              <Avatar name={name ?? ""} />
+              <Avatar name={name ?? ""} colour={colour} />
               <View style={styles.grow}>
                 <Text style={styles.muted}>{greeting()}</Text>
                 <Text style={styles.name} accessibilityRole="header" numberOfLines={1}>{name}</Text>
@@ -62,9 +62,10 @@ export default function Home() {
               <BellButton count={total} label={notices.bell(total)} onPress={() => router.push("/notifications")} />
             </View>
             {first && <NeedsBanner count={total} detail={`${first.name}: ${t.needsParts(first.role === "owner" ? first.reviews : 0, first.role === "owner" ? first.alerts : 0,
-              first.role === "owner" ? first.disputes : 0, first.role === "owner" ? first.docAsks : 0, first.budgetTurns)}`}
+              first.role === "owner" ? first.disputes : 0, first.role === "owner" ? first.docAsks : 0, first.budgetTurns, first.drawingsTurn ? 1 : 0)}`}
               onPress={() => (total === first.budgetTurns ? router.push({ pathname: "/project/[id]/budget", params: { id: first.id } })
                 : total === first.docAsks ? router.push({ pathname: "/project/[id]", params: { id: first.id, tab: "documents" } })
+                : total === 1 && first.drawingsTurn ? router.push({ pathname: "/project/[id]/drawings", params: { id: first.id } })
                 : open(first.id))} />}
             <View style={styles.heading}>
               <Text style={styles.h2} accessibilityRole="header">{t.yourProjects}</Text>
@@ -92,7 +93,7 @@ export default function Home() {
               courseLabel={t.stagesApproved(at.approved, at.total)}
               money={budget ? t.spentOf(naira(spent), naira(budget)) : null}
               needs={needsYou(p)}
-              team={p.team.map((m) => m.name)}
+              team={p.team}
               label={setup ? projectSetup.cardLabel(p.name, setup.chip, setup.title, setup.line) : t.cardLabel(p.name, stage, state, needsYou(p))}
               setup={setup}
               onPress={() => open(p.id)}

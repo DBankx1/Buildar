@@ -33,11 +33,12 @@ function nextLine(next: BudgetNext, other: string, party: boolean) {
 // The Money tab's budget at a glance: the amount, how far the agreement has got, and what happens next. When something
 // waits on the reader it says "Action required" and the foot turns orange. The whole card opens the budget (rule 9:
 // no buttons of its own). Nothing animates when the tab opens; only a change to the budget moves it (rule 7).
-export function BudgetCard({ glance, role, owner, contractor, spentKobo, onOpen }: {
+export function BudgetCard({ glance, role, owner, contractor, colours, spentKobo, onOpen }: {
   glance: BudgetGlance;
   role: string; // the reader's role on the project
   owner: string;
   contractor: string | null; // null until they join
+  colours: { owner: string | null; contractor: string | null }; // their saved avatar colours
   spentKobo: number;
   onOpen: () => void;
 }) {
@@ -106,7 +107,7 @@ export function BudgetCard({ glance, role, owner, contractor, spentKobo, onOpen 
           <Animated.View layout={GROW} style={[styles.foot, act && styles.footAct, {
             transitionProperty: ["backgroundColor", "borderTopColor"], transitionDuration: 250, transitionTimingFunction: EASE_OUT,
           }]}>
-            <Faces owner={owner} contractor={contractor} met={spending} />
+            <Faces owner={owner} contractor={contractor} colours={colours} met={spending} />
             <Swap id={foot} from={0.94} style={styles.what}>
               <Text style={[styles.footText, act && styles.footTextAct]}>{foot}</Text>
             </Swap>
@@ -123,14 +124,16 @@ export function BudgetCard({ glance, role, owner, contractor, spentKobo, onOpen 
 }
 
 // The two people agreeing the budget: apart while it's open, side by side with a tick once both agree.
-function Faces({ owner, contractor, met }: { owner: string; contractor: string | null; met: boolean }) {
+function Faces({ owner, contractor, colours, met }: {
+  owner: string; contractor: string | null; colours: { owner: string | null; contractor: string | null }; met: boolean;
+}) {
   const slide = (x: number) => ({ transform: [{ translateX: met ? x : 0 }],
     transitionProperty: "transform" as const, transitionDuration: 420, transitionTimingFunction: EASE_OUT });
   return (
     <View style={styles.faces} aria-hidden>
-      <Animated.View style={[styles.left, slide(7)]}><Avatar name={owner} size={26} /></Animated.View>
+      <Animated.View style={[styles.left, slide(7)]}><Avatar name={owner} colour={colours.owner} size={26} /></Animated.View>
       <Animated.View style={[styles.right, slide(-7)]}>
-        {contractor ? <Avatar name={contractor} size={26} tint={color.waiting} /> : <View style={styles.empty} />}
+        {contractor ? <Avatar name={contractor} colour={colours.contractor} size={26} /> : <View style={styles.empty} />}
       </Animated.View>
       <Animated.View style={[styles.tick, { opacity: met ? 1 : 0, transform: [{ scale: met ? 1 : 0.5 }],
         transitionProperty: ["opacity", "transform"], transitionDuration: 200, transitionDelay: met ? 180 : 0, transitionTimingFunction: EASE_OUT }]}>

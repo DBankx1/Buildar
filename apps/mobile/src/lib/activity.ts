@@ -9,7 +9,9 @@ type Payload = FeedEvent["payload"] & { stage_id?: string; submission_id?: strin
  * Throws the Supabase error. */
 export async function listUpdates(me: string) {
   const [{ data, error }, read, mine] = await Promise.all([
-    supabase.from("activity_event")
+    // updates_feed(): the events someone else (or nobody) caused; your own never show (DM38).
+    // Keep created_at selected: PostgREST can only order an embedded RPC result by a selected column.
+    supabase.rpc("updates_feed")
       .select("id, type, created_at, project_id, actor_id, payload, actor:profile!activity_event_actor_id_fkey(name), project(name)")
       .order("created_at", { ascending: false }).limit(LIMIT),
     supabase.from("updates_read").select("read_at").maybeSingle(),

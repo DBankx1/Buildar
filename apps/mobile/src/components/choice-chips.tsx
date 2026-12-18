@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { EASE_OUT, Press } from "@/components/motion";
+import { Bone, Skeleton } from "@/components/skeleton";
 import { color } from "@/theme";
 
 // A wrap of chips to pick one from; tapping the chosen one again clears it. The fill changes colour
@@ -26,6 +27,11 @@ export function ChoiceChips({ label, options, value, onChange }: {
       })}
     </View>
   );
+}
+
+// The chips while their options load, on the same wrap.
+export function ChoiceChipsSkeleton() {
+  return <Skeleton style={styles.wrap}>{[150, 110, 170, 130].map((w, i) => <Bone key={i} w={w} h={48} r={24} />)}</Skeleton>;
 }
 
 const styles = StyleSheet.create({

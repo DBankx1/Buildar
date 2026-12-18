@@ -3,6 +3,7 @@ import { useRef, useState, type ComponentRef } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { Press, Reveal } from "@/components/motion";
 import { SolidButton } from "@/components/solid-button";
+import { FieldError } from "@/components/field-error";
 import { stepKobo } from "@/lib/budget-rules";
 import { naira } from "@/lib/progress";
 import { koboFrom, nairaDigits } from "@/lib/setup";
@@ -113,7 +114,7 @@ export function MessageEditor({ label, placeholder, send, onSend, onCancel }: {
 function Actions({ error, busy, send, onSend, onCancel }: { error: string | null; busy: boolean; send: string; onSend: () => void; onCancel: () => void }) {
   return (
     <>
-      {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+      <FieldError text={error} />
       <View style={styles.row}>
         <View style={styles.grow}><SolidButton label={send} busy={busy} onPress={onSend} /></View>
         <Press onPress={onCancel} disabled={busy} accessibilityRole="button" style={styles.ghost}>
@@ -143,7 +144,6 @@ const styles = StyleSheet.create({
   reasonTextOn: { color: color.purple, fontWeight: "700" },
   area: { minHeight: 88, borderRadius: radius, borderWidth: 1.5, borderColor: color.joint, backgroundColor: color.white,
     padding: 12, fontSize: 15, lineHeight: 21, color: color.ink, textAlignVertical: "top", outlineColor: "transparent" },
-  error: { fontSize: 14, lineHeight: 20, color: color.problem },
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
   grow: { flex: 1 },
   ghost: { minHeight: 52, minWidth: 88, paddingHorizontal: 14, alignItems: "center", justifyContent: "center" },

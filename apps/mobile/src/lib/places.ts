@@ -16,3 +16,6 @@ export const suggest = (input: string, session: string) =>
   call<{ suggestions: Suggestion[] }>({ action: "suggest", input, session }).then((r) => r.suggestions);
 export const place = (id: string, session: string) => call<Place>({ action: "place", id, session });
 export const mapImage = (lat: number, lng: number) => call<{ image: string }>({ action: "map", lat, lng }).then((r) => r.image);
+/** The site pin's ground: square tiles around the point, row by row (lib/site-geo COLS, ROWS), at one map pixel per dp. */
+export const siteTiles = (lat: number, lng: number) =>
+  call<{ images: string[] }>({ action: "map", lat, lng, wide: true }).then((r) => r.images);

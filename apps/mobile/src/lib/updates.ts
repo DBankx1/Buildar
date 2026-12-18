@@ -1,6 +1,6 @@
 // Turns activity events into the lines of the Updates tab. Pure, so it runs under `node` in tests;
 // hence the relative imports with extensions.
-import { budget, docs, updates as t } from "../strings.ts";
+import { budget, docs, site, updates as t } from "../strings.ts";
 import { naira } from "./progress.ts";
 
 export type FeedEvent = {
@@ -13,16 +13,18 @@ export type FeedEvent = {
   actorId: string | null;
   stage: string | null; // resolved by the loader from the event's stage or submission
   payload: { outcome?: string; amount_kobo?: number; title?: string; action?: string; contractor_status?: string; role?: string; threshold?: number;
-    type?: string; allowed?: boolean; decision?: string; version?: number; kind?: string; stage_id?: string; both?: boolean; total_kobo?: number };
+    type?: string; allowed?: boolean; decision?: string; version?: number; kind?: string; stage_id?: string; both?: boolean; total_kobo?: number;
+    from_address_m?: number | null; moved?: boolean };
 };
 
-export type UpdateKind = "stage" | "photo" | "issue" | "money" | "people" | "document";
+export type UpdateKind = "stage" | "photo" | "issue" | "money" | "people" | "document" | "site";
 export type ProjectTab = "overview" | "stages" | "issues" | "money" | "documents";
 /** Where an update leads: the screen that shows the thing it is about. */
 export type Target =
   | { pathname: "/project/[id]"; params: { id: string; tab: ProjectTab } }
   | { pathname: "/project/[id]/document"; params: { id: string; type: string } }
   | { pathname: "/project/[id]/review"; params: { id: string } }
+  | { pathname: "/project/[id]/site"; params: { id: string } }
   | { pathname: "/project/[id]/budget"; params: { id: string; stage?: string } }
   | { pathname: "/team" };
 
@@ -40,6 +42,7 @@ const KIND: Record<string, UpdateKind> = {
   stage_started: "stage", stage_submitted: "stage", stage_decided: "stage", evidence_posted: "photo",
   issue_opened: "issue", issue_updated: "issue", member_joined: "people", member_left: "people",
   budget_note: "money", budget_agreed: "money", document_added: "document", document_asked: "document", document_shared: "document", document_reviewed: "document",
+  site_pinned: "site",
 };
 
 /** One sentence for one event, or for `count` photos merged into one line. */
@@ -52,7 +55,7 @@ export function describe(e: FeedEvent, count = 1): string {
     case "stage_started": return t.started(who, stage);
     case "stage_submitted": return t.submitted(who, stage);
     case "stage_decided": return p.outcome === "approved" ? t.approved(who, stage) : t.rejected(who, stage);
-    case "evidence_posted": return t.photos(who, count, stage);
+    case "evidence_posted": return e.stage ? t.photos(who, count, e.stage) : t.sitePhotos(who, count);
     case "issue_opened": return t.issueOpened(who, p.title ?? "");
     case "issue_updated": return t.issueUpdated(who, p.action ?? "");
     case "expense_recorded": return t.expense(who, amount, stage);
@@ -67,6 +70,7 @@ export function describe(e: FeedEvent, count = 1): string {
     case "document_asked": return docs.feedAsked(who, docs.name(p.type ?? ""));
     case "document_shared": return docs.feedShared(who, docs.name(p.type ?? ""), !!p.allowed);
     case "document_reviewed": return docs.feedReviewed(who, docs.name(p.type ?? ""), p.decision ?? "");
+    case "site_pinned": return site.feed(who, p.from_address_m ?? null, !!p.moved);
     default: return "";
   }
 }
@@ -99,6 +103,7 @@ export function targetOf(e: FeedEvent, reader?: Reader): Target {
     case "issue_opened": case "issue_updated": return tab("issues");
     case "expense_recorded": case "payment_recorded": case "payment_answered": case "budget_alert": return tab("money");
     case "member_joined": case "member_left": return { pathname: "/team" };
+    case "site_pinned": return { pathname: "/project/[id]/site", params: { id } };
     default: return tab("overview");
   }
 }

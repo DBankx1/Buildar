@@ -50,3 +50,15 @@ export function when(iso: string, now = new Date()) {
   if (d.getTime() >= startOfToday - 6 * 864e5) return `${DAYS[d.getDay()]} ${clock}`;
   return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
+
+/** "14:25" in the phone's zone. */
+export const clock = (iso: string) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+/** The day a photo was taken: "Today", "Yesterday", else "Wed 16 Dec". */
+export function day(iso: string, now = new Date()) {
+  const d = new Date(iso);
+  const days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}

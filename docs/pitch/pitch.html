@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Buildar: one app for every build</title>
+<style>
+/* Brand colours from DESIGN.md UI9; system font (UI5). */
+:root{
+  --purple:#330072;--orange:#EC5F0A;--orange-text:#C24E08;--yellow:#F3B33E;
+  --ink:#1D1630;--cement:#56636D;--joint:#D3D7D2;--concrete:#F1F2EF;--lilac:#E7E3EE;
+  --ok:#1B6B3F;--ok-bg:#E3F1E8;--wait:#A9430A;--wait-bg:#FDEDE3;
+}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:10.5pt;line-height:1.5}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;padding:30mm 18mm 22mm}
+.page:last-child{page-break-after:auto}
+
+/* Letterhead */
+.head{position:absolute;top:0;left:0;right:0;height:20mm;display:flex;align-items:center;justify-content:space-between;
+  padding:0 18mm;border-bottom:1.2mm solid var(--purple)}
+.head::after{content:"";position:absolute;left:18mm;bottom:-1.2mm;width:26mm;height:1.2mm;background:var(--orange)}
+.brand{display:flex;align-items:center;gap:2.4mm;font-weight:800;font-size:17pt;letter-spacing:-.4pt;color:var(--purple)}
+.brand img{width:9mm;height:9mm}
+.head .meta{font-size:8pt;color:var(--cement);text-align:right;line-height:1.35}
+.foot{position:absolute;bottom:0;left:0;right:0;height:13mm;display:flex;align-items:center;justify-content:space-between;
+  padding:0 18mm;font-size:7.5pt;color:var(--cement);border-top:.3mm solid var(--joint)}
+.foot b{color:var(--purple)}
+
+/* Type */
+.kicker{font-size:8pt;font-weight:700;letter-spacing:1.4pt;text-transform:uppercase;color:var(--orange-text);margin-bottom:2.5mm}
+h1{font-size:30pt;line-height:1.05;letter-spacing:-.8pt;color:var(--purple);font-weight:800}
+h2{font-size:21pt;line-height:1.12;letter-spacing:-.5pt;color:var(--purple);font-weight:800;margin-bottom:3mm}
+h3{font-size:11.5pt;line-height:1.25;color:var(--ink);font-weight:700;margin-bottom:1mm}
+p+p{margin-top:2.6mm}
+.lede{font-size:12pt;line-height:1.5;color:var(--ink);max-width:150mm}
+.muted{color:var(--cement)}
+.small{font-size:8.5pt;line-height:1.4}
+
+/* Cover */
+.cover{background:var(--purple);color:#fff;padding:0}
+.cover .inner{position:absolute;inset:0;padding:22mm 18mm;display:flex;flex-direction:column}
+.cover .brand{color:#fff;font-size:22pt}
+.cover .brand img{width:13mm;height:13mm}
+.cover h1{color:#fff;font-size:44pt;letter-spacing:-1.4pt;margin-top:auto}
+.cover h1 em{font-style:normal;color:var(--yellow)}
+.cover .sub{font-size:14pt;line-height:1.45;color:#E4DAF3;max-width:135mm;margin-top:6mm}
+.cover .strip{display:flex;gap:4mm;margin-top:14mm;align-items:flex-end}
+.cover .strip img{width:50mm;border-radius:5mm;outline:.5mm solid rgba(255,255,255,.25)}
+.cover .strip img.lift{margin-bottom:8mm}
+.cover .bottom{display:flex;justify-content:space-between;margin-top:14mm;font-size:8.5pt;color:#CFC4E6;border-top:.3mm solid rgba(255,255,255,.2);padding-top:4mm}
+.blocks{position:absolute;right:18mm;top:22mm;display:flex;gap:1.6mm}
+.blocks i{display:block;width:7mm;height:3.6mm;border-radius:.8mm;background:rgba(255,255,255,.18)}
+.blocks i.on{background:#fff}.blocks i.now{background:var(--yellow);transform:translateY(-1.6mm)}
+
+/* Letter */
+.letter{max-width:156mm}
+.letter .to{margin:3mm 0 7mm;color:var(--cement);font-size:9.5pt}
+.letter p{font-size:10.8pt;line-height:1.62}
+.sign{margin-top:8mm}
+.sign .name{font-weight:700;color:var(--purple);font-size:12pt;margin-top:7mm}
+
+/* Blocks of content */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm}
+.card{border:.3mm solid var(--joint);border-radius:3mm;padding:4.5mm 5mm;background:#fff;break-inside:avoid}
+.card.tint{background:var(--concrete);border-color:transparent}
+.card .n{font-weight:800;color:var(--orange-text);font-size:9pt;margin-bottom:1.2mm}
+.card p{font-size:9.4pt;line-height:1.45;color:#3B3550}
+.ico{width:9mm;height:9mm;border-radius:2.4mm;background:#EFE8F8;display:grid;place-items:center;margin-bottom:2.5mm}
+.ico svg{width:5mm;height:5mm;stroke:var(--purple);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.quote{border-left:1.4mm solid var(--orange);padding:3mm 0 3mm 5mm;font-size:13pt;line-height:1.45;color:var(--purple);font-weight:600;margin:6mm 0}
+
+table.vs{width:100%;border-collapse:collapse;font-size:9.4pt;margin-top:4mm}
+table.vs th{text-align:left;font-size:8pt;text-transform:uppercase;letter-spacing:1pt;color:var(--cement);padding:0 3mm 2mm;border-bottom:.4mm solid var(--purple)}
+table.vs td{padding:2.6mm 3mm;border-bottom:.3mm solid var(--joint);vertical-align:top;line-height:1.4}
+table.vs td:first-child{font-weight:700;width:30mm}
+table.vs td:nth-child(2){color:var(--cement)}
+table.vs td:last-child{color:var(--ink)}
+
+.who{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin-top:4mm}
+.who div{background:var(--concrete);border-radius:2.6mm;padding:3.5mm}
+.who b{display:block;color:var(--purple);font-size:10pt}
+.who span{font-size:8.6pt;color:var(--cement);line-height:1.35;display:block;margin-top:.8mm}
+
+/* Feature list */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:3.2mm 6mm;margin-top:4mm}
+.feat > div{display:flex;gap:3mm;align-items:flex-start;break-inside:avoid}
+.feat .dot{flex:none;width:2.6mm;height:2.6mm;border-radius:.6mm;background:var(--purple);margin-top:1.5mm}
+.feat .dot.o{background:var(--orange)}
+.feat h3{font-size:10.3pt;margin:0}
+.feat p{font-size:9pt;color:#4A4460;line-height:1.42;margin-top:.5mm}
+
+.tag{display:inline-block;font-size:7.2pt;font-weight:700;padding:.5mm 2mm;border-radius:10mm;letter-spacing:.3pt;vertical-align:1px;margin-left:1.5mm}
+.tag.now{background:var(--ok-bg);color:var(--ok)}
+.tag.next{background:var(--wait-bg);color:var(--wait)}
+
+/* Screens */
+.shots{display:grid;gap:4mm;margin-top:5mm}
+.shots.s4{grid-template-columns:repeat(4,1fr)}
+.shots.s3{grid-template-columns:repeat(3,1fr)}
+.shot{margin:0}
+.shots.s3 .frame img{width:33mm}
+.frame{background:var(--lilac);border-radius:4mm;padding:3mm;display:flex;justify-content:center;align-items:flex-start}
+.frame img{width:100%;display:block;border-radius:3mm}
+.frame.live img{border:1.2mm solid #1D1630;border-radius:5mm}
+.shot figcaption{margin-top:2.2mm}
+.shot figcaption b{display:block;font-size:9.4pt;color:var(--purple)}
+.shot figcaption span{font-size:8.2pt;color:var(--cement);line-height:1.35;display:block}
+.badge{display:inline-flex;align-items:center;gap:1.6mm;font-size:8pt;font-weight:700;padding:1.2mm 3mm;border-radius:10mm}
+.badge.live{background:var(--ok-bg);color:var(--ok)}
+.badge.mock{background:#EFE8F8;color:var(--purple)}
+.badge i{width:2mm;height:2mm;border-radius:50%;background:currentColor;display:block}
+
+/* Pricing */
+.price{display:grid;grid-template-columns:1.25fr 1fr;gap:5mm;margin-top:4mm}
+.plan{background:var(--purple);color:#fff;border-radius:4mm;padding:5.5mm 7mm}
+.plan .amt{font-size:34pt;font-weight:800;letter-spacing:-1pt;line-height:1}
+.plan .per{color:#CFC4E6;font-size:10pt;margin-top:1.5mm}
+.plan ul{list-style:none;margin-top:3.5mm;font-size:9.6pt}
+.plan li{padding:1.6mm 0 1.6mm 5mm;position:relative;border-top:.3mm solid rgba(255,255,255,.14)}
+.plan li::before{content:"";position:absolute;left:0;top:3.2mm;width:2mm;height:2mm;border-radius:.4mm;background:var(--yellow)}
+.side .card+.card{margin-top:3mm}
+.side .card{padding:3.5mm 5mm}
+
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:3mm}
+.road .col{border-top:1.2mm solid var(--purple);padding-top:3mm}
+.road .col.n2{border-color:var(--orange)}
+.road .col.n3{border-color:var(--joint)}
+.road h3{font-size:10.5pt}
+.road ul{list-style:none;font-size:9pt;color:#3B3550}
+.pay{margin-top:4mm;background:var(--wait-bg);border-left:1.2mm solid var(--orange);border-radius:2mm;padding:3mm 5mm;font-size:9.6pt;line-height:1.45;color:var(--ink)}
+.pay b{color:var(--wait)}
+.road li{padding:1.3mm 0;border-bottom:.3mm dashed var(--joint);line-height:1.35}
+
+.isnt{margin-top:7mm;border:.4mm solid var(--purple);border-radius:4mm;padding:5mm 6mm;display:grid;grid-template-columns:1.5fr 1fr;gap:6mm;align-items:center}
+.isnt p{font-size:9.4pt;color:#3B3550;line-height:1.45}
+.isnt ul{list-style:none;font-size:9pt;color:#3B3550}
+.isnt li{padding:1.6mm 0 1.6mm 3mm;border-left:.8mm solid var(--orange);margin:1.2mm 0;line-height:1.35}
+.vision{margin-top:4mm;background:var(--purple);color:#fff;border-radius:4mm;padding:4mm 7mm}
+.vision .kicker{color:var(--yellow);margin-bottom:1mm}
+.vision p{font-size:11pt;line-height:1.45;color:#fff}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:6mm}
+.sides>div{border-radius:4mm;padding:5mm 6mm}
+.side-o{background:var(--concrete)}
+.side-c{background:var(--wait-bg)}
+.sides ul{list-style:none}
+.sides li{font-size:9.6pt;line-height:1.45;color:#3B3550;padding:2mm 0;border-top:.3mm solid rgba(29,22,48,.08)}
+.sides li b{display:block;color:var(--purple);font-size:10.4pt}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:3mm;position:relative}
+.stages>div{border:.3mm solid var(--joint);border-radius:3mm;padding:5mm}
+.stages>div:nth-child(2){border-color:var(--orange)}
+.stages>div:nth-child(3){background:var(--purple);border-color:var(--purple)}
+.stages>div:nth-child(3) h3,.stages>div:nth-child(3) p{color:#fff}
+.stages .num{display:inline-grid;place-items:center;width:7mm;height:7mm;border-radius:1.6mm;background:var(--purple);color:#fff;font-weight:800;font-size:10pt;margin-bottom:2.5mm}
+.stages>div:nth-child(2) .num{background:var(--orange-text)}
+.stages>div:nth-child(3) .num{background:var(--yellow);color:var(--purple)}
+.stages p{font-size:9.2pt;line-height:1.45;color:#3B3550}
+.cta{margin-top:4mm;background:var(--concrete);border-radius:4mm;padding:4mm 7mm;display:flex;gap:6mm;align-items:center}
+.cta img{width:16mm;height:16mm;flex:none}
+.cta h3{font-size:13pt;color:var(--purple)}
+.cta p{font-size:9.6pt;color:#3B3550}
+</style>
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="page cover">
+  <div class="inner">
+    <div class="brand"><img src="img/buildar-symbol-reversed.svg" alt="">buildar</div>
+    <div class="blocks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i><i></i><i></i><i></i></div>
+    <h1>One app for<br><em>every build.</em></h1>
+    <p class="sub">See your building at every stage, agree every naira and keep every decision on record, from wherever you are in the world.</p>
+    <div class="strip">
+      <img src="img/mock-home.jpg" alt="Buildar home screen">
+      <img class="lift" src="img/mock-overview.jpg" alt="Project overview screen">
+      <img src="img/live-budget.jpg" alt="Budget agreement screen">
+    </div>
+    <div class="bottom"><span>Introducing Buildar · December 2026</span><span>For owners, financiers and the people who build for them</span></div>
+  </div>
+</section>
+
+<!-- 2. Cover letter -->
+<section class="page">
+  <header class="head"><div class="brand"><img src="img/buildar-symbol.svg" alt="">buildar</div><div class="meta">One app for every build<br>Made in Nigeria</div></header>
+  <div class="letter">
+    <div class="muted small">18 December 2026</div>
+    <div class="to">To property owners, developers, building financiers and contractors</div>
+    <h2>You're paying for a building you can't stand beside.</h2>
+    <p>Most people who pay for a building in Nigeria aren't on site. They live in another city or abroad, or they're busy running the business that pays for the build. Today they follow it through WhatsApp photos, phone calls, relatives sent to check, and the odd trip home. Nobody can tell when a photo was taken or where. Budgets drift. Decisions get made on calls that no one remembers the same way. By the time a problem reaches the owner, it has already become expensive.</p>
+    <p><b>Buildar fixes this.</b> It's one app where the owner and the contractor run the whole build together. The budget is agreed stage by stage, and site photos are taken in the app, stamped with the time and the distance from the site. Papers are stored and shared with only the right people. Every stage has to be approved before the build moves on. Every change, question and approval is kept, so you can always go back and see how each decision was made.</p>
+    <p>The result is simple: you know where your building stands without being there. Your contractor gets a fair, written record that protects them too. Anyone you invite, from a lender or a family member to a future buyer, can see the build for themselves.</p>
+    <p>Buildar is being built now. The sign-in, project setup, budget agreement, documents and site photos are working in the app today, and you'll see real screens in the pages that follow. We're looking for owners and contractors with a build under way to join our first pilot.</p>
+    <p>To be clear: Buildar doesn't build your building. Your contractor or developer still does that. Buildar is the log of your build. It tells you what has happened and warns you about what could happen, and it builds on the trust you already have in the people you hired.</p>
+    <p>I'd love to show you what we've built and hear about your project.</p>
+    <div class="sign">
+      <div>Yours sincerely,</div>
+      <div class="name">Dami</div>
+      <div class="muted small">Founder, Buildar</div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>buildar</b> · One app for every build</span><span>2</span></footer>
+</section>
+
+<!-- 3. Problem + proposition -->
+<section class="page">
+  <header class="head"><div class="brand"><img src="img/buildar-symbol.svg" alt="">buildar</div><div class="meta">The proposition</div></header>
+  <div class="kicker">Why Buildar</div>
+  <h2>Building from far away runs on trust, and today nothing backs it up.</h2>
+  <p class="lede">Buildar is the one place where a build is planned, paid for, photographed, documented and approved. It's made for the person paying for it who can't be on site 24/7.</p>
+
+  <div class="quote">"Show me where my building is, what it has cost, and what needs me today." The owner should get that answer in 30 seconds.</div>
+
+  <table class="vs">
+    <tr><th></th><th>Today</th><th>With Buildar</th></tr>
+    <tr><td>Progress</td><td>Calls, WhatsApp photos, relatives sent to check</td><td>The current stage at a glance, with photos taken on site and stamped with time and distance</td></tr>
+    <tr><td>Money</td><td>A figure agreed on a call; spending you only find out about later</td><td>A budget agreed stage by stage by both people, with spending tracked against it and alerts before it runs out</td></tr>
+    <tr><td>Photos</td><td>Lost among family pictures in your gallery</td><td>Every site photo filed by stage and day. Find the window fitted two months ago in seconds</td></tr>
+    <tr><td>Papers</td><td>Spread across email, WhatsApp and a drawer</td><td>Title, survey, drawings and permits in one place, shared person by person, with a record of who opened them</td></tr>
+    <tr><td>Decisions</td><td>"I thought we agreed…"</td><td>Every proposal, question, approval and revision kept in order and never deleted</td></tr>
+    <tr><td>Problems</td><td>Found on the next visit, when they're expensive</td><td>Flagged early: budgets nearly used up, stalled stages, photos taken far from the site</td></tr>
+  </table>
+
+  <h3 style="margin-top:8mm">Who it's for</h3>
+  <div class="who">
+    <div><b>Owners</b><span>Paying for a home or property from another city or abroad</span></div>
+    <div><b>Financiers</b><span>Lenders and investors who release money stage by stage</span></div>
+    <div><b>Developers</b><span>Running several builds at once, each as its own project</span></div>
+    <div><b>Contractors</b><span>Who want a fair record and faster approvals. Always free</span></div>
+  </div>
+  <footer class="foot"><span><b>buildar</b> · One app for every build</span><span>3</span></footer>
+</section>
+
+<!-- 4. What it does -->
+<section class="page">
+  <header class="head"><div class="brand"><img src="img/buildar-symbol.svg" alt="">buildar</div><div class="meta">What Buildar does</div></header>
+  <div class="kicker">Everything about the build, in one app</div>
+  <h2>Updates, budgets, papers, photos and approvals. One place, one record.</h2>
+  <p class="lede">Calls, site visits and WhatsApp chases cost time and money. In Buildar, everything that happens on a build lives in one place that everyone can trust.</p>
+
+  <div class="feat">
+    <div><i class="dot"></i><div><h3>See every stage <span class="tag now">Building now</span></h3><p>Twelve stages, from site clearing to finishing, set out from the start. See where the build is and what's next at a glance.</p></div></div>
+    <div><i class="dot"></i><div><h3>Agree the budget <span class="tag now">Working today</span></h3><p>The owner proposes an amount per stage; the contractor agrees or suggests another, always with a reason. Nothing is "agreed" until both say yes.</p></div></div>
+    <div><i class="dot"></i><div><h3>Site photos that prove it <span class="tag now">Working today</span></h3><p>Photos are taken in the app and marked "On site" or "Taken 3.2 km from site", with the server's time. They can't be faked from an old gallery.</p></div></div>
+    <div><i class="dot"></i><div><h3>Photos in order, found fast <span class="tag now">Working today</span></h3><p>Every photo is filed by stage and by day. Filter to on-site only. No more scrolling your own gallery.</p></div></div>
+    <div><i class="dot"></i><div><h3>Documents, shared safely <span class="tag now">Working today</span></h3><p>Title, survey, drawings and permits. Share each paper person by person, see who opened it, and get drawings approved or revised by the contractor.</p></div></div>
+    <div><i class="dot"></i><div><h3>Approve before it counts <span class="tag now">Building now</span></h3><p>A stage is done only when the owner approves it. Asking for changes needs a reason, and every round is kept.</p></div></div>
+    <div><i class="dot"></i><div><h3>Updates, not chases <span class="tag now">Working today</span></h3><p>Every move, from a new photo or a budget change to a paper shared or a request to see one, lands as an update and in the bell.</p></div></div>
+    <div><i class="dot"></i><div><h3>Alerts before it's a blocker <span class="tag now">Building now</span></h3><p>Warnings when a stage's budget is nearly used up, when work stalls, or when a photo was taken far from the site.</p></div></div>
+    <div><i class="dot"></i><div><h3>Expense tracker <span class="tag now">Building now</span></h3><p>Each payment is logged against the budget. The contractor confirms or disputes it, so the record of payments has both sides.</p></div></div>
+    <div><i class="dot"></i><div><h3>Invite the whole team <span class="tag now">Working today</span></h3><p>Add contractors, surveyors and viewers by phone number. Each person sees only what their role allows. Only the owner pays.</p></div></div>
+    <div><i class="dot o"></i><div><h3>Tasks and checklists <span class="tag next">Next</span></h3><p>Create tasks, approve them, and see at a glance what's done and what isn't. A failed check becomes an issue that's tracked until it's fixed.</p></div></div>
+    <div><i class="dot o"></i><div><h3>Inventory <span class="tag next">Next</span></h3><p>Log deliveries with a photo of the goods or waybill and record what each stage uses. Get an alert before materials run short.</p></div></div>
+  </div>
+
+  <div class="isnt">
+    <div><div class="kicker" style="margin-bottom:1.5mm">What Buildar is, and isn't</div>
+    <h3>Buildar doesn't build your building. Your contractor does.</h3>
+    <p>Your contractor or developer still runs the site and does the work. Buildar is the log of your build. It shows what has happened, warns you about what could happen, and puts on record the trust you already have in the people you hired.</p></div>
+    <ul><li><b>Your contractor:</b> builds, buys and manages the site</li><li><b>You:</b> decide, approve and pay</li><li><b>Buildar:</b> keeps the record and tells you what's happening</li></ul>
+  </div>
+  <footer class="foot"><span><b>buildar</b> · One app for every build</span><span>4</span></footer>
+</section>
+
+<!-- 5. What it solves -->
+<section class="page">
+  <header class="head"><div class="brand"><img src="img/buildar-symbol.svg" alt="">buildar</div><div class="meta">What it solves</div></header>
+  <div class="kicker">The outcome</div>
+  <h2>Less chasing. Fewer surprises. A building you can prove.</h2>
+
+  <div class="grid2" style="margin-top:5mm">
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Everyone stays in the loop</h3><p>Owner, contractor, surveyor and family see the same live picture of the build. Nobody has to ask "how far have you gone?"</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Accountability on all sides</h3><p>Stages need the owner's approval, payments need the contractor's confirmation, and evidence is never deleted. The record protects the honest contractor as much as the owner.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h3>One channel, not ten</h3><p>Updates, budget talks, document reviews and revisions, and requests for photos all happen in one app. That saves calls, trips and money.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></div><h3>Every photo, exactly where you need it</h3><p>Filed by stage and by day, marked on site or off, and kept for good. The plumbing before plastering is two taps away years later.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.6 18 8A6 6 0 0 0 6 8c0 4.6-1.4 6-2.7 7.3"/></svg></div><h3>Act before it's a problem</h3><p>Timely alerts when the budget is nearly used up, a stage stalls or a photo looks wrong. You can step in while it's still cheap to fix.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></div><h3>A quick glance at the whole build</h3><p>The current stage, the money spent against the budget and what needs you, all on one screen. Run several builds side by side.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div><h3>Bring in anyone who needs to see it</h3><p>Lenders, partners and family join as viewers. They can follow the build without any calls.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5V21H3z"/><path d="M9 21v-6h6v6"/></svg></div><h3>Your companion when you sell</h3><p>Add a buyer as a viewer and show them how the building was put up, stage by stage, with dated photos and approvals. Proof like this adds value at sale.</p></div>
+  </div>
+
+  <div class="quote" style="margin-top:7mm">Trust is the product. Buildar turns "trust me" into "here's the proof".</div>
+  <footer class="foot"><span><b>buildar</b> · One app for every build</span><span>5</span></footer>
+</section>
+
+<!-- 6. Live screens -->
+<section class="page">
+  <header class="head"><div class="brand"><img src="img/buildar-symbol.svg" alt="">buildar</div><div class="meta">Being built</div></header>
+  <div class="kicker">Real, not a slide</div>
+  <h2>It's already working.</h2>
+  <p class="lede">These are screenshots of the Buildar app as it runs today, taken in December 2026 on our test projects. The Android app is in active development ahead of our pilot.</p>
+  <p style="margin-top:3mm"><span class="badge live"><i></i>Live app · in development</span></p>
+
+  <div class="shots s4">
+    <figure class="shot"><div class="frame live"><img src="img/live-signin.jpg" alt="Phone number sign-in screen"></div><figcaption><b>Sign in with your phone</b><span>No email or password. Just your number and a code by SMS.</span></figcaption></figure>
+    <figure class="shot"><div class="frame live"><img src="img/live-budget.jpg" alt="Budget agreement screen showing 3 of 12 stages agreed"></div><figcaption><b>Agree the budget</b><span>₦250m on the table, 3 of 12 stages agreed, each move seen by both.</span></figcaption></figure>
+    <figure class="shot"><div class="frame live"><img src="img/live-documents.jpg" alt="Documents tab with drawings approved by the contractor"></div><figcaption><b>Papers, shared with care</b><span>Title stays private; drawings are approved by the contractor.</span></figcaption></figure>
+    <figure class="shot"><div class="frame live"><img src="img/live-updates.jpg" alt="Updates feed listing every change on each site"></div><figcaption><b>Every move, on record</b><span>Who did what, on which site, and when. Newest first.</span></figcaption></figure>
+  </div>
+
+  <div class="grid3" style="margin-top:7mm">
+    <div class="card tint"><div class="n">Working today</div><p>Phone sign-in, project setup, inviting the team, the budget agreement, documents with per-person access, site photos stamped with time and distance, and the updates feed.</p></div>
+    <div class="card tint"><div class="n">Building now</div><p>Stage reviews and approvals, payment tracking with the contractor's confirmation, budget alerts, and offline use for sites with poor signal.</p></div>
+    <div class="card tint"><div class="n">Built for the site</div><p>Made for low-cost Android phones, bright sunlight and expensive data. Large buttons, high contrast and plain English.</p></div>
+  </div>
+  <footer class="foot"><span><b>buildar</b> · One app for every build</span><span>6</span></footer>
+</section>
+
+<!-- 7. Design mockups -->
+<section class="page">
+  <header class="head"><div class="brand"><img src="img/buildar-symbol.svg" alt="">buildar</div><div class="meta">Where it's going</div></header>
+  <div class="kicker">The finished experience</div>
+  <h2>Designed around one question: "Do I need to do anything?"</h2>
+  <p class="lede">These are design mockups of the screens we're building toward. They're how the finished app will look once real sites are using it.</p>
+  <p style="margin-top:3mm"><span class="badge mock"><i></i>Design mockups</span></p>
+
+  <div class="shots s3">
+    <figure class="shot"><div class="frame"><img src="img/mock-home.jpg" alt="Mockup of the home screen"></div><figcaption><b>Home: what needs you</b><span>Every build in one list, with what's waiting on you at the top.</span></figcaption></figure>
+    <figure class="shot"><div class="frame"><img src="img/mock-overview.jpg" alt="Mockup of the project overview"></div><figcaption><b>Your build at a glance</b><span>The current stage, progress and the latest work sent for review.</span></figcaption></figure>
+    <figure class="shot"><div class="frame"><img src="img/mock-photos.jpg" alt="Mockup of site photos"></div><figcaption><b>Photos from site</b><span>Filed by stage, marked on site, and kept in order for good.</span></figcaption></figure>
+  </div>
+  <div class="shots s3" style="margin-top:4mm">
+    <figure class="shot"><div class="frame"><img src="img/mock-documents.jpg" alt="Mockup of the documents tab"></div><figcaption><b>Ask to see a paper</b><span>The owner decides who sees what, with one tap.</span></figcaption></figure>
+    <figure class="shot"><div class="frame"><img src="img/mock-site-pin.jpg" alt="Mockup of marking the site on a map"></div><figcaption><b>Mark the exact site</b><span>The contractor pins the plot once. Every photo is checked against it.</span></figcaption></figure>
+    <figure class="shot"><div class="frame"><img src="img/mock-budget.jpg" alt="Mockup of the budget agreement"></div><figcaption><b>Budget, stage by stage</b><span>Proposed, discussed and agreed, with the reason for every change.</span></figcaption></figure>
+  </div>
+  <footer class="foot"><span><b>buildar</b> · One app for every build</span><span>7</span></footer>
+</section>
+
+<!-- 8. Both sides + growth -->
+<section class="page">
+  <header class="head"><div class="brand"><img src="img/buildar-symbol.svg" alt="">buildar</div><div class="meta">Both sides win</div></header>
+  <div class="kicker">The promise</div>
+  <h2>Don't send money for work you can't see.</h2>
+  <p class="lede">Having everything in one place is why people stay. Proof is why they start. Buildar gives the owner proof, and gives the honest contractor a reason to provide it.</p>
+
+  <div class="sides">
+    <div class="side-o">
+      <div class="kicker" style="margin-bottom:2mm">For owners</div>
+      <ul>
+        <li><b>Peace of mind from far away.</b> See the build without flying home or sending a relative.</li>
+        <li><b>Pay for work that's done.</b> Approve the stage, then release the money.</li>
+        <li><b>A tiny cost next to the build.</b> ₦25,000 a month to watch over a ₦100m project.</li>
+      </ul>
+    </div>
+    <div class="side-c">
+      <div class="kicker" style="margin-bottom:2mm">For contractors</div>
+      <ul>
+        <li><b>Get paid faster.</b> The owner approves in the app and the money follows. No more chasing.</li>
+        <li><b>End disputes.</b> "You said the slab was ready." Here's the dated photo, and here's your approval.</li>
+        <li><b>Win more work.</b> A Buildar record of past builds beats any business card when you're pitching to owners abroad.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="quote" style="margin:5mm 0 0">Good contractors bring their clients to Buildar, because their record is their reputation.</div>
+
+  <div class="kicker" style="margin-top:8mm">How Buildar grows</div>
+  <div class="stages">
+    <div><span class="num">1</span><h3>The record of every build</h3><p>Owners far from site follow their builds stage by stage, with budgets agreed and every photo and paper on record.</p></div>
+    <div><span class="num">2</span><h3>The way builds get paid</h3><p>Payments move through stage approvals and escrow. Independent inspections verify the work. Lenders can trust the log too.</p></div>
+    <div><span class="num">3</span><h3>The life of the building</h3><p>From the first block to tenants, maintenance and sale: one record that follows the building for its whole life.</p></div>
+  </div>
+  <footer class="foot"><span><b>buildar</b> · One app for every build</span><span>8</span></footer>
+</section>
+
+<!-- 9. Pricing + roadmap -->
+<section class="page">
+  <header class="head"><div class="brand"><img src="img/buildar-symbol.svg" alt="">buildar</div><div class="meta">Pricing and roadmap</div></header>
+  <div class="kicker">Simple pricing</div>
+  <h2>One price per project. Everyone else joins free.</h2>
+
+  <div class="price">
+    <div class="plan">
+      <div class="small" style="color:#CFC4E6;font-weight:700;letter-spacing:1pt;text-transform:uppercase">Per active project</div>
+      <div class="amt" style="margin-top:3mm">₦25,000</div>
+      <div class="per">per month, per project. Only the owner pays.</div>
+      <ul>
+        <li>The whole build: stages, budget, payments, photos, documents and approvals</li>
+        <li>Invite your contractor, surveyor and viewers at no extra cost</li>
+        <li>Every photo, paper and decision kept for good</li>
+        
+      </ul>
+    </div>
+    <div class="side">
+      <div class="card"><h3>Invite, don't pay twice</h3><p>Contractors, surveyors, family, lenders and buyers join by invitation and never pay.</p></div>
+      <div class="card"><h3>Refer and earn</h3><p>Bring another owner to Buildar and you'll both be rewarded. Referral rewards open at launch.</p></div>
+    </div>
+  </div>
+
+  <div class="kicker" style="margin-top:6mm">Where we're going</div>
+  <div class="road">
+    <div class="col"><h3>Now: the pilot</h3><ul><li>Stages, approvals and site photos</li><li>Budget agreement and payment tracking</li><li>Documents and access control</li><li>Team invites and updates</li><li>Offline use on site</li></ul></div>
+    <div class="col n2"><h3>Next</h3><ul><li>Tasks and stage checklists</li><li>Inventory and materials alerts</li><li>WhatsApp alerts</li><li>Web dashboard for owners</li><li>iOS app</li></ul></div>
+    <div class="col n3"><h3>Future</h3><ul><li>A voice assistant for today's to-dos</li><li>Independent surveyors who check the log against the site and sign off that the work was done</li><li>A renters' portal: add tenants, take maintenance requests, track who has paid</li><li>Maintenance reminders for what needs replacing</li></ul></div>
+  </div>
+
+  <div class="pay"><b>Future: get paid through Buildar.</b> Buildar becomes how contractors get paid. Logging becomes how a contractor invoices, not a chore. The owner's payment is held in escrow and released only when the stage is approved in Buildar.</div>
+
+  <div class="vision"><div class="kicker">The goal</div><p>Start as the record of every build, then grow into a full building consultancy: from the first block to verified sign-off, tenants and upkeep, for the whole life of the building.</p></div>
+
+  <div class="cta">
+    <img src="img/buildar-symbol.svg" alt="Buildar logo">
+    <div><h3>Building something? Let's put it on Buildar.</h3><p>We're onboarding our first owners and contractors now. Owners with a build under way can join our first pilot at a founding-member price. Get in touch for a walkthrough.</p></div>
+  </div>
+  <footer class="foot"><span><b>buildar</b> · One app for every build</span><span>9</span></footer>
+</section>
+
+</body>
+</html>

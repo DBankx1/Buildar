@@ -15,6 +15,7 @@ const facts = (
   budgetAgreed: false,
   drawingsApproved: false,
   contractorAsked: false,
+  sitePinned: false,
   types: new Set(types),
   ...more,
 });
@@ -52,57 +53,17 @@ assert.equal(fresh.done, 0);
 assert.ok(!fresh.ownerDone);
 
 const ready = setupStatus(facts(owner, { budgetApproved: true }));
-assert.ok(
-  ready.ownerDone,
-  "owner's part done once budget and needed papers are in",
-);
-assert.equal(
-  ready.states.drawings,
-  "added",
-  "drawings wait for a contractor to be asked",
-);
-assert.equal(
-  ready.done,
-  3,
-  "a proposed budget is not done until both agree to it",
-);
+assert.ok(ready.ownerDone, "owner's part done once budget and needed papers are in");
+assert.equal(ready.done, 5, "a proposed budget is enough: it is negotiated as the build goes");
 assert.equal(ready.next, undefined);
-assert.ok(!ready.complete);
-assert.equal(
-  setupStatus(facts(owner, { budgetApproved: true, contractorAsked: true }))
-    .states.drawings,
-  "waiting",
-);
-
-assert.equal(
-  setupStatus(facts(owner, { budgetApproved: true, contractorAsked: true }))
-    .states.budget,
-  "waiting",
-  "the budget waits on the contractor too",
-);
+assert.ok(!ready.complete, "not set up until the contractor is invited and marks the site");
+assert.ok(!setupStatus(facts(owner, { budgetApproved: true, contractorAsked: true })).complete, "the site still has to be marked");
+assert.ok(!setupStatus(facts(owner, { budgetApproved: true, sitePinned: true })).complete, "and a contractor invited");
+assert.ok(!setupStatus(facts(owner.slice(1), { budgetApproved: true, contractorAsked: true, sitePinned: true })).complete, "and every needed paper in");
+const finished = setupStatus(facts(owner, { budgetApproved: true, contractorAsked: true, sitePinned: true }));
+assert.ok(finished.complete, "set up without the budget agreed or the drawings approved: those stay open as notes");
 assert.ok(
-  !setupStatus(
-    facts(owner, {
-      budgetApproved: true,
-      contractorAsked: true,
-      drawingsApproved: true,
-    }),
-  ).complete,
-  "and setup waits for it",
-);
-const finished = setupStatus(
-  facts(owner, {
-    budgetApproved: true,
-    budgetAgreed: true,
-    contractorAsked: true,
-    drawingsApproved: true,
-  }),
-);
-assert.ok(finished.complete);
-assert.equal(finished.done, 5);
-assert.ok(
-  setupStatus(facts([], { drawingsApproved: true, budgetAgreed: true }))
-    .complete,
+  setupStatus(facts([], { drawingsApproved: true, budgetAgreed: true })).complete,
   "projects set up before setup existed count as complete",
 );
 

@@ -28,6 +28,10 @@ Deno.serve(async (req) => {
   } catch {
     return Response.json({ error: { http_code: 401, message: "invalid signature" } }, { status: 401 });
   }
+  // Signed by Auth, but checked anyway before it reaches Termii: digits-only phone and code.
+  if (!/^[1-9]\d{7,14}$/.test(phone ?? "") || !/^\d{4,10}$/.test(otp ?? "")) {
+    return Response.json({ error: { http_code: 400, message: "bad phone or code" } }, { status: 400 });
+  }
 
   const res = await fetch(`${env("TERMII_BASE_URL").replace(/\/$/, "")}/api/sms/send`, {
     method: "POST",

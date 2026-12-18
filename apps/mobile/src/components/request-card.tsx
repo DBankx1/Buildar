@@ -8,15 +8,15 @@ import { color } from "@/theme";
 
 // Someone asked the owner to see a paper. "Let them see it" pulses the card once (UI19 rule 1)
 // before the list drops it; the answer is one tap either way (rule 9: two choices).
-export function RequestCard({ who, role, paper, when, tint, onAnswer }: {
-  who: string; role: string; paper: string; when: string; tint: string; onAnswer: (allow: boolean) => void;
+export function RequestCard({ who, role, paper, when, colour, onAnswer }: {
+  who: string; role: string; paper: string; when: string; colour: string | null; onAnswer: (allow: boolean) => void;
 }) {
   const [allowed, setAllowed] = useState(false);
   return (
     <Pulse when={allowed} style={styles.pulse}>
       <View style={styles.card}>
         <View style={styles.top}>
-          <Avatar name={who} size={40} tint={tint} />
+          <Avatar name={who} colour={colour} size={40} />
           <View style={styles.text}>
             <Text style={styles.title}>{t.asks(who, paper)}</Text>
             <Text style={styles.meta}>{t.askMeta(role, when)}</Text>

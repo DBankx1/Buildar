@@ -26,7 +26,7 @@ export function ProjectCard(p: {
   courseLabel: string;
   money: string | null;
   needs: number;
-  team: string[];
+  team: { name: string; colour: string | null }[];
   label: string;
   onPress: () => void;
   // While the project is being set up the card shows setup in place of the stages (PRODUCT D40).
@@ -65,7 +65,7 @@ export function ProjectCard(p: {
           <Text style={styles.stage}>{s.title}</Text>
           <Text style={styles.muted}>{s.line}</Text>
           <SetupFooting states={s.states} label={s.footingLabel} />
-          {p.team.length > 1 && <View style={[styles.row, styles.foot]}><View /><Faces names={p.team} /></View>}
+          {p.team.length > 1 && <View style={[styles.row, styles.foot]}><View /><Faces people={p.team} /></View>}
         </View>
       ) : (
       <View style={styles.body}>
@@ -79,7 +79,7 @@ export function ProjectCard(p: {
         <StageCourse statuses={p.statuses} label={p.courseLabel} />
         <View style={[styles.row, styles.foot]}>
           {p.money ? <Text style={styles.muted}>{p.money}</Text> : <View />}
-          <Faces names={p.team} />
+          <Faces people={p.team} />
         </View>
       </View>
       )}

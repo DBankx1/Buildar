@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Eye, FileText, Handshake, TriangleAlert, Wallet, type LucideIcon } from "lucide-react-native";
+import { Eye, FileText, Handshake, PencilRuler, TriangleAlert, Wallet, type LucideIcon } from "lucide-react-native";
 import { useCallback } from "react";
 import { StyleSheet, Text } from "react-native";
 import { DashError } from "@/components/dash-states";
@@ -9,17 +9,22 @@ import { SubPage } from "@/components/sub-page";
 import { useAuth } from "@/lib/auth";
 import { listProjects, type ProjectSummary } from "@/lib/dashboard";
 import { useOnFocus } from "@/lib/use-on-focus";
-import { budget, dash, docs, notices as t } from "@/strings";
+import { budget, dash, docs, notices as t, projectSetup } from "@/strings";
 import { color } from "@/theme";
 
 type Notice = { key: string; Icon: LucideIcon; tone: "waiting" | "problem"; text: string; project: string; open: () => void };
 
 // What needs this person across every project: for the owner stages to review, budget alerts, disputed payments and
-// requests for papers (D18, D41); for the owner and the contractor, their turns in the budget agreement (D42).
+// requests for papers (D18, D41); for the owner and the contractor, their turns in the budget agreement (D42);
+// for the contractor, the drawings to check (D40).
 function noticesFor(p: ProjectSummary): Notice[] {
   const budgetNotice: Notice[] = p.budgetTurns ? [{ key: `${p.id}-b`, Icon: Handshake, tone: "waiting", text: budget.notice(p.budgetTurns), project: p.name,
     open: () => router.push({ pathname: "/project/[id]/budget", params: { id: p.id } }) }] : [];
-  if (p.role !== "owner") return budgetNotice;
+  if (p.role !== "owner") return [
+    ...(p.drawingsTurn ? [{ key: `${p.id}-w`, Icon: PencilRuler, tone: "waiting" as const, text: projectSetup.drawingsTitle, project: p.name,
+      open: () => router.push({ pathname: "/project/[id]/drawings", params: { id: p.id } }) }] : []),
+    ...budgetNotice,
+  ];
   const project = { pathname: "/project/[id]", params: { id: p.id } } as const;
   const review = p.stages.find((s) => s.status === "submitted");
   return [

@@ -14,7 +14,7 @@ import { card, color, screen } from "@/theme";
 
 // You: who is signed in, four settings pages, and sign out behind a hold so it never happens by accident.
 export default function You() {
-  const { session, name } = useAuth();
+  const { session, name, colour } = useAuth();
   const insets = useSafeAreaInsets();
 
   return (
@@ -26,7 +26,7 @@ export default function You() {
             <Text style={styles.name} accessibilityRole="header">{name}</Text>
             {session?.user.phone && <Text style={styles.phone}>{showPhone(session.user.phone)}</Text>}
           </View>
-          <Avatar name={name ?? ""} size={76} />
+          <Avatar name={name ?? ""} colour={colour} size={76} />
         </View>
 
         <View style={[card, styles.list]}>

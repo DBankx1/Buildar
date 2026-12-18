@@ -13,7 +13,7 @@ insert into auth.users (id, phone) values
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001"}', true);
 set local role authenticated;
-insert into project (id, name) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Lekki duplex');
+insert into project (id, name, site_lat, site_lng) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Lekki duplex', 6.4474, 3.4720);
 -- The owner's part of setup is done (migration 10), so a contractor can be invited.
 reset role;
 update project set budget_approved_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000001';

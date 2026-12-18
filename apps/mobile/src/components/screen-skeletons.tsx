@@ -4,6 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { ProgressCardSkeleton } from "@/components/progress-card";
 import { HERO_HEIGHT } from "@/components/project-hero";
 import { ProjectCardSkeleton } from "@/components/project-card";
+import { SiteMapSkeleton } from "@/components/site-map";
 import { Bone, Skeleton, TextBone } from "@/components/skeleton";
 import { color, radius, screen, shadowUp } from "@/theme";
 
@@ -131,7 +132,30 @@ export function BudgetSkeleton() {
   );
 }
 
+// Marking the site: the map, the back button and title on top, and the sheet at the bottom.
+export function SiteSkeleton() {
+  const insets = useSafeAreaInsets();
+  return (
+    <Skeleton style={screen}>
+      <StatusBar style="dark" />
+      <SiteMapSkeleton />
+      <View style={[styles.siteTop, { top: insets.top + 6 }]}>
+        <Bone w={48} h={48} r={24} style={styles.onMap} />
+        <Bone h={48} r={24} style={[styles.grow, styles.onMap]} />
+      </View>
+      <View style={[styles.siteSheet, { bottom: insets.bottom + 10 }]}>
+        <TextBone size={18} w="55%" />
+        <TextBone size={14} w="80%" />
+        <Bone h={52} r={16} style={styles.button} />
+      </View>
+    </Skeleton>
+  );
+}
+
 const styles = StyleSheet.create({
+  siteTop: { position: "absolute", left: 12, right: 12, flexDirection: "row", gap: 8 },
+  onMap: { backgroundColor: color.white },
+  siteSheet: { position: "absolute", left: 10, right: 10, borderRadius: 28, padding: 16, gap: 8, backgroundColor: color.white, boxShadow: shadowUp },
   page: { paddingHorizontal: 20, gap: 22 },
   hello: { flexDirection: "row", alignItems: "center", gap: 12 },
   grow: { flex: 1 },

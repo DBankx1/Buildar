@@ -1,16 +1,18 @@
 import { Download, Expand, Eye, RefreshCw, type LucideIcon } from "lucide-react-native";
+import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { WebView } from "react-native-webview";
 import { FormatTile } from "@/components/format-tile";
-import { Crossfade, Press } from "@/components/motion";
+import { Crossfade, Press, Reveal } from "@/components/motion";
 import type { Format } from "@/lib/document-rules";
 import { docs as t } from "@/strings";
 import { card, color } from "@/theme";
 
-// The top of a document's page: the paper as a large card (tap to open), its tags, and three tools.
-// The file isn't fetched for a preview, so the owner's "who opened it" log stays honest.
-export function DocTop({ format, tags, canReplace, replacing, onView, onDownload, onReplace }: {
-  format: Format; tags: ReactNode; canReplace: boolean; replacing: boolean;
+// The top of a document's page: the paper itself as a large card (tap to open full screen), its tags, and three tools.
+// `previewUrl` is a photo or a PDF to draw in the card; until it arrives, or when the phone can't draw it, the format tile shows.
+export function DocTop({ format, previewUrl, tags, canReplace, replacing, onView, onDownload, onReplace }: {
+  format: Format; previewUrl: string | null; tags: ReactNode; canReplace: boolean; replacing: boolean;
   onView: () => void; onDownload: () => void; onReplace: () => void;
 }) {
   const kind = format.kind === "other" ? t.kind.other(format.label) : t.kind[format.kind];
@@ -18,6 +20,16 @@ export function DocTop({ format, tags, canReplace, replacing, onView, onDownload
     <View style={styles.top}>
       <Press onPress={onView} accessibilityRole="button" accessibilityLabel={`${t.view}. ${kind}`} style={[card, styles.preview]}>
         <FormatTile format={format} large />
+        {previewUrl && (
+          // The paper wipes in over its tile (UI19 rule 5); it ignores touches, so a tap opens it full screen.
+          <Reveal key={previewUrl} ground={color.pill} style={StyleSheet.absoluteFill}>
+            <View pointerEvents="none" style={styles.fill} aria-hidden>
+              {format.kind === "image"
+                ? <Image source={{ uri: previewUrl }} contentFit="cover" style={styles.fill} alt="" />
+                : <WebView source={{ uri: previewUrl }} style={styles.fill} scrollEnabled={false} />}
+            </View>
+          </Reveal>
+        )}
         <View style={styles.open}>
           <Expand size={14} color={color.white} aria-hidden />
           <Text style={styles.openText}>{kind}, {t.tapToOpen.toLowerCase()}</Text>
@@ -53,7 +65,8 @@ function Tool({ Icon, label, onPress, disabled = false, busy = false }: {
 
 const styles = StyleSheet.create({
   top: { gap: 14 },
-  preview: { minHeight: 200, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: color.pill },
+  preview: { minHeight: 240, borderRadius: 24, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: color.pill },
+  fill: { flex: 1 },
   open: { position: "absolute", left: 12, bottom: 12, minHeight: 32, borderRadius: 16, paddingHorizontal: 12, flexDirection: "row",
     alignItems: "center", gap: 6, backgroundColor: color.onPhoto },
   openText: { fontSize: 13, fontWeight: "700", color: color.white },

@@ -28,7 +28,7 @@ export default function Team() {
       failedText={t.loadFailed}
       emptyText={t.empty}
       onRetry={retry}
-      renderItem={(p, i) => <PersonRow name={p.name} detail={roles(p)} index={i} />}
+      renderItem={(p) => <PersonRow name={p.name} colour={p.colour} detail={roles(p)} />}
     />
   );
 }

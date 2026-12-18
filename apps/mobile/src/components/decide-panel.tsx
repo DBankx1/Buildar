@@ -5,6 +5,7 @@ import Animated from "react-native-reanimated";
 import { HoldButton } from "@/components/hold-button";
 import { Dim, GROW, Press, Reveal } from "@/components/motion";
 import { SolidButton } from "@/components/solid-button";
+import { FieldError } from "@/components/field-error";
 import type { Decision } from "@/lib/document-rules";
 import { docs as t } from "@/strings";
 import { color } from "@/theme";
@@ -66,7 +67,7 @@ export function DecidePanel({ owner, version, history, onDecide }: {
           <Text style={styles.ghostText}>{t.askChanges}</Text>
         </Press>
       )}
-      {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+      <FieldError text={error} />
       {!writing && <Text style={styles.hint}>{t.holdNote}</Text>}
     </Animated.View>
   );
@@ -87,6 +88,5 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   ghost: { minHeight: 52, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
   ghostText: { fontSize: 15, fontWeight: "700", color: color.purple },
-  error: { fontSize: 14, lineHeight: 20, color: color.problem },
   hint: { fontSize: 12, color: color.cement, textAlign: "center" },
 });

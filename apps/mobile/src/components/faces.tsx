@@ -3,17 +3,18 @@ import { dash as t } from "@/strings";
 import { color } from "@/theme";
 
 // Initials for the people on a project, overlapping. Read out as one list of names.
-const TINTS = [color.waiting, color.approved, color.cement, color.purple];
-export const tintFor = (i: number) => TINTS[i % TINTS.length];
+// Each person's saved avatar colour (profile.avatar_colour, DESIGN UI26), so they look the same on every screen.
+const AVATAR: Record<string, string> = { purple: color.purple, orange: color.waiting, green: color.approved, grey: color.cement };
+export const tintFor = (colour: string | null | undefined) => AVATAR[colour ?? ""] ?? color.purple;
 export const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
 
-export function Faces({ names }: { names: string[] }) {
-  if (!names.length) return null;
+export function Faces({ people }: { people: { name: string; colour: string | null }[] }) {
+  if (!people.length) return null;
   return (
-    <View accessible accessibilityLabel={t.team(names.join(", "))} style={styles.row}>
-      {names.slice(0, 4).map((name, i) => (
-        <View key={i} style={[styles.face, { backgroundColor: tintFor(i) }, i > 0 && styles.overlap]}>
-          <Text style={styles.text} maxFontSizeMultiplier={1.2}>{initial(name)}</Text>
+    <View accessible accessibilityLabel={t.team(people.map((p) => p.name).join(", "))} style={styles.row}>
+      {people.slice(0, 4).map((p, i) => (
+        <View key={i} style={[styles.face, { backgroundColor: tintFor(p.colour) }, i > 0 && styles.overlap]}>
+          <Text style={styles.text} maxFontSizeMultiplier={1.2}>{initial(p.name)}</Text>
         </View>
       ))}
     </View>

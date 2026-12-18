@@ -1,14 +1,13 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Avatar } from "@/components/avatar";
-import { tintFor } from "@/components/faces";
 import { Bone, TextBone } from "@/components/skeleton";
 import { card, color } from "@/theme";
 
 // Someone on your projects, and what they are on each.
-export function PersonRow({ name, detail, index }: { name: string; detail: string; index: number }) {
+export function PersonRow({ name, colour, detail }: { name: string; colour: string; detail: string }) {
   return (
     <View style={[card, styles.row]} accessible accessibilityLabel={`${name}, ${detail}`}>
-      <Avatar name={name} size={44} tint={tintFor(index)} />
+      <Avatar name={name} colour={colour} size={44} />
       <View style={styles.text}>
         <Text style={styles.name}>{name}</Text>
         <Text style={styles.detail}>{detail}</Text>

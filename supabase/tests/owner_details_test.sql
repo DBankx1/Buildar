@@ -1,7 +1,7 @@
 -- Owner details and site address (migration 8: DM34, DM35). Run: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(19);
 
 insert into auth.users (id, phone) values
   ('00000000-0000-0000-0000-000000000001', '2348000000001'),
@@ -11,15 +11,25 @@ insert into auth.users (id, phone) values
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001"}', true);
 set local role authenticated;
 
-select lives_ok($$ update profile set name = 'Adaeze Okafor', country = 'GB', city = 'London'
-  where id = '00000000-0000-0000-0000-000000000001' $$, 'owner saves country and city');
 select throws_ok($$ update profile set country = 'FR' where id = '00000000-0000-0000-0000-000000000001' $$,
   '23514', null, 'country must be one of the offered places');
+select lives_ok($$ update profile set name = 'Adaeze Okafor', country = 'GB', city = 'London'
+  where id = '00000000-0000-0000-0000-000000000001' $$, 'owner saves country and city');
 select lives_ok($$ insert into profile_private (email, occupation, date_of_birth)
   values ('adaeze@example.com', 'Pharmacist', '1985-04-02') $$, 'owner saves private details');
 select throws_ok($$ insert into profile_private (id, email)
   values ('00000000-0000-0000-0000-000000000002', 'x@example.com') $$, '42501', null,
   'cannot write someone else''s private details');
+-- who they are is set once (migration 21); the rest stays theirs to change
+select throws_ok($$ update profile set name = 'Ada Okafor' $$, '42501', null, 'name can''t be changed once set');
+select throws_ok($$ update profile set country = 'NG' $$, '42501', null, 'country can''t be changed once set');
+select throws_ok($$ update profile_private set date_of_birth = '1986-04-02' $$, '42501', null, 'date of birth can''t be changed once set');
+select lives_ok($$ update profile set city = 'Manchester', name = 'Adaeze Okafor' $$, 'city changes; the same name is fine');
+select lives_ok($$ update profile_private set occupation = 'Doctor', date_of_birth = '1985-04-02' $$, 'occupation changes; the same date is fine');
+reset role;
+select lives_ok($$ update profile set name = 'Ada Okafor' where id = '00000000-0000-0000-0000-000000000001' $$, 'support can correct a name');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001"}', true);
+set local role authenticated;
 select throws_ok($$ update profile_private set email = 'not-an-email' $$, '23514', null, 'email must look like one');
 select lives_ok($$ insert into profile_private (id, email) values ('00000000-0000-0000-0000-000000000001', 'new@example.com')
   on conflict (id) do update set id = excluded.id, email = excluded.email $$, 'owner can save again (upsert, as the app does)');
@@ -39,9 +49,16 @@ insert into invite (project_id, phone, role) values ('aaaaaaaa-0000-0000-0000-00
 
 -- ---- as contractor (teammate)
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002"}', true);
-select is((select city from profile where id = '00000000-0000-0000-0000-000000000001'), 'London', 'team sees the owner''s city');
+select is((select city from profile where id = '00000000-0000-0000-0000-000000000001'), 'Manchester', 'team sees the owner''s city');
 select is((select count(*)::int from profile_private), 0, 'team cannot see the owner''s email or date of birth');
 select is((select address from project), 'Admiralty Way, Lekki Phase 1', 'team sees the site address');
+
+-- avatar colour (migration 22): one of the four, picked for everyone, and not theirs to change
+select is((select count(*)::int from profile where avatar_colour in ('purple', 'orange', 'green', 'grey')), 2, 'everyone has an avatar colour');
+select throws_ok($$ update profile set avatar_colour = 'green' where id = '00000000-0000-0000-0000-000000000002' $$,
+  '42501', null, 'the colour is kept, not edited from the app');
+reset role;
+select throws_ok($$ update profile set avatar_colour = 'pink' $$, '23514', null, 'only the four colours');
 
 select * from finish();
 rollback;

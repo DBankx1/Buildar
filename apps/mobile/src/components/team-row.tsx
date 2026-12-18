@@ -3,12 +3,12 @@ import { initial, tintFor } from "@/components/faces";
 import { card, color } from "@/theme";
 
 // Who is on the project and as what. A few people, so a plain row, not a list.
-export function TeamRow({ people }: { people: { name: string; role: string }[] }) {
+export function TeamRow({ people }: { people: { name: string; colour: string | null; role: string }[] }) {
   return (
     <View style={styles.row}>
       {people.map((p, i) => (
         <View key={i} style={[card, styles.person]} accessible accessibilityLabel={`${p.name}, ${p.role}`}>
-          <View style={[styles.face, { backgroundColor: tintFor(i) }]}>
+          <View style={[styles.face, { backgroundColor: tintFor(p.colour) }]}>
             <Text style={styles.faceText} maxFontSizeMultiplier={1.2}>{initial(p.name)}</Text>
           </View>
           <Text style={styles.name} numberOfLines={1}>{p.name}</Text>

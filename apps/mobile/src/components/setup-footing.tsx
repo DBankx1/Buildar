@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { EASE_OUT } from "@/components/motion";
 import type { StepState } from "@/lib/setup";
-import { color, shadowOrange } from "@/theme";
+import { color } from "@/theme";
 
 // Setup as the foundation under the build: one flat slab per step, laid before the stage course (DESIGN UI20).
 // A slab set while the screen is open drops into place once (rare, so it may be felt: UI19 rule 7).
@@ -48,9 +48,7 @@ const drop = {
 
 const look = StyleSheet.create({
   todo: { backgroundColor: color.blockEmpty, borderColor: color.blockLine, borderStyle: "dashed" },
-  added: { backgroundColor: color.purple, borderColor: color.purple, borderStyle: "solid" },
   done: { backgroundColor: color.purple, borderColor: color.purple, borderStyle: "solid" },
-  waiting: { backgroundColor: color.orange, borderColor: color.orange, borderStyle: "solid", boxShadow: shadowOrange },
 });
 
 const styles = StyleSheet.create({

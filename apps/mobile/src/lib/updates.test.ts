@@ -14,6 +14,7 @@ assert.equal(describe(ev("1", "budget_alert", { stage: null, payload: { threshol
 assert.equal(describe(ev("1", "stage_started", { actor: null })), "Someone started Blockwork");
 assert.equal(describe(ev("1", "member_joined", { payload: { role: "contractor" } })), "A new contractor joined");
 assert.equal(describe(ev("1", "unknown_type")), "");
+assert.equal(describe(ev("1", "evidence_posted", { stage: null })), "Kola posted a photo of the site");
 
 // three photos in a row merge; a photo of another stage starts a new line; unknown types drop out
 const lines = toUpdates([
@@ -51,4 +52,10 @@ assert.equal(describe(suggested), "Kola suggested ₦5.9m for Roofing");
 assert.deepEqual(targetOf(suggested), { pathname: "/project/[id]/budget", params: { id: "p1", stage: "s9" } }, "a budget update opens that stage");
 assert.equal(describe(ev("1", "budget_agreed", { payload: { both: true, total_kobo: 4_640_000_000 } })), "The budget is agreed by both: ₦46.4m");
 assert.equal(lines[0].target.pathname, "/project/[id]", "merged photo lines lead somewhere too");
+// the owner hears when the site is marked, and the line opens the map
+const pinned = ev("1", "site_pinned", { payload: { from_address_m: 140, moved: false } });
+assert.equal(describe(pinned), "Kola marked the site, 140 m from the address");
+assert.equal(describe(ev("1", "site_pinned", { payload: { from_address_m: 60, moved: true } })), "Kola moved the site pin");
+assert.deepEqual(targetOf(pinned), { pathname: "/project/[id]/site", params: { id: "p1" } });
+assert.equal(toUpdates([pinned])[0].kind, "site");
 console.log("updates ok");

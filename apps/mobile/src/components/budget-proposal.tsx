@@ -5,6 +5,7 @@ import { BudgetSplit } from "@/components/budget-split";
 import { HoldButton } from "@/components/hold-button";
 import { SolidButton } from "@/components/solid-button";
 import { SubPage } from "@/components/sub-page";
+import { FieldError } from "@/components/field-error";
 import { splitBudget } from "@/lib/setup";
 import { budget as b, projectSetup as t } from "@/strings";
 import { color } from "@/theme";
@@ -22,7 +23,7 @@ export function BudgetProposal({ stages, onPropose }: { stages: string[]; onProp
 
   const footer = (
     <>
-      {error && <Text style={styles.error} accessibilityRole="alert">{b.proposeFailed}</Text>}
+      <FieldError text={error ? b.proposeFailed : null} center />
       {ready
         ? <HoldButton key={attempt} label={b.holdPropose} doneLabel={b.proposed} tone="primary" Icon={Check}
             onConfirm={async () => { setError(false); if (!(await onPropose(lines))) { setError(true); setAttempt((a) => a + 1); } }} />
@@ -45,6 +46,5 @@ export function BudgetProposal({ stages, onPropose }: { stages: string[]; onProp
 }
 
 const styles = StyleSheet.create({
-  error: { fontSize: 14, lineHeight: 20, color: color.problem, textAlign: "center" },
   hint: { fontSize: 13, color: color.cement, textAlign: "center" },
 });

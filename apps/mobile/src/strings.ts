@@ -60,11 +60,11 @@ export const setup = {
   emailInvalid: "Enter an email like name@example.com.",
   liveIn: "Where you live",
   countries: [
-    { code: "GB", label: "United Kingdom" },
-    { code: "CA", label: "Canada" },
-    { code: "US", label: "United States" },
-    { code: "EU", label: "Europe" },
-    { code: "NG", label: "Nigeria" },
+    { code: "GB", label: "United Kingdom", flag: "🇬🇧" },
+    { code: "CA", label: "Canada", flag: "🇨🇦" },
+    { code: "US", label: "United States", flag: "🇺🇸" },
+    { code: "EU", label: "Europe", flag: "🇪🇺" },
+    { code: "NG", label: "Nigeria", flag: "🇳🇬" },
   ],
   city: "City",
   cityEurope: "City and country",
@@ -146,6 +146,7 @@ export const dash = {
     disputes: number,
     asks: number,
     budget: number,
+    drawings: number,
   ) =>
     [
       reviews && `${plural(reviews, "stage")} to review`,
@@ -153,6 +154,7 @@ export const dash = {
       disputes && plural(disputes, "disputed payment"),
       asks && plural(asks, "request for a paper", "requests for papers"),
       budget && plural(budget, "budget item"),
+      drawings && "drawings to check",
     ]
       .filter(Boolean)
       .join(", "),
@@ -213,9 +215,18 @@ export const dash = {
   spent: "Spent",
   of: (budget: string) => `of ${budget}`,
   budgetAlert: "Budget alert",
-  toConfirm: "Waiting to confirm",
-  payment: (amount: string) => `${amount} payment`,
-  fromSite: "From site",
+  // the budget card on Overview
+  left: (amount: string) => `${amount} left`,
+  overBudget: (amount: string) => `${amount} over budget`,
+  stageLeft: (amount: string) => `${amount} left for this stage`,
+  stageOver: (amount: string) => `${amount} over this stage's budget`,
+  paymentWaiting: (amount: string) =>
+    `A ${amount} payment is waiting for the contractor to confirm`,
+  moneyA11y: (spent: string, budget: string, left: string, stage: string) =>
+    `${spent} of ${budget} spent, ${left}.${stage ? ` ${stage}` : ""}`,
+  stageA11y: (name: string, spent: string, budget: string, left: string) =>
+    `${name}: ${spent} of ${budget} spent, ${left}.`,
+  fromSite: "Photos",
   openIssues: (n: number) => (n === 1 ? "Open issue" : "Open issues"),
   raised: (by: string, when: string) => `Raised by ${by || "someone"}, ${when}`,
   teamTitle: "Team",
@@ -274,6 +285,8 @@ export const updates = {
     `${who} asked for changes to ${stage}`,
   photos: (who: string, n: number, stage: string) =>
     `${who} posted ${n === 1 ? "a photo" : `${n} photos`} of ${stage}`,
+  sitePhotos: (who: string, n: number) =>
+    `${who} posted ${n === 1 ? "a photo" : `${n} photos`} of the site`,
   issueOpened: (who: string, title: string) =>
     `${who} raised an issue: ${title}`,
   issueUpdated: (who: string, action: string) =>
@@ -344,9 +357,10 @@ export const you = {
 
   // account settings
   name: "Your name",
-  nameNeeded: "Add your name, so your team knows who you are.",
   phone: "Phone number",
-  phoneNote: "You sign in with this number. To change it, contact support.",
+  lockedNote:
+    "Your name, phone number, country and date of birth confirm who you are to your team, so they can't be changed here. If one is wrong, contact support.",
+  locked: "can't be changed",
   save: "Save changes",
   saved: "Saved",
 
@@ -396,15 +410,12 @@ export const projectSetup = {
   // home card
   chipSetUp: "Set up project",
   chipWaiting: (who: string) => `Waiting on ${who}`,
-  chipDrawings: "Drawings to check",
   chipBeingSetUp: "Being set up",
   cardTitle: (done: number) => `Setup, ${done} of 5 done`,
+  cardTitleAlmost: "Almost set up",
   next: (step: string) => `Next: ${step}`,
   inviteNext: "Invite your contractor next",
-  checking: (who: string) => `${who} is checking your drawings`,
   joining: "Waiting for your contractor to join",
-  checkDrawings: "Check and approve the drawings",
-  agreeingBudget: (who: string) => `Agreeing the budget with ${who}`,
   ownerBusy: (owner: string) => `${owner} is adding the budget and papers`,
   footingLabel: (done: number) => `${done} of 5 setup steps done`,
   yourContractor: "your contractor",
@@ -434,17 +445,18 @@ export const projectSetup = {
   title: "Set up your project",
   lede: "Before your contractor joins, set the budget and add the papers for your land.",
   ledeInvite:
-    "Your part is done. Invite your contractor so they can agree the budget and check the drawings.",
+    "Your part is done. Invite your contractor so they can mark the site.",
   ledeJoining:
-    "Your contractor is invited. They join when they sign in to Buildar with that number, then agree the budget and check your drawings.",
-  ledeChecking: (who: string) =>
-    `${who} is on the project. Setup is finished once you both agree the budget and they approve your drawings.`,
+    "Your contractor is invited. They join when they sign in to Buildar with that number, then mark the exact site.",
+  ledeMarking: (who: string) =>
+    `${who} is on the project. Setup is finished once they mark the exact site. You agree on the budget and they check the drawings as you go.`,
+  checking: (who: string) => `${who} is checking your drawings`,
+  checkingBody: "You'll hear here when they approve them or ask for changes.",
   status: {
     needed: "Needed",
     notSet: "Not set",
     added: "Added",
     done: "Done",
-    waiting: (who: string) => `${who} to approve`,
     some: (n: number) => `${n} added`,
   },
   continueTo: (step: string) => `Continue: ${step}`,
@@ -564,12 +576,14 @@ export const projectSetup = {
   askOpen: "Check the drawings",
   drawingsTitle: "Drawings to check",
   drawingsIntro:
-    "Open each drawing. Approve them once you can build from them.",
-  holdDrawings: "Hold to approve drawings",
+    "Tap a drawing to open it, approve or reject it, or ask the owner for changes. Or approve them all at once.",
+  holdDrawings: "Hold to approve all drawings",
+  reviewFile: (name: string) => `Review ${name}`,
   drawingsFailed:
     "Couldn't approve the drawings. Check your connection and try again.",
   noDrawings: "No drawings yet.",
-  drawingMeta: (file: string, when: string) => `${file}, added ${when}`,
+  drawingMeta: (file: string, when: string) =>
+    `${file}, added ${when}. Tap to review`,
   loadFailed:
     "Couldn't load this project. Check your connection and try again.",
 };
@@ -765,7 +779,7 @@ export const budget = {
     alone:
       "Your proposal for each stage. Once your contractor joins, they agree each one or suggest another amount and say why.",
     owner: (other: string) =>
-      `Your proposal for each stage. ${other} agrees it or suggests another amount and says why. You answer each one.`,
+      `Your proposal for each stage. ${other} agrees to it or suggests another amount and says why. You answer each one.`,
     contractor: (other: string) =>
       `${other}'s proposal for each stage. Agree to it, or suggest your own amount and say why. ${other} sees every change.`,
     viewer:
@@ -834,7 +848,7 @@ export const budget = {
   yoursNote: (amount: string, other: string) =>
     `You suggested ${amount}. ${other} can agree to it or suggest another amount.`,
   aloneNote: "Your contractor agrees this once they join.",
-  readOnly: "Only the owner and the contractor agree the budget.",
+  readOnly: "Only the owner and the contractor agree on the budget.",
   // the editor
   amountFor: (stage: string) => `Your amount for ${stage}`,
   moveMore: (by: string, from: string) => `${by} more than ${from}`,
@@ -879,7 +893,7 @@ export const budget = {
   holdAgree: (total: string) => `Hold to agree ${total}`,
   agreedDone: "Agreed",
   holdNote: (other: string) =>
-    `Every stage is agreed. Hold to agree the whole budget; ${other} does the same.`,
+    `Every stage is agreed. Hold to agree on the whole budget; ${other} does the same.`,
   waitingHold: (other: string) =>
     `You agreed to the budget. Waiting on ${other} to agree to it too.`,
   theirHold: (other: string) => `${other} agreed to the budget. Your turn.`,
@@ -893,7 +907,7 @@ export const budget = {
   agreedBoth:
     "Budget agreed by both. Either of you can suggest a change to a stage.",
   openChanges: (n: number) =>
-    `${plural(n, "change")} open. The agreed amounts stand until you both agree the change.`,
+    `${plural(n, "change")} open. The agreed amounts stand until you both agree on the change.`,
   invite:
     "Invite your contractor next. They agree each stage or suggest another amount.",
   // updates, notifications and setup
@@ -946,11 +960,11 @@ export const budget = {
         `${plural(n, "stage")} ${waits(n)} on your answer`,
       theirStages: (other: string, n: number) =>
         `Waiting on ${first(other)} for ${plural(n, "stage")}`,
-      hold: "Every stage is agreed. Hold to agree the whole budget",
+      hold: "Every stage is agreed. Hold to agree on the whole budget",
       theyHeld: (other: string) =>
-        `${first(other)} agreed to the budget. Hold to agree to it too`,
+        `${first(other)} agreed on the budget. Hold to agree on it too`,
       awaitHold: (other: string) =>
-        `You agreed to the budget. Waiting on ${first(other)} to agree to it too`,
+        `You agreed on the budget. Waiting on ${first(other)} to agree on it too`,
       yourChange: (stage: string) =>
         `A change to ${stage} waits on your answer`,
       yourChanges: (n: number) => `${n} changes wait on your answer`,
@@ -965,13 +979,149 @@ export const budget = {
       `Budget. ${label} ${amount}.${act ? " Action required." : ""} ${next}`,
     hint: "Opens the budget",
   },
-  setupTitle: (other: string) => `Agree the budget with ${other}`,
+  setupTitle: (other: string) => `Agree on the budget with ${other}`,
   setupBody: (n: number) =>
     n
-      ? `${plural(n, "item")} ${waits(n)} for you. Agree each stage or suggest another amount.`
+      ? `${plural(n, "item")} ${waits(n)} for you. Agree on each stage or suggest another amount.`
       : "Waiting on the other side. You'll get an update when it moves.",
   setupOpen: "Open the budget",
-  chipBudget: "Budget to agree",
   someone: "your contractor",
   theOwner: "the owner",
+};
+
+// The exact site, marked by the contractor on a map (DESIGN UI23, DATA_MODEL DM43).
+// The ⋮ menu at the top of a project, and the settings page it opens.
+export const projectMenu = {
+  open: "More options",
+  close: "Close options",
+  map: "Map",
+  mapHint: "Where the site is",
+  settings: "Project settings",
+  settingsHint: "Archive, delete and more",
+  settingsIntro:
+    "Archiving, deleting and other choices for this project will live here.",
+  settingsSoon: "Nothing to change yet.",
+  photos: "Project photos",
+  photosHint: "Arranged by stage",
+};
+
+// Photos on Overview, the photo check after the camera, and the Project photos page (DESIGN UI25).
+export const sitePhotos = {
+  title: "Project photos",
+  seeAll: "See all",
+  seeAllA11y: "See all project photos",
+  take: "Take a site photo",
+  takeA11y: (stage: string) =>
+    stage ? `Take a site photo for ${stage}` : "Take a site photo",
+  onSiteAt: (time: string) => `${time}, on site`,
+  farAt: (time: string, d: string) => `${time}, ${d} away`,
+  noStage: "No stage",
+  noStageNote: "A general photo of the site",
+  photoA11y: (day: string, time: string, stage: string, far: string) =>
+    `Site photo, ${day} ${time}${stage ? `, ${stage}` : ""}${far ? `, taken ${far} from site` : ""}`,
+  emptyTitle: "No photos yet",
+  emptyBody:
+    "Photos of the site show here, the stage being built first, with the stage each one is for.",
+  // the check after the camera
+  checkA11y: "The photo you just took",
+  justNow: "Just now",
+  stageFor: "Stage it's for",
+  building: "The stage being built now",
+  earlier: "An earlier stage",
+  retake: "Retake",
+  post: "Post photo",
+  posting: "Posting…",
+  uploadFailed: "Couldn't post. Tap to try again",
+  posted: "Photo posted",
+  close: "Don't post",
+  cameraDenied: "Allow the camera in Settings to take site photos.",
+  locationDenied:
+    "Allow location in Settings. Every site photo records where it was taken.",
+  locationFailed:
+    "Couldn't find where you are. Step outside or wait a moment, then try again.",
+  postFailed: "Couldn't post the photo. Check your connection and try again.",
+  // the page
+  arrange: "Arrange",
+  byStage: "By stage",
+  byDate: "By date",
+  newest: "Newest",
+  oldest: "Oldest",
+  sortA11y: (newest: boolean) =>
+    newest
+      ? "Newest first. Double tap for oldest first"
+      : "Oldest first. Double tap for newest first",
+  where: "Where it was taken",
+  all: "All",
+  onSite: "On site",
+  offSite: "Off site",
+  count: (n: number) => `${n} photo${n === 1 ? "" : "s"}`,
+  noneOff: "No photos taken off site",
+  noneOffBody: "Photos taken more than 100 m from the site show here.",
+  noneOn: "No photos taken on site yet",
+  noneOnBody: "Photos taken within 100 m of the site show here.",
+  loadFailed: "Couldn't load the site photos.",
+  tryAgain: "Try again",
+};
+
+export const site = {
+  title: "Mark the exact site",
+  titleView: "Site location",
+  hint: "Drag the map to put the pin on the site",
+  mapLabel: (limit: number) =>
+    `Map of the site. Drag to move the pin, up to ${limit} m from the owner's address.`,
+  mapView: "Map of the site with the contractor's pin",
+  ownerAddress: "Owner's address",
+  yourAddress: "Your address",
+  location: "Site location",
+  // pieces of the readout, joined on the UI thread while the map moves
+  onAddress: "On the owner's address",
+  metresFrom: " m from the owner's address",
+  pastLimit: (limit: number) => `Past the ${limit} m limit`,
+  why: 'Photos taken within 100 m of this pin show "On site" to the owner.',
+  useLocation: "Use my location",
+  useLocationSub: "When you're standing on the site",
+  fromFix: (m: number) => `Your location, to within ${m} m`,
+  confirm: "Confirm site",
+  tooFar: (limit: number) =>
+    `Keep the pin within ${limit} m of the owner's address. If the address is wrong, ask the owner to change it.`,
+  fixTooFar: (km: string) =>
+    `You're ${km} from the owner's address, so we can't use your location. Move the pin by hand, or try again on the site.`,
+  noPermission:
+    "Buildar can't see your location. Allow it in your phone's settings, or move the pin by hand.",
+  noFix:
+    "Couldn't find your location. Move the pin by hand, or try again outside.",
+  saveFailed: "Couldn't save the site. Check your connection and try again.",
+  loadFailed: "Couldn't load the map. Check your connection and try again.",
+  savedTitle: "Site saved",
+  savedBody: "The owner can see where you put the pin.",
+  back: "Back to project",
+  moveAgain: "Move the pin",
+  startBody:
+    "This project has no address on the map yet. Stand on the site and use your location to start.",
+  markedBy: (who: string) => `Marked by ${who}`,
+  notYet:
+    "Your contractor hasn't marked the site yet. You'll see the pin here once they do.",
+  limitTag: (limit: number) => `${limit} m`,
+  limitTagPast: (limit: number) => `${limit} m limit`,
+  nudge: {
+    north: "Move the pin north 5 metres",
+    south: "Move the pin south 5 metres",
+    east: "Move the pin east 5 metres",
+    west: "Move the pin west 5 metres",
+  },
+  km: (m: number) => `${(m / 1000).toFixed(1)} km`,
+  // the contractor's job on Overview and the home card; the owner's wait
+  noteTitle: "Mark the exact site",
+  noteBody:
+    "Stand on the plot and put the pin on it. Site photos are checked against this pin, so you can post them once it's set.",
+  noteOpen: "Mark the site",
+  chip: "Site to mark",
+  cardLine: "Mark the site on the map",
+  marking: (who: string) => `Waiting for ${who} to mark the site`,
+  feed: (who: string, m: number | null, moved: boolean) =>
+    moved
+      ? `${who} moved the site pin`
+      : m === null
+        ? `${who} marked the site`
+        : `${who} marked the site, ${m} m from the address`,
 };

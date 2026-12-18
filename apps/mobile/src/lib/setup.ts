@@ -7,8 +7,8 @@ export type StepKey = "budget" | SectionKey;
 export type Need = "required" | "any" | "optional";
 /** Who sees a section besides the owner: nobody, the contractor, or the contractor who also approves it. */
 export type Seen = "owner" | "contractor" | "approves";
-/** todo: the owner still has work. added: the owner's part is in. waiting: on the contractor. */
-export type StepState = "todo" | "added" | "waiting" | "done";
+/** todo: the owner still has work; done: their part is in. */
+export type StepState = "todo" | "done";
 
 export const SECTIONS: Record<SectionKey, { seen: Seen; slots: { type: string; need: Need }[] }> = {
   ownership: { seen: "owner", slots: [
@@ -36,9 +36,10 @@ export const STEPS: StepKey[] = ["budget", "ownership", "survey", "drawings", "p
 
 export type SetupFacts = {
   budgetApproved: boolean; // the owner proposed it
-  budgetAgreed: boolean; // both held to agree it (PRODUCT D42)
-  drawingsApproved: boolean; // the contractor's approval, which finishes setup
+  budgetAgreed: boolean; // both held to agree it (PRODUCT D42); ongoing after setup, not part of it
+  drawingsApproved: boolean; // the contractor's approval; an open item after setup, not part of it
   contractorAsked: boolean; // invited or already on the project
+  sitePinned: boolean; // the contractor marked the exact site (DM43)
   types: ReadonlySet<string>; // document types in the project
 };
 
@@ -50,18 +51,18 @@ export function sectionDone(key: SectionKey, types: ReadonlySet<string>) {
 }
 
 export function stepState(key: StepKey, f: SetupFacts): StepState {
-  if (key === "budget") return !f.budgetApproved ? "todo" : f.budgetAgreed ? "done" : f.contractorAsked ? "waiting" : "added";
-  if (!sectionDone(key, f.types)) return "todo";
-  if (key === "drawings" && !f.drawingsApproved) return f.contractorAsked ? "waiting" : "added";
-  return "done";
+  if (key === "budget") return f.budgetApproved ? "done" : "todo"; // proposed is enough: the amounts are negotiated as the build goes
+  return sectionDone(key, f.types) ? "done" : "todo";
 }
 
-/** Where setup stands. Approved drawings and an agreed budget finish it: the database allows both only after the owner's part. */
+/** Where setup stands. The owner's part, the contractor invited and the site pinned finish it (PRODUCT D40);
+ * agreeing the budget and approving the drawings carry on after it as things that need someone. */
 export function setupStatus(f: SetupFacts) {
   const states = Object.fromEntries(STEPS.map((k) => [k, stepState(k, f)])) as Record<StepKey, StepState>;
   return {
     states,
-    complete: f.drawingsApproved && f.budgetAgreed,
+    // The second half: projects set up before setup existed (their dates were backfilled) count as set up.
+    complete: (STEPS.every((k) => states[k] === "done") && f.contractorAsked && f.sitePinned) || (f.drawingsApproved && f.budgetAgreed),
     ownerDone: STEPS.every((k) => states[k] !== "todo"),
     done: STEPS.filter((k) => states[k] === "done").length,
     next: STEPS.find((k) => states[k] === "todo"),

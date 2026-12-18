@@ -355,14 +355,14 @@ isOneToOne: false
                   ]
                 },"evidence": {
                   Row: {
-                    "accuracy_m": number | null,"author_id": string,"captured_at": string,"checklist_item_id": string | null,"created_at": string,"distance_m": number | null,"id": string,"kind": string,"lat": number,"lng": number,"media_path": string,"note": string | null,"original_path": string | null,"project_id": string,"stage_id": string
+                    "accuracy_m": number | null,"author_id": string,"captured_at": string,"checklist_item_id": string | null,"created_at": string,"distance_m": number | null,"id": string,"kind": string,"lat": number,"lng": number,"media_path": string,"note": string | null,"original_path": string | null,"project_id": string,"stage_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accuracy_m"?: number | null,"author_id"?: string,"captured_at": string,"checklist_item_id"?: string | null,"created_at"?: string,"distance_m"?: number | null,"id"?: string,"kind": string,"lat": number,"lng": number,"media_path": string,"note"?: string | null,"original_path"?: string | null,"project_id": string,"stage_id": string
+                    "accuracy_m"?: number | null,"author_id"?: string,"captured_at": string,"checklist_item_id"?: string | null,"created_at"?: string,"distance_m"?: number | null,"id"?: string,"kind": string,"lat": number,"lng": number,"media_path": string,"note"?: string | null,"original_path"?: string | null,"project_id": string,"stage_id"?: string | null
                   }
                   Update: {
-                    "accuracy_m"?: number | null,"author_id"?: string,"captured_at"?: string,"checklist_item_id"?: string | null,"created_at"?: string,"distance_m"?: number | null,"id"?: string,"kind"?: string,"lat"?: number,"lng"?: number,"media_path"?: string,"note"?: string | null,"original_path"?: string | null,"project_id"?: string,"stage_id"?: string
+                    "accuracy_m"?: number | null,"author_id"?: string,"captured_at"?: string,"checklist_item_id"?: string | null,"created_at"?: string,"distance_m"?: number | null,"id"?: string,"kind"?: string,"lat"?: number,"lng"?: number,"media_path"?: string,"note"?: string | null,"original_path"?: string | null,"project_id"?: string,"stage_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -637,14 +637,14 @@ isOneToOne: false
                   ]
                 },"profile": {
                   Row: {
-                    "city": string | null,"country": string | null,"created_at": string,"id": string,"name": string | null,"phone": string | null
+                    "city": string | null,"country": string | null,"created_at": string,"id": string,"name": string | null,"phone": string | null,"avatar_colour": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "city"?: string | null,"country"?: string | null,"created_at"?: string,"id": string,"name"?: string | null,"phone"?: string | null
+                    "city"?: string | null,"country"?: string | null,"created_at"?: string,"id": string,"name"?: string | null,"phone"?: string | null,"avatar_colour"?: string
                   }
                   Update: {
-                    "city"?: string | null,"country"?: string | null,"created_at"?: string,"id"?: string,"name"?: string | null,"phone"?: string | null
+                    "city"?: string | null,"country"?: string | null,"created_at"?: string,"id"?: string,"name"?: string | null,"phone"?: string | null,"avatar_colour"?: string
                   }
                   Relationships: [
                     
@@ -915,6 +915,9 @@ isOneToOne: true
 "path_project":
 { Args: { "p_name": string }; Returns: string
                            },
+"pin_site":
+{ Args: { "p_lat": number,"p_lng": number,"p_project": string }; Returns: undefined
+                           },
 "review_document":
 { Args: { "p_decision": string,"p_document": string,"p_note": string }; Returns: undefined
                            },
@@ -932,7 +935,15 @@ isOneToOne: true
                            },
 "unread_updates":
 { Args: Record<PropertyKey, never>; Returns: number
-                           }
+                           },
+"updates_feed":
+{ Args: Record<PropertyKey, never>; Returns: Database["public"]["Tables"]["activity_event"]["Row"][]
+                          SetofOptions: {
+        from: "*"
+        to: "activity_event"
+        isOneToOne: false
+        isSetofReturn: true
+      } }
           }
           Enums: {
             [_ in never]: never

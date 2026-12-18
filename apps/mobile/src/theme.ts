@@ -35,6 +35,7 @@ export const color = {
   onPhotoOk: "#BFF0D2", // "On site" on that dark glass, 9:1
   onPhotoFar: "#FFC38F", // "2.3 km from site" on that dark glass, 7:1
   onPhotoLine: "rgba(255,255,255,0.3)",
+  viewfinder: "rgba(51,0,114,0.42)", // over the blurred latest photo on the camera tile
   bar: "rgba(255,255,255,0.96)", // nearly solid: no backdrop blur in RN, so content must not show through labels
   scrim: "rgba(29,22,48,0.45)",
   blockBuilding: "rgba(51,0,114,0.35)", // the current stage while the contractor works
@@ -43,6 +44,13 @@ export const color = {
   pill: "rgba(51,0,114,0.09)",
   bone: "rgba(51,0,114,0.12)", // skeletons on the light ground and cards
   bonePurple: "rgba(255,255,255,0.2)", // skeletons on purple
+  // The site pin's map (DESIGN UI23).
+  mapGround: "#EAE8E1", // under the map image, and past its edge
+  mapOutside: "rgba(29,22,48,0.09)", // the map beyond the 500 m limit
+  limitLine: "rgba(51,0,114,0.6)",
+  limitFill: "rgba(51,0,114,0.045)",
+  limitFillPast: "rgba(180,35,40,0.06)",
+  meHalo: "rgba(51,0,114,0.14)",
   askBg: "#FFF6F0",
   askLine: "#F6D2BA",
 };
@@ -51,6 +59,7 @@ export const color = {
 export const ground =
   "radial-gradient(circle at 0% 0%, rgba(51,0,114,0.14), transparent 60%), radial-gradient(circle at 0% 60%, rgba(236,95,10,0.11), transparent 55%), radial-gradient(circle at 100% 100%, rgba(51,0,114,0.1), transparent 60%)";
 export const shadow = "0px 10px 28px -8px rgba(51,0,114,0.2)";
+export const shadowSoft = "0px 4px 12px -4px rgba(51,0,114,0.18)"; // a small control over a bar, where the full shadow would blot
 export const shadowUp = "0px -10px 30px -10px rgba(29,22,48,0.25)"; // a sheet over a photo
 export const shadowThumb = "0px 1px 3px rgba(29,22,48,0.3)"; // a switch thumb
 export const shadowOrange = "0px 6px 12px -4px rgba(236,95,10,0.55)"; // the "needs you" accents

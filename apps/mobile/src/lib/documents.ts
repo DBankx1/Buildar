@@ -3,6 +3,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as WebBrowser from "expo-web-browser";
 import { Linking } from "react-native";
 import { sectionOf, type Decision, type Section } from "@/lib/document-rules";
+import { newId } from "@/lib/id";
 import { supabase } from "@/lib/supabase";
 
 // Project documents (DM19, DM32, DM36, DM37). Each function throws the Supabase error; show it in plain words.
@@ -34,10 +35,10 @@ export type Version = Doc & { by: string; byMe: boolean };
 export type Review = { version: number; decision: Decision; by: string; at: string; note: string | null };
 export type Paper = { type: string; section: Section; versions: Version[]; reviews: Review[] }; // newest first
 export type LockedPaper = { type: string; section: Section; asked: boolean; declined: boolean };
-export type Member = { id: string; name: string; role: string; seesAllPapers: boolean };
-export type AccessRequest = { type: string; userId: string; name: string; role: string; at: string };
+export type Member = { id: string; name: string; colour: string | null; role: string; seesAllPapers: boolean };
+export type AccessRequest = { type: string; userId: string; name: string; colour: string | null; role: string; at: string };
 export type Answer = { type: string; granted: boolean; at: string };
-export type View = { name: string; times: number; last: string };
+export type View = { name: string; colour: string | null; times: number; last: string };
 export type DocumentsData = {
   role: string;
   owner: string; // the owner's name
@@ -57,7 +58,7 @@ export async function loadDocuments(projectId: string, me: string): Promise<Docu
       .eq("project_id", projectId).order("version", { ascending: false }),
     supabase.from("document_review").select("document_id, decision, note, created_at, profile(name)")
       .eq("project_id", projectId).order("created_at", { ascending: false }),
-    supabase.from("membership").select("user_id, role, can_see_documents, profile(name)")
+    supabase.from("membership").select("user_id, role, can_see_documents, profile(name, avatar_colour)")
       .eq("project_id", projectId).is("ended_at", null),
   ]);
   if (docs.error) throw docs.error;
@@ -80,7 +81,7 @@ export async function loadDocuments(projectId: string, me: string): Promise<Docu
   }
 
   const team = members.data.filter((m) => m.role !== "owner")
-    .map((m) => ({ id: m.user_id, name: m.profile?.name ?? "", role: m.role, seesAllPapers: m.can_see_documents }));
+    .map((m) => ({ id: m.user_id, name: m.profile?.name ?? "", colour: m.profile?.avatar_colour ?? null, role: m.role, seesAllPapers: m.can_see_documents }));
   const owner = members.data.find((m) => m.role === "owner")?.profile?.name ?? "";
   const data: DocumentsData = { role, owner, papers: [...papers.values()], locked: [], team, access: {}, views: {}, requests: [], answers: [] };
   const named = (id: string) => members.data.find((m) => m.user_id === id);
@@ -91,7 +92,7 @@ export async function loadDocuments(projectId: string, me: string): Promise<Docu
       supabase.from("document_request").select("type, user_id, created_at").eq("project_id", projectId).eq("state", "asked")
         .order("created_at", { ascending: false }),
       docs.data.length
-        ? supabase.from("document_view").select("document_id, viewer_id, viewed_at, profile(name)")
+        ? supabase.from("document_view").select("document_id, viewer_id, viewed_at, profile(name, avatar_colour)")
           .in("document_id", docs.data.map((d) => d.id)).neq("viewer_id", me).order("viewed_at", { ascending: false })
         : { data: [], error: null },
     ]);
@@ -99,13 +100,13 @@ export async function loadDocuments(projectId: string, me: string): Promise<Docu
     if (requests.error) throw requests.error;
     if (views.error) throw views.error;
     for (const a of access.data) (data.access[a.type] ??= {})[a.user_id] = a.allowed;
-    data.requests = requests.data.map((r) => ({ type: r.type, userId: r.user_id, name: named(r.user_id)?.profile?.name ?? "",
+    data.requests = requests.data.map((r) => ({ type: r.type, userId: r.user_id, name: named(r.user_id)?.profile?.name ?? "", colour: named(r.user_id)?.profile?.avatar_colour ?? null,
       role: named(r.user_id)?.role ?? "", at: r.created_at }));
     for (const v of views.data) {
       const list = (data.views[v.document_id] ??= []);
       const seen = list.find((x) => x.name === (v.profile?.name ?? ""));
       if (seen) seen.times++;
-      else list.push({ name: v.profile?.name ?? "", times: 1, last: v.viewed_at });
+      else list.push({ name: v.profile?.name ?? "", colour: v.profile?.avatar_colour ?? null, times: 1, last: v.viewed_at });
     }
     return data;
   }
@@ -154,12 +155,6 @@ export async function reviewDocument(documentId: string, decision: Decision, not
 }
 
 // ---------- files ----------
-
-// shortcut: Math.random ids; the primary key rejects the (vanishingly rare) clash. Use expo-crypto if ids ever need to be unguessable.
-const newId = () => "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-  const r = (Math.random() * 16) | 0;
-  return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-});
 
 /** Uploads a file as the next version of `type`. The path carries the document's id, so the id is made here. */
 export async function uploadDocument(projectId: string, type: string, file: PickedFile): Promise<Doc> {

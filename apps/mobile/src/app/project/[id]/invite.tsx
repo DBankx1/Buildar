@@ -4,6 +4,7 @@ import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { SolidButton } from "@/components/solid-button";
 import { SubPage } from "@/components/sub-page";
+import { FieldError } from "@/components/field-error";
 import { toPhone } from "@/lib/phone";
 import { inviteContractor } from "@/lib/projects";
 import { projectSetup as t } from "@/strings";
@@ -49,10 +50,11 @@ export default function Invite() {
             returnKeyType="send"
             onSubmitEditing={send}
             autoFocus
+            maxLength={16}
             style={styles.input}
           />
         </View>
-        {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+        <FieldError text={error} />
       </View>
     </SubPage>
   );
@@ -66,5 +68,4 @@ const styles = StyleSheet.create({
   fieldError: { borderColor: color.problem },
   prefix: { fontSize: 18, fontWeight: "600", color: color.cement },
   input: { flex: 1, minWidth: 0, alignSelf: "stretch", fontSize: 18, color: color.ink, outlineColor: "transparent" },
-  error: { fontSize: 14, lineHeight: 20, color: color.problem },
 });

@@ -1,8 +1,13 @@
+import { Sentry } from "@/lib/sentry"; // first, so it sees everything after it
 import { Stack } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AuthProvider, useAuth } from "@/lib/auth";
 
-export default function RootLayout() {
+export default Sentry.wrap(RootLayout);
+// A screen that crashes shows Expo Router's "try again" screen instead of a blank app; metro.config.js wraps it so it reports to Sentry.
+export { ErrorBoundary } from "expo-router";
+
+function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AuthProvider>
@@ -42,6 +47,9 @@ function Routes() {
         <Stack.Screen name="project/[id]/invite" options={{ animation: "default" }} />
         <Stack.Screen name="project/[id]/drawings" options={{ animation: "default" }} />
         <Stack.Screen name="project/[id]/document" options={{ animation: "default" }} />
+        <Stack.Screen name="project/[id]/settings" options={{ animation: "default" }} />
+        <Stack.Screen name="project/[id]/photos" options={{ animation: "default" }} />
+        <Stack.Screen name="project/[id]/photo" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }} />
         <Stack.Screen name="project/[id]/view" options={{ presentation: "fullScreenModal", animation: "fade" }} />
         <Stack.Screen
           name="project/[id]/add-document"

@@ -5,6 +5,7 @@ import { Chip } from "@/components/chip";
 import { FileRow } from "@/components/file-row";
 import { GROW, Press, Pulse, Reveal } from "@/components/motion";
 import { PickTiles } from "@/components/pick-tiles";
+import { FieldError } from "@/components/field-error";
 import type { Need } from "@/lib/setup";
 import { projectSetup as t } from "@/strings";
 import { card, color } from "@/theme";
@@ -42,7 +43,7 @@ export function PaperSlot({ name, hint, need, file, uploading, open, error, onOp
           {uploading
             ? <FileRow key="up" name={uploading} meta={t.uploading} uploading label={t.uploading} />
             : file && <FileRow key={file.name} name={file.name} meta={file.meta} label={t.openFile(name)} onPress={onView} />}
-          {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+          <FieldError text={error} />
           {open ? (
             <Reveal ground={color.white}>
               <PickTiles onPick={onPick} />
@@ -70,7 +71,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   name: { fontSize: 15, fontWeight: "700", color: color.ink },
   hint: { fontSize: 13, lineHeight: 18, color: color.cement, marginTop: 3 },
-  error: { fontSize: 14, lineHeight: 20, color: color.problem },
   add: { minHeight: 48, borderRadius: 14, borderWidth: 1.5, borderStyle: "dashed", borderColor: color.blockLine,
     flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
   addText: { fontSize: 15, fontWeight: "700", color: color.purple },

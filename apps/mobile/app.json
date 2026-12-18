@@ -7,8 +7,11 @@
     "icon": "./assets/images/icon.png",
     "scheme": "buildar",
     "userInterfaceStyle": "light",
-    "ios": {},
+    "ios": {
+      "bundleIdentifier": "com.paxellabs.buildar"
+    },
     "android": {
+      "package": "com.paxellabs.buildar",
       "adaptiveIcon": {
         "backgroundColor": "#330072",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -37,6 +40,20 @@
           "cameraPermission": "Buildar uses the camera to photograph your building papers, like a deed or survey plan.",
           "photosPermission": false,
           "microphonePermission": false
+        }
+      ],
+      [
+        "@sentry/react-native",
+        {
+          "url": "https://sentry.io/",
+          "organization": "buildar-bu",
+          "project": "buildar-mobile"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Buildar uses your location to mark your building site and to show where site photos were taken."
         }
       ]
     ],

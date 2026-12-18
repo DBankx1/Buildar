@@ -7,13 +7,13 @@ import { dash as t } from "@/strings";
 import { color, radius, shadow } from "@/theme";
 
 // A stage the contractor sent for review, with its first photos and one action (Hick's law).
-export function ReviewCard({ title, meta, by, thumbs, onOpen }: {
-  title: string; meta: string; by: string; thumbs: { url: string; label: string }[]; onOpen: () => void;
+export function ReviewCard({ title, meta, by, byColour, thumbs, onOpen }: {
+  title: string; meta: string; by: string; byColour: string | null; thumbs: { url: string; label: string }[]; onOpen: () => void;
 }) {
   return (
     <View style={styles.card}>
       <View style={styles.who}>
-        <View style={[styles.face, { backgroundColor: tintFor(0) }]} aria-hidden>
+        <View style={[styles.face, { backgroundColor: tintFor(byColour) }]} aria-hidden>
           <Text style={styles.faceText} maxFontSizeMultiplier={1.2}>{initial(by)}</Text>
         </View>
         <View style={styles.grow}>

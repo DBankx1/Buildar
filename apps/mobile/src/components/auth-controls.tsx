@@ -1,7 +1,8 @@
 import { forwardRef, useState, type ComponentRef } from "react";
 import { ActivityIndicator, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import Animated from "react-native-reanimated";
-import { Crossfade, EASE_OUT, Press, Reveal } from "@/components/motion";
+import { Crossfade, EASE_OUT, Press } from "@/components/motion";
+import { FieldError } from "@/components/field-error";
 import { color, radius, type } from "@/theme";
 
 // White controls on the purple ground: inputs, the main button, a text link and an error line.
@@ -61,13 +62,7 @@ export function TextLink({ label, onPress, disabled = false }: { label: string; 
 }
 
 export function ErrorLine({ text }: { text: string | null }) {
-  if (!text) return null;
-  // Wiped in, and again when the message changes (UI19 rule 5).
-  return (
-    <Reveal key={text}>
-      <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">{text}</Text>
-    </Reveal>
-  );
+  return <FieldError text={text} tone="dark" center />;
 }
 
 export function Hint({ text }: { text: string }) {
@@ -102,7 +97,6 @@ const styles = StyleSheet.create({
   link: { alignSelf: "center", minHeight: 48, justifyContent: "center", paddingHorizontal: 8 },
   linkText: { fontSize: type.body, fontWeight: "600", color: color.white, textDecorationLine: "underline" },
   linkOff: { color: color.onPurpleMuted, textDecorationLine: "none" },
-  error: { fontSize: type.label + 1, lineHeight: 20, color: color.onPurpleError, textAlign: "center" },
   hint: { fontSize: type.label, color: color.onPurpleMuted, textAlign: "center" },
   label: { fontSize: type.label, fontWeight: "600", color: color.onPurpleMuted, marginBottom: -6, marginTop: 2 },
   note: { fontSize: type.label, lineHeight: 19, color: color.onPurpleMuted },

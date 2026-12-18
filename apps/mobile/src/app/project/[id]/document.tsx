@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { Check, Clock, Eye, MessageSquare, Users, X } from "lucide-react-native";
-import { useCallback, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AccessSwitch } from "@/components/access-switch";
 import { Chip } from "@/components/chip";
@@ -9,17 +9,17 @@ import { DashError } from "@/components/dash-states";
 import { DecidePanel } from "@/components/decide-panel";
 import { DocPanel, DocPerson } from "@/components/doc-panel";
 import { DocTop } from "@/components/doc-top";
-import { tintFor } from "@/components/faces";
 import { Reveal } from "@/components/motion";
 import { PickTiles } from "@/components/pick-tiles";
 import { SubPageSkeleton } from "@/components/screen-skeletons";
 import { SubPage } from "@/components/sub-page";
 import { Toast } from "@/components/toast";
 import { VersionList } from "@/components/version-list";
+import { FieldError } from "@/components/field-error";
 import { useAuth } from "@/lib/auth";
 import { canReplace, fixedAccess, formatOf, needsReview, reviewState, sees, type Decision } from "@/lib/document-rules";
 import {
-  downloadDocument, loadDocuments, MAX_BYTES, openDocument, pickFile, reviewDocument, shareDocument, uploadDocument, type Doc,
+  downloadDocument, fileLink, loadDocuments, MAX_BYTES, openDocument, pickFile, reviewDocument, shareDocument, uploadDocument, type Doc,
 } from "@/lib/documents";
 import { when } from "@/lib/progress";
 import { useOnFocus } from "@/lib/use-on-focus";
@@ -42,6 +42,7 @@ export default function DocumentPage() {
   const [toast, setToast] = useState<string>();
 
   const paper = data?.papers.find((p) => p.type === type);
+  const preview = usePreview(paper?.versions[0]);
   if (failed || (data && !paper)) return <DashError message={t.loadFailed} retry={dash.tryAgain} onRetry={data ? () => backOr(projectHref(id)) : retry} />;
   if (!data || !paper) return <SubPageSkeleton />;
 
@@ -106,7 +107,7 @@ export default function DocumentPage() {
   return (
     <View style={styles.fill}>
       <SubPage backTo={projectHref(id)} title={name} intro={t.section[paper.section]}>
-        <DocTop format={format} canReplace={canReplace(paper.section, data.role)} replacing={replacing}
+        <DocTop format={format} previewUrl={preview} canReplace={canReplace(paper.section, data.role)} replacing={replacing}
           onView={() => view(newest)} onDownload={() => downloadDocument(newest).catch(() => fail(t.openFailed))}
           onReplace={() => setPicking((p) => !p)}
           tags={<>
@@ -115,7 +116,7 @@ export default function DocumentPage() {
             {statusChip}
           </>} />
         {picking && <Reveal ground={color.ground}><PickTiles onPick={replace} fileHint={t.chooseAny} /></Reveal>}
-        {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+        <FieldError text={error} />
 
         {data.role === "contractor" && state === "waiting" && (
           <DecidePanel key={newest.id} owner={data.owner} version={newest.version} history={history} onDecide={decide} />
@@ -137,7 +138,7 @@ export default function DocumentPage() {
               const fixed = fixedAccess(paper.section, m.role);
               const on = shared[m.id] ?? sees(paper.section, m.role, m.seesAllPapers, data.access[paper.type]?.[m.id]);
               return (
-                <DocPerson key={m.id} first={i === 0} name={m.name} tint={tintFor(i)}
+                <DocPerson key={m.id} first={i === 0} name={m.name} colour={m.colour}
                   detail={fixed ? `${dash.role[m.role] ?? m.role}. ${t.approvesThis}` : dash.role[m.role] ?? m.role}>
                   <AccessSwitch on={on} disabled={fixed} label={t.canSee(m.name, name)} onChange={(next) => share(m.id, m.name, next)} />
                 </DocPerson>
@@ -149,7 +150,7 @@ export default function DocumentPage() {
           <DocPanel Icon={Eye} title={t.opened}>
             {views.length === 0 && <Text style={styles.lede}>{t.nobodyOpened}</Text>}
             {views.map((v, i) => (
-              <DocPerson key={v.name} first={i === 0} name={v.name} tint={tintFor(i)} detail={t.openedTimes(v.times, when(v.last))} />
+              <DocPerson key={v.name} first={i === 0} name={v.name} colour={v.colour} detail={t.openedTimes(v.times, when(v.last))} />
             ))}
           </DocPanel>
         )}
@@ -164,9 +165,24 @@ export default function DocumentPage() {
   );
 }
 
+// Android's WebView can't draw a PDF, so there the format tile stays and a tap opens the browser.
+const previewable = (name: string) => { const kind = formatOf(name).kind; return kind === "image" || (kind === "pdf" && Platform.OS === "ios"); };
+
+/** A short link to draw the newest version in the card. Fetching it logs a view: the person sees the paper. */
+function usePreview(doc: Doc | undefined) {
+  const [preview, setPreview] = useState<{ id: string; url: string } | null>(null);
+  const id = doc?.id, path = doc?.path, name = doc?.name;
+  useEffect(() => {
+    if (!id || !path || !name || !previewable(name)) return;
+    let live = true; // a stale link (a newer version landed) never replaces the current one
+    fileLink({ id, path }).then((url) => { if (live) setPreview({ id, url }); }, () => {}); // no preview: the tile stays
+    return () => { live = false; };
+  }, [id, path, name]);
+  return preview && preview.id === id ? preview.url : null;
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  error: { fontSize: 14, lineHeight: 20, color: color.problem },
   lede: { fontSize: 14, lineHeight: 20, color: color.cement },
   quote: { fontSize: 13, lineHeight: 19, color: color.waiting, backgroundColor: color.waitingBg, borderRadius: 10, padding: 10, marginTop: 6 },
   note: { fontSize: 13, lineHeight: 19, color: color.cement, paddingHorizontal: 4 },

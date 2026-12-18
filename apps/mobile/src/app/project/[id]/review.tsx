@@ -8,6 +8,7 @@ import { Checklist } from "@/components/checklist";
 import { ReviewSkeleton } from "@/components/screen-skeletons";
 import { Crossfade, EASE_OUT_FN, Press } from "@/components/motion";
 import { ReviewPhotos } from "@/components/review-photos";
+import { FieldError } from "@/components/field-error";
 import { authMessage } from "@/lib/auth";
 import { decide, loadReview, type Review } from "@/lib/dashboard";
 import { when } from "@/lib/progress";
@@ -69,7 +70,7 @@ export default function ReviewSheet() {
 
       {/* The actions grow in place to hold the reason, so the eye never loses them (UI19 rule 2). */}
       <Animated.View layout={LinearTransition.duration(260).easing(EASE_OUT_FN)} style={[styles.actions, { paddingBottom: insets.bottom + 16 }]}>
-        {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+        <FieldError text={error ?? null} />
         {step === "changes" && (
           <View style={styles.reason}>
             <Text style={styles.label} nativeID="reasonLabel">{t.reasonLabel}</Text>
@@ -80,6 +81,7 @@ export default function ReviewSheet() {
               placeholderTextColor={color.cement}
               multiline
               autoFocus
+              maxLength={1000}
               accessibilityLabelledBy="reasonLabel"
               accessibilityLabel={t.reasonLabel}
               style={styles.input}

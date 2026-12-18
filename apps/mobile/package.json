@@ -4,9 +4,11 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.1.2",
+    "@sentry/react-native": "~8.28.1",
     "@supabase/supabase-js": "^2.120.1",
     "expo": "~58.1.3",
     "expo-constants": "~58.0.16",
+    "expo-dev-client": "~58.0.23",
     "expo-device": "~58.0.5",
     "expo-document-picker": "~58.0.5",
     "expo-font": "~58.0.12",
@@ -15,6 +17,7 @@
     "expo-image": "~58.0.19",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
+    "expo-location": "~58.0.24",
     "expo-router": "~58.1.0",
     "expo-splash-screen": "~58.0.15",
     "expo-sqlite": "~58.0.19",
@@ -32,6 +35,7 @@
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
     "react-native-web": "~0.21.4",
+    "react-native-webview": "14.0.1",
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
@@ -47,7 +51,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node src/lib/phone.test.ts && node src/lib/dob.test.ts && node src/lib/progress.test.ts && node src/lib/updates.test.ts && node src/lib/setup.test.ts && node src/lib/document-rules.test.ts && node src/lib/budget-rules.test.ts"
+    "test": "node src/lib/phone.test.ts && node src/lib/dob.test.ts && node src/lib/progress.test.ts && node src/lib/updates.test.ts && node src/lib/setup.test.ts && node src/lib/document-rules.test.ts && node src/lib/budget-rules.test.ts && node src/lib/site-geo.test.ts && node src/lib/money.test.ts && node src/lib/photo-view.test.ts"
   },
   "private": true
 }

@@ -5,11 +5,12 @@ import { StyleSheet, Text, View } from "react-native";
 import { Chip } from "@/components/chip";
 import { DashError } from "@/components/dash-states";
 import { DocRow, LockedRow } from "@/components/doc-row";
-import { Faces, tintFor } from "@/components/faces";
+import { Faces } from "@/components/faces";
 import { Press } from "@/components/motion";
 import { RequestCard } from "@/components/request-card";
 import { SetupNote } from "@/components/setup-note";
 import { Bone, Skeleton, TextBone } from "@/components/skeleton";
+import { FieldError } from "@/components/field-error";
 import { formatOf, reviewState, SECTION_ORDER, sees, type Section } from "@/lib/document-rules";
 import { askDocument, loadDocuments, shareDocument, type Paper } from "@/lib/documents";
 import { when } from "@/lib/progress";
@@ -86,11 +87,11 @@ export function DocumentsTab({ projectId, me, onToast, onAnswered }: {
         )}
       </View>
 
-      {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+      <FieldError text={error} />
 
-      {owner && data.requests.map((r, i) => (
+      {owner && data.requests.map((r) => (
         <RequestCard key={`${r.userId}-${r.type}`} who={r.name} role={dash.role[r.role] ?? r.role} paper={t.name(r.type)}
-          when={when(r.at)} tint={tintFor(i)} onAnswer={(allow) => answer(r.userId, r.name, r.type, allow)} />
+          when={when(r.at)} colour={r.colour} onAnswer={(allow) => answer(r.userId, r.name, r.type, allow)} />
       ))}
       {waiting.length > 0 && (
         <SetupNote title={t.needsYou(waiting.length)} body={t.needsYouBody(t.name(waiting[0].type), waiting[0].versions[0].version, data.owner)}
@@ -128,7 +129,7 @@ export function DocumentsTab({ projectId, me, onToast, onAnswered }: {
                     meta={t.meta(v.version, when(v.addedAt), v.byMe ? t.you : t.first(v.by))}
                     status={status(p) ?? (owner && !names.length ? <Chip tone="neutral" icon={<Lock size={12} color={color.cement} aria-hidden />}>{t.onlyYou}</Chip> : null)}
                     label={`${t.open(t.name(p.type))}. ${t.meta(v.version, when(v.addedAt), v.by)}${owner ? `. ${names.length ? t.sharedWith(names.join(", ")) : t.onlyYou}` : ""}`}
-                    trailing={owner && names.length ? <Faces names={names} /> : undefined}
+                    trailing={owner && names.length ? <Faces people={who} /> : undefined}
                     onPress={() => open(p.type)} />
                 );
               })}
@@ -175,7 +176,6 @@ const styles = StyleSheet.create({
   add: { minHeight: 48, borderRadius: 24, paddingLeft: 12, paddingRight: 16, backgroundColor: color.purple, flexDirection: "row",
     alignItems: "center", gap: 6 },
   addText: { fontSize: 15, fontWeight: "700", color: color.white },
-  error: { fontSize: 14, lineHeight: 20, color: color.problem },
   empty: { fontSize: 15, lineHeight: 22, color: color.cement, paddingHorizontal: 2 },
   section: { marginTop: 8, gap: 10 },
   sectionHead: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 2 },

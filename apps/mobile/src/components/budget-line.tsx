@@ -20,7 +20,7 @@ export type People = {
   nameOf: (id: string | null) => string; // "You" for the reader
   initialOf: (id: string | null) => string; // the real name, for the avatar's initial
   pair: [string | null, string | null]; // the owner and the contractor
-  tintOf: (id: string | null) => string;
+  colourOf: (id: string | null) => string | null; // their saved avatar colour
 };
 
 // One stage of the budget agreement. Tapping it opens the same card (UI19 rule 2) onto what was said and the
@@ -135,7 +135,7 @@ function subOf(l: BudgetLine, nameOf: People["nameOf"], budgetAgreed: boolean, p
 function Faces({ ids, people }: { ids: (string | null)[]; people: People }) {
   return (
     <View style={styles.faces}>
-      {ids.map((id, i) => <View key={i} style={i ? styles.second : null}><Avatar name={people.initialOf(id)} size={26} tint={people.tintOf(id)} /></View>)}
+      {ids.map((id, i) => <View key={i} style={i ? styles.second : null}><Avatar name={people.initialOf(id)} colour={people.colourOf(id)} size={26} /></View>)}
     </View>
   );
 }
@@ -145,7 +145,7 @@ function Note({ note, people }: { note: BudgetNote; people: People }) {
   const amount = nairaExact(note.amountKobo ?? 0);
   return (
     <View style={styles.entry}>
-      <Avatar name={people.initialOf(note.by)} size={26} tint={people.tintOf(note.by)} />
+      <Avatar name={people.initialOf(note.by)} colour={people.colourOf(note.by)} size={26} />
       <View style={styles.grow}>
         <Text style={styles.entryTitle}>{t.note[note.kind](who, amount)}</Text>
         <Text style={styles.entryWhen}>{when(note.at)}</Text>

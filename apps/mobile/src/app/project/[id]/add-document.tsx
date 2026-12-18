@@ -3,10 +3,11 @@ import { Info } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ChoiceChips } from "@/components/choice-chips";
+import { ChoiceChips, ChoiceChipsSkeleton } from "@/components/choice-chips";
 import { FileRow } from "@/components/file-row";
 import { Pulse } from "@/components/motion";
 import { PickTiles } from "@/components/pick-tiles";
+import { FieldError } from "@/components/field-error";
 import { useAuth } from "@/lib/auth";
 import { canReplace, sectionOf } from "@/lib/document-rules";
 import { loadDocuments, MAX_BYTES, pickFile, uploadDocument } from "@/lib/documents";
@@ -79,6 +80,12 @@ export default function AddDocument() {
         </View>
       ) : null}
 
+      {!data && (
+        <>
+          <Text style={styles.label}>{t.suggestions}</Text>
+          <ChoiceChipsSkeleton />
+        </>
+      )}
       {suggestions.length > 0 && !uploading && (
         <>
           <Text style={styles.label}>{t.suggestions}</Text>
@@ -91,7 +98,7 @@ export default function AddDocument() {
           ? <Pulse when={added} style={styles.pulse}><FileRow name={uploading} meta={added ? t.addedDone : projectSetup.uploading} uploading={!added} label={projectSetup.uploading} /></Pulse>
           : <PickTiles onPick={add} fileHint={t.chooseAny} />}
       </View>
-      {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+      <FieldError text={error} />
     </ScrollView>
   );
 }
@@ -107,5 +114,4 @@ const styles = StyleSheet.create({
   whoText: { flex: 1, fontSize: 13, lineHeight: 19, color: color.cement },
   picks: { marginTop: 24 },
   pulse: { borderRadius: 14 },
-  error: { fontSize: 14, lineHeight: 20, color: color.problem, marginTop: 12 },
 });

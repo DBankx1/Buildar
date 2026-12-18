@@ -2,13 +2,15 @@ import { useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Download, ExternalLink, X, ZoomIn } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FormatTile } from "@/components/format-tile";
 import { EASE_OUT, Press } from "@/components/motion";
+import { Bone, Skeleton } from "@/components/skeleton";
 import { SolidButton } from "@/components/solid-button";
 import { ZoomImage } from "@/components/zoom-image";
+import { FieldError } from "@/components/field-error";
 import { formatOf } from "@/lib/document-rules";
 import { downloadDocument, fileLink, loadVersion } from "@/lib/documents";
 import { useOnFocus } from "@/lib/use-on-focus";
@@ -38,7 +40,7 @@ export default function Viewer() {
   return (
     <View style={styles.screen}>
       <StatusBar style="light" hidden={bare} />
-      {!data && !failed && <ActivityIndicator style={styles.center} color={color.white} accessibilityLabel={dash.loading} />}
+      {!data && !failed && <Skeleton tone="purple" style={styles.center}><Bone w="88%" h="62%" r={12} /></Skeleton>}
       {failed && (
         <View style={[styles.center, styles.other]}>
           <Text style={styles.body} accessibilityRole="alert">{t.openFailed}</Text>
@@ -58,7 +60,7 @@ export default function Viewer() {
               <Text style={styles.ghostText}>{t.download}</Text>
             </Press>
           </View>
-          {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+          <FieldError text={error} tone="dark" center />
         </View>
       )}
 
@@ -86,7 +88,7 @@ export default function Viewer() {
             <ZoomIn size={16} color={color.white} aria-hidden />
             <Text style={styles.pillText}>{t.zoomHint}</Text>
           </View>
-          {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+          <FieldError text={error} tone="dark" center />
         </Animated.View>
       )}
     </View>
@@ -102,7 +104,6 @@ const styles = StyleSheet.create({
   actions: { alignSelf: "stretch", gap: 4, marginTop: 12 },
   ghost: { minHeight: 52, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
   ghostText: { fontSize: 16, fontWeight: "700", color: color.white },
-  error: { fontSize: 14, color: color.onPurpleError, textAlign: "center" },
   top: { position: "absolute", left: 0, right: 0, top: 0, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12,
     paddingBottom: 12, backgroundColor: color.onPhoto },
   round: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: color.onPurpleOff },

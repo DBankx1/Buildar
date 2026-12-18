@@ -1,5 +1,5 @@
 import { router, useIsFocused } from "expo-router";
-import { Camera, FileText, Layers, TriangleAlert, Users, Wallet } from "lucide-react-native";
+import { Camera, FileText, Layers, MapPin, TriangleAlert, Users, Wallet } from "lucide-react-native";
 import { useCallback, useEffect, useRef } from "react";
 import { FeedRow, FeedRowSkeleton } from "@/components/feed-row";
 import { TabPage } from "@/components/tab-page";
@@ -11,7 +11,7 @@ import { useOnFocus } from "@/lib/use-on-focus";
 import type { UpdateKind } from "@/lib/updates";
 import { updates as t } from "@/strings";
 
-const ICON = { stage: Layers, photo: Camera, issue: TriangleAlert, money: Wallet, people: Users, document: FileText } satisfies Record<UpdateKind, unknown>;
+const ICON = { stage: Layers, photo: Camera, issue: TriangleAlert, money: Wallet, people: Users, document: FileText, site: MapPin } satisfies Record<UpdateKind, unknown>;
 
 // Updates: everything that happened on every site, newest first. Each line opens its project.
 // Opening it reads everything shown; lines that were new stay marked until you leave (DM38).

@@ -1,8 +1,9 @@
 import type { ProjectTab } from "@/lib/updates";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { FileText, Layers, LayoutGrid, TriangleAlert, Wallet } from "lucide-react-native";
-import { useCallback, useRef, useState } from "react";
+import { Clock, FileText, Images, Layers, LayoutGrid, MapPin, Settings, TriangleAlert, Wallet } from "lucide-react-native";
+import * as Haptics from "expo-haptics";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedReaction, useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,7 +16,7 @@ import { ProjectSkeleton } from "@/components/screen-skeletons";
 import { FloatingBar, type BarItem } from "@/components/floating-bar";
 import { IssueRow } from "@/components/issue-row";
 import { MoneyCard } from "@/components/money-card";
-import { PhotoStrip } from "@/components/photo-strip";
+import { FromSite } from "@/components/from-site";
 import { HERO_HEIGHT, HeroTitle, ProjectHero } from "@/components/project-hero";
 import { ProjectTopBar } from "@/components/project-top-bar";
 import { ProgressCard } from "@/components/progress-card";
@@ -26,10 +27,12 @@ import { TeamRow } from "@/components/team-row";
 import { Toast } from "@/components/toast";
 import { useAuth } from "@/lib/auth";
 import { loadProject, loadReview, type Photo, type ProjectSummary, type Review } from "@/lib/dashboard";
+import { rowOrder, withUploads } from "@/lib/photo-view";
+import { retryUpload, takePosted, takeSitePhoto, useUploads } from "@/lib/site-photos";
 import { onSite, progress, when } from "@/lib/progress";
 import { SECTIONS, STEPS, type StepKey } from "@/lib/setup";
 import { isBuilding, setupFor } from "@/lib/setup-view";
-import { budget as budgetStrings, dash as t, projectSetup as st } from "@/strings";
+import { budget as budgetStrings, dash as t, projectMenu as pm, projectSetup as st, site as siteStrings, sitePhotos as sp } from "@/strings";
 import { color, screen, shadowUp } from "@/theme";
 import { backOr } from "@/lib/navigation";
 
@@ -44,6 +47,7 @@ export default function Project() {
   const { session } = useAuth();
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<{ project: ProjectSummary; recent: Photo[]; review: Review | null }>();
+  const [landed, setLanded] = useState<string | null>(null); // a photo just posted from the From site row
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<Tab>(startTab && BUILT.includes(startTab) ? startTab : "overview");
   const [toast, setToast] = useState<string>();
@@ -68,8 +72,8 @@ export default function Project() {
         setTimeout(() => live && setToast(undefined), 3000);
       }
       approvedBefore.current = at.approved;
-      // Coming back with setup just finished (the contractor approved the drawings): say so once.
-      const setUp = p.project.setup.drawingsApproved;
+      // Coming back with setup just finished (the contractor marked the site): say so once.
+      const setUp = isBuilding(p.project);
       if (setUpBefore.current === false && setUp) {
         setToast(st.setUpToast);
         setTimeout(() => live && setToast(undefined), 3000);
@@ -82,11 +86,24 @@ export default function Project() {
         setTimeout(() => setArrived(false), 1000); // so switching tabs later doesn't replay it
       }
       buildingBefore.current = building;
+      setLanded(takePosted());
       setData({ ...p, review });
     }, () => live && setFailed(true));
     return () => { live = false; };
   }, [id, session?.user.id]);
   useFocusEffect(load);
+
+  // A photo going up shows where it will land; when the server has it, reload so it's there for good, with a success tick.
+  const { uploads, posted } = useUploads(id);
+  const uploading = useMemo(() => new Map(uploads.flatMap((u) => (u.state === "posted" ? [] : [[u.id, u.state] as const]))), [uploads]);
+  const postedBefore = useRef(posted);
+  useEffect(() => {
+    if (posted > postedBefore.current) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      load();
+    }
+    postedBefore.current = posted;
+  }, [posted, load]);
 
   const say = useCallback((text: string) => {
     setToast(text);
@@ -107,7 +124,11 @@ export default function Project() {
   const seesMoney = owner || budget > 0;
   const current = at.current;
   const newest = recent[0];
+  const canTake = (owner || p.role === "contractor") && p.setup.sitePinned;
   const openReview = () => router.push({ pathname: "/project/[id]/review", params: { id } });
+  const openPhotos = () => router.push({ pathname: "/project/[id]/photos",
+    params: { id, current: String(current?.position ?? ""), take: canTake ? "1" : "" } });
+  const takePhoto = async () => { if (!(await takeSitePhoto(id))) say(sp.cameraDenied); };
   const setup = setupFor(p);
   const building = isBuilding(p);
   // The budget is being agreed: the owner proposed it and the contractor is on the project (PRODUCT D42).
@@ -151,6 +172,7 @@ export default function Project() {
             <View style={styles.stack}>
               <BudgetCard glance={p.budget} role={p.role} owner={setup.owner}
                 contractor={p.team.find((m) => m.role === "contractor")?.name ?? null}
+                colours={{ owner: p.team.find((m) => m.role === "owner")?.colour ?? null, contractor: p.team.find((m) => m.role === "contractor")?.colour ?? null }}
                 spentKobo={spent} onOpen={() => openStep("budget")} />
             </View>
           ) : tab !== "overview" ? (
@@ -158,6 +180,14 @@ export default function Project() {
             <Text style={styles.soon}>{t.tabSoon(tabLabel)}</Text>
           ) : (
             <View style={styles.stack}>
+              {p.role === "contractor" && !p.sitePinned && (
+                <SetupNote Icon={MapPin} title={siteStrings.noteTitle} body={siteStrings.noteBody}
+                  action={{ label: siteStrings.noteOpen, onPress: () => router.push({ pathname: "/project/[id]/site", params: { id } }) }} />
+              )}
+              {p.drawingsTurn && (
+                <SetupNote title={st.askTitle(setup.owner)} body={st.askBody}
+                  action={{ label: st.askOpen, onPress: () => router.push({ pathname: "/project/[id]/drawings", params: { id } }) }} />
+              )}
               {budgetNote && (
                 <SetupNote title={budgetStrings.setupTitle(budgetNote.other)} body={budgetStrings.setupBody(p.budgetTurns)}
                   action={p.budgetTurns ? { label: budgetStrings.setupOpen, onPress: () => openStep("budget") } : undefined} />
@@ -166,20 +196,19 @@ export default function Project() {
                 <SetupCard
                   states={setup.states}
                   added={added}
-                  contractor={setup.contractorLabel}
-                  lede={!setup.ownerDone ? st.lede : !setup.asked ? st.ledeInvite : setup.contractor ? st.ledeChecking(setup.contractorLabel) : st.ledeJoining}
+                  lede={!setup.ownerDone ? st.lede : !setup.asked ? st.ledeInvite : setup.contractor ? st.ledeMarking(setup.contractorLabel) : st.ledeJoining}
                   action={!setup.ownerDone
                     ? { label: st.continueTo(st.step[setup.next ?? "budget"]), onPress: () => openStep(setup.next ?? "budget") }
                     : !setup.asked ? { label: st.invite, invite: true, onPress: () => router.push({ pathname: "/project/[id]/invite", params: { id } }) } : null}
                   locked={!setup.ownerDone}
                   onOpen={openStep}
                 />
-              ) : p.role === "contractor" && setup.ownerDone ? (!p.setup.drawingsApproved &&
-                <SetupNote title={st.askTitle(setup.owner)} body={st.askBody}
-                  action={{ label: st.askOpen, onPress: () => router.push({ pathname: "/project/[id]/drawings", params: { id } }) }} />
-              ) : (
+              ) : p.role === "contractor" && setup.ownerDone ? null /* only the site is left: its note is above */ : (
                 <SetupNote title={st.chipBeingSetUp} body={st.ownerBusy(setup.owner)} />
               ))}
+              {building && owner && setup.contractor && !p.setup.drawingsApproved && (
+                <SetupNote Icon={Clock} title={st.checking(setup.contractorLabel)} body={st.checkingBody} />
+              )}
               {building && current && (
                 <Animated.View style={arrive(0)}>
                 <ProgressCard
@@ -201,6 +230,7 @@ export default function Project() {
                   title={t.sentForReview(review.by, review.stageName)}
                   meta={t.reviewMeta(review.photos.length, when(review.sentAt), review.photos.every((x) => onSite(x.distanceM)))}
                   by={review.by}
+                  byColour={review.byColour}
                   thumbs={review.photos.map((x, i) => ({ url: x.url, label: t.photoOf(i + 1, review.photos.length) }))}
                   onOpen={openReview}
                 />
@@ -209,21 +239,28 @@ export default function Project() {
               {building && seesMoney && budget > 0 && (
                 <Animated.View style={arrive(2)}>
                 <MoneyCard
-                  spentKobo={spent}
-                  budgetKobo={budget}
+                  projectId={id}
+                  stages={p.stages}
+                  current={current ? { id: current.id, name: current.name } : null}
                   alert={p.alerts > 0}
-                  stage={current && current.budgetKobo ? { name: current.name, spentKobo: current.spentKobo, budgetKobo: current.budgetKobo } : null}
                   pendingKobo={p.pendingPaymentKobo}
                 />
                 </Animated.View>
               )}
             </View>
           )}
-          {tab === "overview" && recent.length > 0 && (
-            <>
-              <Text style={styles.h3} accessibilityRole="header">{t.fromSite}</Text>
-              <PhotoStrip photos={recent} />
-            </>
+          {tab === "overview" && (canTake || recent.length > 0) && (
+            <FromSite
+              projectId={id}
+              photos={rowOrder(withUploads(recent, uploads), current?.position ?? null)}
+              uploading={uploading}
+              onRetry={retryUpload}
+              stage={current ? { name: current.name, position: current.position } : null}
+              canTake={canTake}
+              landed={landed}
+              onTake={takePhoto}
+              onSeeAll={openPhotos}
+            />
           )}
           {tab === "overview" && p.openIssues.length > 0 && (
             <>
@@ -236,14 +273,19 @@ export default function Project() {
           {tab === "overview" && p.team.length > 0 && (
             <>
               <Text style={styles.h3} accessibilityRole="header">{t.teamTitle}</Text>
-              <TeamRow people={p.team.map((m) => ({ name: m.name, role: t.role[m.role] ?? m.role }))} />
+              <TeamRow people={p.team.map((m) => ({ name: m.name, colour: m.colour, role: t.role[m.role] ?? m.role }))} />
             </>
           )}
         </View>
       </Animated.ScrollView>
-      <ProjectTopBar name={p.name} scrollY={scrollY} solidAt={SOLID_AT} onBack={() => backOr("/home")} />
       {toast && <Toast key={toast} text={toast} bottom={insets.bottom + 100} />}
       <FloatingBar items={tabs} active={tab} onSelect={(k) => setTab(k as Tab)} />
+      {/* Last, so its menu dims the tab bar too. */}
+      <ProjectTopBar name={p.name} scrollY={scrollY} solidAt={SOLID_AT} onBack={() => backOr("/home")} actions={[
+        { key: "map", label: pm.map, hint: pm.mapHint, Icon: MapPin, onPress: () => router.push({ pathname: "/project/[id]/site", params: { id, view: "1" } }) },
+        { key: "photos", label: pm.photos, hint: pm.photosHint, Icon: Images, onPress: openPhotos },
+        { key: "settings", label: pm.settings, hint: pm.settingsHint, Icon: Settings, onPress: () => router.push({ pathname: "/project/[id]/settings", params: { id } }) },
+      ]} />
     </View>
   );
 }

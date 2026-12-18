@@ -6,6 +6,7 @@ import { BudgetLineCard, type EditKind, type People } from "@/components/budget-
 import { HoldButton } from "@/components/hold-button";
 import { Dim } from "@/components/motion";
 import { SubPage } from "@/components/sub-page";
+import { FieldError } from "@/components/field-error";
 import type { BudgetDeal as Deal } from "@/lib/budget";
 import { checkSuggestion, dealOf } from "@/lib/budget-rules";
 import { when } from "@/lib/progress";
@@ -44,7 +45,7 @@ export function BudgetAgreement({ deal, me, startStage, onAgreeStage, onSuggest,
     nameOf: (id) => (id === me ? t.you : realName(id)) || t.someone,
     initialOf: (id) => realName(id) || "?",
     pair: [deal.owner?.id ?? null, deal.contractor?.id ?? null],
-    tintOf: (id) => (id === deal.contractor?.id ? color.ink : color.purple),
+    colourOf: (id) => (id === deal.contractor?.id ? deal.contractor.colour : deal.owner?.colour ?? null),
   }), [me, side, other, realName, deal.owner, deal.contractor]);
   const signedByMe = !!(deal.role === "owner" ? deal.signed.owner : deal.signed.contractor);
   const signedByThem = !!(deal.role === "owner" ? deal.signed.contractor : deal.signed.owner);
@@ -60,7 +61,7 @@ export function BudgetAgreement({ deal, me, startStage, onAgreeStage, onSuggest,
       {d.canHold ? (
         <View style={styles.foot}>
           <Text style={styles.footNote}>{signedByThem ? t.theirHold(other) : t.holdNote(other)}</Text>
-          {holdError && <Text style={styles.error} accessibilityRole="alert">{t.sendFailed}</Text>}
+          <FieldError text={holdError ? t.sendFailed : null} center />
           <HoldButton key={attempt} label={t.holdAgree(nairaExact(d.totalKobo))} doneLabel={t.agreedDone} tone="approve" Icon={Check}
             onConfirm={async () => {
               setHoldError(false);
@@ -121,7 +122,6 @@ function Line({ ok, text }: { ok: boolean; text: string }) {
 const styles = StyleSheet.create({
   foot: { gap: 10 },
   footNote: { fontSize: 14, lineHeight: 20, color: color.cement, textAlign: "center" },
-  error: { fontSize: 14, lineHeight: 20, color: color.problem, textAlign: "center" },
   line: { flexDirection: "row", gap: 10, alignItems: "flex-start", minHeight: 48, paddingVertical: 6 },
   lineText: { flex: 1, fontSize: 14, lineHeight: 20, color: color.ink },
   ok: { color: color.approved, fontWeight: "700" },

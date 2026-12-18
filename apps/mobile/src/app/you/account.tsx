@@ -2,7 +2,8 @@ import { ChevronLeft } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { AboutYouForm } from "@/components/about-you-form";
-import { ErrorLine, Field, Label, MainButton, Note } from "@/components/auth-controls";
+import { ErrorLine, Label, MainButton, Note } from "@/components/auth-controls";
+import { LockedField } from "@/components/locked-field";
 import { Press } from "@/components/motion";
 import { PurpleScreen } from "@/components/purple-screen";
 import { FormSkeleton } from "@/components/screen-skeletons";
@@ -13,18 +14,18 @@ import { dash, you as t } from "@/strings";
 import { color, type } from "@/theme";
 import { backOr } from "@/lib/navigation";
 
-// Account settings: the same About you form people filled in at setup, on the same purple ground,
-// plus their name. The phone number is how they sign in, so it is shown, not edited.
+// Account settings: the same About you form people filled in at setup, on the same purple ground. Name, phone,
+// country and date of birth confirm who someone is, so once set they show locked (DESIGN UI26, migration 21).
 export default function Account() {
-  const { session, name: savedName, saveName } = useAuth();
+  const { session, name } = useAuth();
   const userId = session!.user.id;
+  const [saved, setSaved] = useState<OwnerDetails>();
   const [details, setDetails] = useState<OwnerDetails>();
-  const [name, setName] = useState(savedName ?? "");
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
 
   const load = useCallback(() => {
-    loadOwnerDetails(userId).then(({ details }) => setDetails(details), (e) => setError(authMessage(e)));
+    loadOwnerDetails(userId).then(({ details }) => { setSaved(details); setDetails(details); }, (e) => setError(authMessage(e)));
   }, [userId]);
   useEffect(load, [load]);
 
@@ -40,12 +41,9 @@ export default function Account() {
   }
 
   async function save() {
-    if (!name.trim()) return setError(t.nameNeeded);
     const problem = detailsError(details!);
     if (problem) return setError(problem);
     setState("saving");
-    const failed = name.trim() !== savedName ? await saveName(name.trim(), false) : null;
-    if (failed) { setError(failed); setState("idle"); return; }
     try {
       await saveOwnerDetails(userId, details!);
     } catch (e) {
@@ -66,13 +64,12 @@ export default function Account() {
       </Press>
       <Text style={styles.title} accessibilityRole="header">{t.account}</Text>
       <View style={styles.form}>
+        <Note text={t.lockedNote} />
         <Label text={t.name} />
-        <Field value={name} onChangeText={(v) => { setName(v); setError(null); }} accessibilityLabel={t.name}
-          autoCapitalize="words" autoComplete="name" maxLength={80} />
+        <LockedField label={t.name} value={name ?? ""} lockedA11y={t.locked} />
         <Label text={t.phone} />
-        <Text style={styles.phone}>{showPhone(session!.user.phone)}</Text>
-        <Note text={t.phoneNote} />
-        <AboutYouForm value={details} onChange={change} />
+        <LockedField label={t.phone} value={showPhone(session!.user.phone)} lockedA11y={t.locked} />
+        <AboutYouForm value={details} saved={saved} onChange={change} />
         <ErrorLine text={error} />
         <MainButton label={state === "saved" ? t.saved : t.save} onPress={save} busy={state === "saving"}
           disabled={state === "saved" || !details.email.trim() || !details.country || !details.city.trim()} />
@@ -86,5 +83,4 @@ const styles = StyleSheet.create({
   back: { width: 48, height: 48, alignItems: "center", justifyContent: "center", marginLeft: -12, marginTop: 4 },
   title: { fontSize: type.title, fontWeight: "700", color: color.white, letterSpacing: -0.3 },
   form: { gap: 16, marginTop: 8 },
-  phone: { fontSize: type.input, fontWeight: "600", color: color.white, fontVariant: ["tabular-nums"] },
 });
