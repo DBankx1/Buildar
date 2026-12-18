@@ -1,18 +1,19 @@
 import { ChevronLeft } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { AboutYouForm } from "@/components/about-you-form";
-import { ErrorLine, Label, MainButton, Note } from "@/components/auth-controls";
-import { LockedField } from "@/components/locked-field";
-import { Press } from "@/components/motion";
-import { PurpleScreen } from "@/components/purple-screen";
-import { FormSkeleton } from "@/components/screen-skeletons";
-import { authMessage, useAuth } from "@/lib/auth";
-import { detailsError, loadOwnerDetails, saveOwnerDetails, type OwnerDetails } from "@/lib/owner";
-import { showPhone } from "@/lib/phone";
+import { AboutYouForm } from "@/features/account/components/about-you-form";
+import { detailsError, loadOwnerDetails, saveOwnerDetails, type OwnerDetails } from "@/features/account/repositories/owner-repository";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { showPhone } from "@/features/auth/utils/phone";
+import { FormSkeleton } from "@/features/projects/components/screen-skeletons";
+import { ErrorLine, Label, MainButton, Note } from "@/shared/components/form-controls";
+import { LockedField } from "@/shared/components/locked-field";
+import { Press } from "@/shared/components/motion";
+import { PurpleScreen } from "@/shared/components/purple-screen";
+import { errorMessage } from "@/shared/utils/error-message";
+import { backOr } from "@/shared/utils/navigation";
 import { dash, you as t } from "@/strings";
 import { color, type } from "@/theme";
-import { backOr } from "@/lib/navigation";
 
 // Account settings: the same About you form people filled in at setup, on the same purple ground. Name, phone,
 // country and date of birth confirm who someone is, so once set they show locked (DESIGN UI26, migration 21).
@@ -25,7 +26,7 @@ export default function Account() {
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
 
   const load = useCallback(() => {
-    loadOwnerDetails(userId).then(({ details }) => { setSaved(details); setDetails(details); }, (e) => setError(authMessage(e)));
+    loadOwnerDetails(userId).then(({ details }) => { setSaved(details); setDetails(details); }, (e) => setError(errorMessage(e)));
   }, [userId]);
   useEffect(load, [load]);
 
@@ -47,7 +48,7 @@ export default function Account() {
     try {
       await saveOwnerDetails(userId, details!);
     } catch (e) {
-      setError(authMessage(e));
+      setError(errorMessage(e));
       setState("idle");
       return;
     }

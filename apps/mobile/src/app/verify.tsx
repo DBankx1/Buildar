@@ -1,13 +1,14 @@
 import { Redirect, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { AuthScreen } from "@/components/auth-screen";
-import { ErrorLine, Hint, MainButton, TextLink } from "@/components/auth-controls";
-import { authMessage, sendCode, verifyCode } from "@/lib/auth";
-import { showPhone } from "@/lib/phone";
+import { AuthScreen } from "@/features/auth/components/auth-screen";
+import { sendCode, verifyCode } from "@/features/auth/repositories/auth-repository";
+import { showPhone } from "@/features/auth/utils/phone";
+import { ErrorLine, Hint, MainButton, TextLink } from "@/shared/components/form-controls";
+import { errorMessage } from "@/shared/utils/error-message";
+import { backOr } from "@/shared/utils/navigation";
 import { auth as t } from "@/strings";
 import { color, radius } from "@/theme";
-import { backOr } from "@/lib/navigation";
 
 const RESEND_AFTER = 60; // Supabase allows one SMS a minute per number
 
@@ -34,7 +35,7 @@ export default function Verify() {
     try {
       await verifyCode(phone, value); // on success the layout moves on to your-name (new people) or home
     } catch (e) {
-      setError(authMessage(e, t.codeWrong));
+      setError(errorMessage(e, t.codeWrong));
       setCode("");
       input.current?.focus();
     } finally {
@@ -49,7 +50,7 @@ export default function Verify() {
       setNote(t.resent);
       setWait(RESEND_AFTER);
     } catch (e) {
-      setError(authMessage(e));
+      setError(errorMessage(e));
     }
   }
 

@@ -11,7 +11,7 @@ Rebuild the SVGs with `python3 docs/logo/make_logos.py`. The PNGs are rendered f
 | On white or concrete | `svg/buildar-symbol.svg`: purple b, orange block |
 | On purple | `svg/buildar-symbol-reversed.svg`: white b, yellow block |
 | One colour only (print, stamps, embroidery) | `svg/buildar-symbol-purple.svg`, `-black.svg`, `-white.svg` |
-| Mobile app screens | `<Logo />` from `apps/mobile/src/components/logo.tsx` (mark + wordmark; `reversed` for purple) |
+| Mobile app screens | `<Logo />` from `apps/mobile/src/shared/components/logo.tsx` (mark + wordmark; `reversed` for purple) |
 | Web header, documents | `svg/buildar-lockup.svg`, or `svg/buildar-lockup-reversed.svg` on purple |
 | Next.js dashboard | `web/`: copy `favicon.ico`, `icon.svg` and `apple-icon.png` into `app/`, and the rest into `public/` |
 | App stores, slides, social | `png/buildar-lockup-1712.png`, `png/buildar-symbol-1024.png` (and `-reversed` versions), `svg/buildar-app-icon.svg` |

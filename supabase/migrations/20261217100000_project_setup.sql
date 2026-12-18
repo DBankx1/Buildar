@@ -1,7 +1,7 @@
 -- Migration 10: project setup (PRODUCT D40, DATA_MODEL DM36).
 -- Before a contractor is invited, the owner approves a budget and adds the papers for the land.
 -- The contractor's first job is approving the drawings; that finishes setup.
--- The section and "needed" rules here are mirrored in apps/mobile/src/lib/setup.ts: change both.
+-- The section and "needed" rules here are mirrored in apps/mobile/src/features/setup/utils/setup.ts: change both.
 
 alter table public.project
   add column budget_approved_at timestamptz,

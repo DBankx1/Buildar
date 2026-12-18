@@ -1,17 +1,17 @@
 import * as Haptics from "expo-haptics";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef } from "react";
-import { BudgetAgreement } from "@/components/budget-agreement";
-import { BudgetProposal } from "@/components/budget-proposal";
-import { DashError } from "@/components/dash-states";
-import { BudgetSkeleton } from "@/components/screen-skeletons";
-import { useAuth } from "@/lib/auth";
-import { agreeBudget, agreeStage, askAbout, loadDeal, suggestAmount } from "@/lib/budget";
-import { approveBudget } from "@/lib/setup-data";
-import { useUnread } from "@/lib/unread";
-import { useOnFocus } from "@/lib/use-on-focus";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { BudgetAgreement } from "@/features/budget/components/budget-agreement";
+import { BudgetProposal } from "@/features/budget/components/budget-proposal";
+import { agreeBudget, agreeStage, askAbout, loadDeal, suggestAmount } from "@/features/budget/repositories/budget-repository";
+import { BudgetSkeleton } from "@/features/projects/components/screen-skeletons";
+import { approveBudget } from "@/features/setup/repositories/setup-repository";
+import { useUnread } from "@/features/updates/hooks/use-unread";
+import { DashError } from "@/shared/components/dash-states";
+import { useOnFocus } from "@/shared/hooks/use-on-focus";
+import { backOr, projectHref } from "@/shared/utils/navigation";
 import { budget as t, dash } from "@/strings";
-import { backOr, projectHref } from "@/lib/navigation";
 
 // The budget: the owner proposes it, then the owner and the contractor agree it stage by stage (PRODUCT D40, D42).
 // `stage` opens one stage on arrival, from an update about it.

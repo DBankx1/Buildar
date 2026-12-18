@@ -2,19 +2,19 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Check } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { StyleSheet, Text } from "react-native";
-import { DashError } from "@/components/dash-states";
-import { FileRow } from "@/components/file-row";
-import { HoldButton } from "@/components/hold-button";
-import { SubPageSkeleton } from "@/components/screen-skeletons";
-import { SubPage } from "@/components/sub-page";
-import { FieldError } from "@/components/field-error";
-import { listDocuments, type Doc } from "@/lib/documents";
-import { when } from "@/lib/progress";
-import { SECTIONS } from "@/lib/setup";
-import { approveDrawings } from "@/lib/setup-data";
+import { listDocuments, type Doc } from "@/features/documents/repositories/document-repository";
+import { SubPageSkeleton } from "@/features/projects/components/screen-skeletons";
+import { approveDrawings } from "@/features/setup/repositories/setup-repository";
+import { SECTIONS } from "@/features/setup/utils/setup";
+import { DashError } from "@/shared/components/dash-states";
+import { FieldError } from "@/shared/components/field-error";
+import { FileRow } from "@/shared/components/file-row";
+import { HoldButton } from "@/shared/components/hold-button";
+import { SubPage } from "@/shared/components/sub-page";
+import { when } from "@/shared/utils/format";
+import { backOr, projectHref } from "@/shared/utils/navigation";
 import { dash, projectSetup as t } from "@/strings";
 import { color } from "@/theme";
-import { backOr, projectHref } from "@/lib/navigation";
 
 // The contractor's first job: check the owner's drawings, then hold to approve them all, which finishes setup (PRODUCT D40).
 // Each row opens that drawing's page, where it can be approved, rejected or sent back with changes, as in Documents (D41).

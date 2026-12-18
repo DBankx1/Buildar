@@ -1,14 +1,14 @@
 import { router, useIsFocused } from "expo-router";
 import { Camera, FileText, Layers, MapPin, TriangleAlert, Users, Wallet } from "lucide-react-native";
 import { useCallback, useEffect, useRef } from "react";
-import { FeedRow, FeedRowSkeleton } from "@/components/feed-row";
-import { TabPage } from "@/components/tab-page";
-import { listUpdates } from "@/lib/activity";
-import { useAuth } from "@/lib/auth";
-import { when } from "@/lib/progress";
-import { markUpdatesRead, useUnread } from "@/lib/unread";
-import { useOnFocus } from "@/lib/use-on-focus";
-import type { UpdateKind } from "@/lib/updates";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { FeedRow, FeedRowSkeleton } from "@/features/updates/components/feed-row";
+import { markUpdatesRead, useUnread } from "@/features/updates/hooks/use-unread";
+import { listUpdates } from "@/features/updates/repositories/update-repository";
+import type { UpdateKind } from "@/features/updates/utils/updates";
+import { TabPage } from "@/shared/components/tab-page";
+import { useOnFocus } from "@/shared/hooks/use-on-focus";
+import { when } from "@/shared/utils/format";
 import { updates as t } from "@/strings";
 
 const ICON = { stage: Layers, photo: Camera, issue: TriangleAlert, money: Wallet, people: Users, document: FileText, site: MapPin } satisfies Record<UpdateKind, unknown>;

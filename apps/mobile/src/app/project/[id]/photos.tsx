@@ -5,17 +5,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, Keyframe } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { DashError } from "@/components/dash-states";
-import { EASE_OUT_FN, Press } from "@/components/motion";
-import { PhotoFilters } from "@/components/photo-filters";
-import { GAP, PhotoGroupHead, PhotoRow } from "@/components/photo-group";
-import { Bone, Skeleton } from "@/components/skeleton";
-import { TakePhotoButton } from "@/components/take-photo-button";
-import { Toast } from "@/components/toast";
-import type { Photo } from "@/lib/dashboard";
-import { backOr, projectHref } from "@/lib/navigation";
-import { arrangePhotos, toRows, whereCounts, withUploads, type GridItem, type PhotoView } from "@/lib/photo-view";
-import { listSitePhotos, retryUpload, takeSitePhoto, useUploads } from "@/lib/site-photos";
+import { PhotoFilters } from "@/features/photos/components/photo-filters";
+import { GAP, PhotoGroupHead, PhotoRow } from "@/features/photos/components/photo-group";
+import { TakePhotoButton } from "@/features/photos/components/take-photo-button";
+import { retryUpload, useUploads } from "@/features/photos/hooks/use-uploads";
+import { listSitePhotos } from "@/features/photos/repositories/photo-repository";
+import { takeSitePhoto } from "@/features/photos/services/site-photo-service";
+import type { Photo } from "@/features/photos/types/photo.types";
+import { arrangePhotos, toRows, whereCounts, withUploads, type GridItem, type PhotoView } from "@/features/photos/utils/photo-view";
+import { DashError } from "@/shared/components/dash-states";
+import { EASE_OUT_FN, Press } from "@/shared/components/motion";
+import { Bone, Skeleton } from "@/shared/components/skeleton";
+import { Toast } from "@/shared/components/toast";
+import { useToast } from "@/shared/hooks/use-toast";
+import { backOr, projectHref } from "@/shared/utils/navigation";
 import { sitePhotos as t, you } from "@/strings";
 import { card, color, screen, shadowSoft } from "@/theme";
 
@@ -40,7 +43,7 @@ export default function SitePhotos() {
   const [reloading, setReloading] = useState(false);
   const [changed, setChanged] = useState(false); // the page opens still; only a filter change fades the grid in (rule 7)
   const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [toast, setToast] = useState<string>();
+  const { toast, say } = useToast();
 
   const load = useCallback(() => {
     let live = true;
@@ -61,8 +64,7 @@ export default function SitePhotos() {
 
   const takePhoto = async () => {
     if (await takeSitePhoto(id)) return;
-    setToast(t.cameraDenied);
-    setTimeout(() => setToast(undefined), 3000);
+    say(t.cameraDenied);
   };
 
   // The tap only swaps the grid for its light skeleton, so the bar's thumb and chips move straight away; the photos

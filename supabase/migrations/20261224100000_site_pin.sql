@@ -1,7 +1,7 @@
 -- Migration 17: the contractor marks the exact site (DM35, DM43).
 -- The owner's address point is Google's guess; the contractor moves the pin onto the plot, within 500 m of it.
 -- Photos are measured from this pin (D26), so none can be posted until it is set.
--- The 500 m limit is mirrored in apps/mobile/src/lib/site-geo.ts (LIMIT_M): change both.
+-- The 500 m limit is mirrored in apps/mobile/src/features/site/utils/site-geo.ts (LIMIT_M): change both.
 
 -- Only pin_site() sets the site from now on, so every change is checked and logged.
 revoke update (site_lat, site_lng) on public.project from authenticated;

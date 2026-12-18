@@ -51,7 +51,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node src/lib/phone.test.ts && node src/lib/dob.test.ts && node src/lib/progress.test.ts && node src/lib/updates.test.ts && node src/lib/setup.test.ts && node src/lib/document-rules.test.ts && node src/lib/budget-rules.test.ts && node src/lib/site-geo.test.ts && node src/lib/money.test.ts && node src/lib/photo-view.test.ts"
+    "test": "node src/features/auth/utils/phone.test.ts && node src/features/account/utils/dob.test.ts && node src/features/projects/utils/progress.test.ts && node src/features/updates/utils/updates.test.ts && node src/features/setup/utils/setup.test.ts && node src/features/documents/utils/document-rules.test.ts && node src/features/budget/utils/budget-rules.test.ts && node src/features/site/utils/site-geo.test.ts && node src/features/budget/utils/budget-course.test.ts && node src/features/photos/utils/photo-view.test.ts && node src/shared/utils/naira.test.ts && node src/shared/utils/format.test.ts"
   },
   "private": true
 }

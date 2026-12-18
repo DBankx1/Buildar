@@ -1,8 +1,8 @@
 import { Settings, Type, Wind } from "lucide-react-native";
 import { Linking, Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
-import { Press } from "@/components/motion";
-import { SubPage } from "@/components/sub-page";
+import { Press } from "@/shared/components/motion";
+import { SubPage } from "@/shared/components/sub-page";
 import { you as t } from "@/strings";
 import { card, color, radius } from "@/theme";
 

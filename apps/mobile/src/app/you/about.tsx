@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
-import { Logo } from "@/components/logo";
-import { SubPage } from "@/components/sub-page";
-import { appVersion } from "@/lib/version";
+import { Logo } from "@/shared/components/logo";
+import { SubPage } from "@/shared/components/sub-page";
+import { appVersion } from "@/shared/utils/version";
 import { you as t } from "@/strings";
 import { card, color } from "@/theme";
 

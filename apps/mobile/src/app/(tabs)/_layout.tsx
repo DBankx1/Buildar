@@ -1,10 +1,10 @@
 import { router, Tabs, useFocusEffect } from "expo-router";
 import { Activity, CheckCheck, House, UserRound, Users } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import { FloatingBar, type BarItem } from "@/components/floating-bar";
-import { useAuth } from "@/lib/auth";
-import { loadReviewQueue } from "@/lib/dashboard";
-import { useLiveUnread, useUnread } from "@/lib/unread";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { loadReviewQueue } from "@/features/reviews/repositories/review-repository";
+import { useLiveUnread, useUnread } from "@/features/updates/hooks/use-unread";
+import { FloatingBar, type BarItem } from "@/shared/components/floating-bar";
 import { dash as t } from "@/strings";
 
 const items = (unread: number): BarItem[] => [

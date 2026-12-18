@@ -6,21 +6,21 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, { useDerivedValue, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { DashError } from "@/components/dash-states";
-import { Dim, EASE_OUT, Press } from "@/components/motion";
-import { SiteSkeleton } from "@/components/screen-skeletons";
-import { SiteMap, SiteMapSkeleton } from "@/components/site-map";
-import { Skeleton } from "@/components/skeleton";
-import { usePinMotion } from "@/components/site-pin";
-import { SiteSheet } from "@/components/site-sheet";
-import { useAuth } from "@/lib/auth";
-import { currentFix } from "@/lib/location";
-import { backOr, projectHref } from "@/lib/navigation";
-import { siteTiles } from "@/lib/places";
-import { isTooFar, loadSite, pinSite, type Site } from "@/lib/site";
+import { DashError } from "@/shared/components/dash-states";
+import { Dim, EASE_OUT, Press } from "@/shared/components/motion";
+import { SiteSkeleton } from "@/features/projects/components/screen-skeletons";
+import { SiteMap, SiteMapSkeleton } from "@/features/site/components/site-map";
+import { Skeleton } from "@/shared/components/skeleton";
+import { usePinMotion } from "@/features/site/components/site-pin";
+import { SiteSheet } from "@/features/site/components/site-sheet";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { currentFix } from "@/infrastructure/location";
+import { backOr, projectHref } from "@/shared/utils/navigation";
+import { siteTiles } from "@/features/site/repositories/places-repository";
+import { isTooFar, loadSite, pinSite, type Site } from "@/features/site/repositories/site-repository";
 import {
   COLS, distanceM, formatPoint, LIMIT_M, limitDp, metresPerDp, ROWS, roundedM, toOffset, toPoint, type Offset, type Point,
-} from "@/lib/site-geo";
+} from "@/features/site/utils/site-geo";
 import { dash, site as t } from "@/strings";
 import { card, color } from "@/theme";
 

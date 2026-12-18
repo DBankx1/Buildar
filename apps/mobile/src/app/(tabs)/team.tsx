@@ -1,9 +1,9 @@
 import { useCallback } from "react";
-import { PersonRow, PersonRowSkeleton } from "@/components/person-row";
-import { TabPage } from "@/components/tab-page";
-import { useAuth } from "@/lib/auth";
-import { listTeam, type Teammate } from "@/lib/team";
-import { useOnFocus } from "@/lib/use-on-focus";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { PersonRow, PersonRowSkeleton } from "@/features/team/components/person-row";
+import { listTeam, type Teammate } from "@/features/team/repositories/team-repository";
+import { TabPage } from "@/shared/components/tab-page";
+import { useOnFocus } from "@/shared/hooks/use-on-focus";
 import { team as t, updates } from "@/strings";
 
 // "Contractor on Lekki duplex", or "Contractor on 2 projects" when it's the same role everywhere.

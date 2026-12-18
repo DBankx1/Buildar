@@ -3,29 +3,29 @@ import { Check, Clock, Eye, MessageSquare, Users, X } from "lucide-react-native"
 import { useCallback, useEffect, useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AccessSwitch } from "@/components/access-switch";
-import { Chip } from "@/components/chip";
-import { DashError } from "@/components/dash-states";
-import { DecidePanel } from "@/components/decide-panel";
-import { DocPanel, DocPerson } from "@/components/doc-panel";
-import { DocTop } from "@/components/doc-top";
-import { Reveal } from "@/components/motion";
-import { PickTiles } from "@/components/pick-tiles";
-import { SubPageSkeleton } from "@/components/screen-skeletons";
-import { SubPage } from "@/components/sub-page";
-import { Toast } from "@/components/toast";
-import { VersionList } from "@/components/version-list";
-import { FieldError } from "@/components/field-error";
-import { useAuth } from "@/lib/auth";
-import { canReplace, fixedAccess, formatOf, needsReview, reviewState, sees, type Decision } from "@/lib/document-rules";
-import {
-  downloadDocument, fileLink, loadDocuments, MAX_BYTES, openDocument, pickFile, reviewDocument, shareDocument, uploadDocument, type Doc,
-} from "@/lib/documents";
-import { when } from "@/lib/progress";
-import { useOnFocus } from "@/lib/use-on-focus";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { DecidePanel } from "@/features/documents/components/decide-panel";
+import { DocPanel, DocPerson } from "@/features/documents/components/doc-panel";
+import { DocTop } from "@/features/documents/components/doc-top";
+import { VersionList } from "@/features/documents/components/version-list";
+import { downloadDocument, fileLink, loadDocuments, MAX_BYTES, openDocument, reviewDocument, shareDocument, uploadDocument, type Doc } from "@/features/documents/repositories/document-repository";
+import { canReplace, fixedAccess, formatOf, needsReview, reviewState, sees, type Decision } from "@/features/documents/utils/document-rules";
+import { SubPageSkeleton } from "@/features/projects/components/screen-skeletons";
+import { pickFile } from "@/infrastructure/file-picker";
+import { AccessSwitch } from "@/shared/components/access-switch";
+import { Chip } from "@/shared/components/chip";
+import { DashError } from "@/shared/components/dash-states";
+import { FieldError } from "@/shared/components/field-error";
+import { Reveal } from "@/shared/components/motion";
+import { PickTiles } from "@/shared/components/pick-tiles";
+import { SubPage } from "@/shared/components/sub-page";
+import { Toast } from "@/shared/components/toast";
+import { useOnFocus } from "@/shared/hooks/use-on-focus";
+import { useToast } from "@/shared/hooks/use-toast";
+import { when } from "@/shared/utils/format";
+import { backOr, projectHref } from "@/shared/utils/navigation";
 import { dash, docs as t, projectSetup } from "@/strings";
 import { color } from "@/theme";
-import { backOr, projectHref } from "@/lib/navigation";
 
 // One paper: open it, download it, add a new version, and, by role, decide on it (contractor, drawings)
 // or choose who sees it and see who opened it (owner). PRODUCT D41.
@@ -39,7 +39,7 @@ export default function DocumentPage() {
   const [replacing, setReplacing] = useState(false);
   const [shared, setShared] = useState<Record<string, boolean>>({}); // switches flipped on this visit
   const [error, setError] = useState<string | null>(null);
-  const [toast, setToast] = useState<string>();
+  const { toast, say } = useToast();
 
   const paper = data?.papers.find((p) => p.type === type);
   const preview = usePreview(paper?.versions[0]);
@@ -53,7 +53,6 @@ export default function DocumentPage() {
   const state = reviewState(paper.section, newest.version, paper.reviews);
   const decision = paper.reviews.find((r) => r.version === newest.version);
   const contractor = data.team.find((m) => m.role === "contractor");
-  const say = (text: string) => { setToast(text); setTimeout(() => setToast((now) => (now === text ? undefined : now)), 3000); };
   const fail = (message = t.failed) => setError(message);
 
   const view = (doc: Doc) => {

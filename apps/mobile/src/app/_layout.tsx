@@ -1,7 +1,7 @@
-import { Sentry } from "@/lib/sentry"; // first, so it sees everything after it
+import { Sentry } from "@/infrastructure/sentry"; // first, so it sees everything after it
 import { Stack } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { AuthProvider, useAuth } from "@/lib/auth";
+import { AuthProvider, useAuth } from "@/features/auth/hooks/use-auth";
 
 export default Sentry.wrap(RootLayout);
 // A screen that crashes shows Expo Router's "try again" screen instead of a blank app; metro.config.js wraps it so it reports to Sentry.

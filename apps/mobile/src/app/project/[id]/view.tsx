@@ -5,18 +5,18 @@ import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FormatTile } from "@/components/format-tile";
-import { EASE_OUT, Press } from "@/components/motion";
-import { Bone, Skeleton } from "@/components/skeleton";
-import { SolidButton } from "@/components/solid-button";
-import { ZoomImage } from "@/components/zoom-image";
-import { FieldError } from "@/components/field-error";
-import { formatOf } from "@/lib/document-rules";
-import { downloadDocument, fileLink, loadVersion } from "@/lib/documents";
-import { useOnFocus } from "@/lib/use-on-focus";
+import { FormatTile } from "@/features/documents/components/format-tile";
+import { downloadDocument, fileLink, loadVersion } from "@/features/documents/repositories/document-repository";
+import { formatOf } from "@/features/documents/utils/document-rules";
+import { FieldError } from "@/shared/components/field-error";
+import { EASE_OUT, Press } from "@/shared/components/motion";
+import { Bone, Skeleton } from "@/shared/components/skeleton";
+import { SolidButton } from "@/shared/components/solid-button";
+import { ZoomImage } from "@/shared/components/zoom-image";
+import { useOnFocus } from "@/shared/hooks/use-on-focus";
+import { backOr, projectHref } from "@/shared/utils/navigation";
 import { dash, docs as t } from "@/strings";
 import { color } from "@/theme";
-import { backOr, projectHref } from "@/lib/navigation";
 
 // The viewer: the format decides the view (PRODUCT D41). A photo opens here to pinch and drag; a CAD drawing
 // or a sheet gets a way to another app. PDFs open in the in-app browser, which pages them natively.

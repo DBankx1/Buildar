@@ -2,14 +2,14 @@ import { useLocalSearchParams } from "expo-router";
 import { UserPlus } from "lucide-react-native";
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
-import { SolidButton } from "@/components/solid-button";
-import { SubPage } from "@/components/sub-page";
-import { FieldError } from "@/components/field-error";
-import { toPhone } from "@/lib/phone";
-import { inviteContractor } from "@/lib/projects";
+import { toPhone } from "@/features/auth/utils/phone";
+import { inviteContractor } from "@/features/projects/repositories/project-repository";
+import { FieldError } from "@/shared/components/field-error";
+import { SolidButton } from "@/shared/components/solid-button";
+import { SubPage } from "@/shared/components/sub-page";
+import { backOr, projectHref } from "@/shared/utils/navigation";
 import { projectSetup as t } from "@/strings";
 import { card, color, radius } from "@/theme";
-import { backOr, projectHref } from "@/lib/navigation";
 
 // Once the owner's part of setup is done: invite the contractor by phone (DM18). The database refuses it earlier.
 export default function Invite() {

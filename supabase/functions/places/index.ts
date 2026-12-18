@@ -7,7 +7,7 @@
 // POST { action: "map", lat, lng, wide: true } -> { images: [6] }: the site pin's ground, 2 across by 3 down, row by row, JPEG
 
 const KEY = Deno.env.get("GOOGLE_MAPS_API_KEY");
-const ZOOM = 17; // close enough to see each building's outline; mirrored in apps/mobile/src/lib/site-geo.ts
+const ZOOM = 17; // close enough to see each building's outline; mirrored in apps/mobile/src/features/site/utils/site-geo.ts
 const TILE = 640; // px per side at scale 1, the most the Static API gives
 
 // The latitude `dy` map pixels south of `lat` at ZOOM (Web Mercator), so tiles meet without a seam.
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
       return image ? Response.json({ image }) : fail(502, "google map failed");
     }
     // The site pin's ground: six 640 px squares at ZOOM around the address, which the app
-    // lays out at one map pixel per dp (lib/site-geo.ts reads its scale from these numbers). No icons, softer colour.
+    // lays out at one map pixel per dp (features/site/utils/site-geo.ts reads its scale from these numbers). No icons, softer colour.
     const style = "&style=feature:poi%7Cvisibility:off&style=feature:transit%7Cvisibility:off&style=saturation:-40&format=jpg";
     // Columns either side of the point, rows above, on and below it: enough for a pin 500 m out in any direction.
     const world = 256 * 2 ** ZOOM;

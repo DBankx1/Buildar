@@ -1,4 +1,3 @@
-import type { ProjectTab } from "@/lib/updates";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Clock, FileText, Images, Layers, LayoutGrid, MapPin, Settings, TriangleAlert, Wallet } from "lucide-react-native";
@@ -8,33 +7,41 @@ import { StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedReaction, useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { DashError } from "@/components/dash-states";
-import { BudgetCard } from "@/components/budget-card";
-import { DocumentsTab } from "@/components/documents-tab";
-import { useArrive } from "@/components/motion";
-import { ProjectSkeleton } from "@/components/screen-skeletons";
-import { FloatingBar, type BarItem } from "@/components/floating-bar";
-import { IssueRow } from "@/components/issue-row";
-import { MoneyCard } from "@/components/money-card";
-import { FromSite } from "@/components/from-site";
-import { HERO_HEIGHT, HeroTitle, ProjectHero } from "@/components/project-hero";
-import { ProjectTopBar } from "@/components/project-top-bar";
-import { ProgressCard } from "@/components/progress-card";
-import { ReviewCard } from "@/components/review-card";
-import { SetupCard } from "@/components/setup-card";
-import { SetupNote } from "@/components/setup-note";
-import { TeamRow } from "@/components/team-row";
-import { Toast } from "@/components/toast";
-import { useAuth } from "@/lib/auth";
-import { loadProject, loadReview, type Photo, type ProjectSummary, type Review } from "@/lib/dashboard";
-import { rowOrder, withUploads } from "@/lib/photo-view";
-import { retryUpload, takePosted, takeSitePhoto, useUploads } from "@/lib/site-photos";
-import { onSite, progress, when } from "@/lib/progress";
-import { SECTIONS, STEPS, type StepKey } from "@/lib/setup";
-import { isBuilding, setupFor } from "@/lib/setup-view";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { BudgetCard } from "@/features/budget/components/budget-card";
+import { MoneyCard } from "@/features/budget/components/money-card";
+import { DocumentsTab } from "@/features/documents/components/documents-tab";
+import { FromSite } from "@/features/photos/components/from-site";
+import { retryUpload, takePosted, useUploads } from "@/features/photos/hooks/use-uploads";
+import { takeSitePhoto } from "@/features/photos/services/site-photo-service";
+import type { Photo } from "@/features/photos/types/photo.types";
+import { rowOrder, withUploads } from "@/features/photos/utils/photo-view";
+import { IssueRow } from "@/features/projects/components/issue-row";
+import { ProgressCard } from "@/features/projects/components/progress-card";
+import { HERO_HEIGHT, HeroTitle, ProjectHero } from "@/features/projects/components/project-hero";
+import { ProjectTopBar } from "@/features/projects/components/project-top-bar";
+import { ProjectSkeleton } from "@/features/projects/components/screen-skeletons";
+import { loadProject } from "@/features/projects/repositories/project-repository";
+import type { ProjectSummary } from "@/features/projects/types/project.types";
+import { progress } from "@/features/projects/utils/progress";
+import { ReviewCard } from "@/features/reviews/components/review-card";
+import { loadReview, type Review } from "@/features/reviews/repositories/review-repository";
+import { SetupCard } from "@/features/setup/components/setup-card";
+import { SetupNote } from "@/features/setup/components/setup-note";
+import { SECTIONS, STEPS, type StepKey } from "@/features/setup/utils/setup";
+import { isBuilding, setupFor } from "@/features/setup/utils/setup-view";
+import { onSite } from "@/features/site/utils/site-geo";
+import { TeamRow } from "@/features/team/components/team-row";
+import type { ProjectTab } from "@/features/updates/utils/updates";
+import { DashError } from "@/shared/components/dash-states";
+import { FloatingBar, type BarItem } from "@/shared/components/floating-bar";
+import { useArrive } from "@/shared/components/motion";
+import { Toast } from "@/shared/components/toast";
+import { useToast } from "@/shared/hooks/use-toast";
+import { when } from "@/shared/utils/format";
+import { backOr } from "@/shared/utils/navigation";
 import { budget as budgetStrings, dash as t, projectMenu as pm, projectSetup as st, site as siteStrings, sitePhotos as sp } from "@/strings";
 import { color, screen, shadowUp } from "@/theme";
-import { backOr } from "@/lib/navigation";
 
 const SOLID_AT = HERO_HEIGHT - 150; // scroll offset where the frosted top bar has fully faded in
 type Tab = ProjectTab;
@@ -50,13 +57,12 @@ export default function Project() {
   const [landed, setLanded] = useState<string | null>(null); // a photo just posted from the From site row
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<Tab>(startTab && BUILT.includes(startTab) ? startTab : "overview");
-  const [toast, setToast] = useState<string>();
+  const { toast, say } = useToast();
   const [solid, setSolid] = useState(false);
   const [arrived, setArrived] = useState(false); // the build just took over from setup, while this screen was open
   const arrive = useArrive(arrived);
-  const buildingBefore = useRef<boolean>(undefined);
   const approvedBefore = useRef<number>(undefined);
-  const setUpBefore = useRef<boolean>(undefined);
+  const buildingBefore = useRef<boolean>(undefined);
   const scrollY = useSharedValue(0);
 
   const load = useCallback(() => {
@@ -68,20 +74,13 @@ export default function Project() {
       // Coming back from the review sheet with one more stage approved: say so (UI19 rule 1).
       if (approvedBefore.current !== undefined && at.approved > approvedBefore.current) {
         const done = at.stages.filter((s) => s.status === "approved").at(-1);
-        setToast(t.approvedToast(done?.name ?? ""));
-        setTimeout(() => live && setToast(undefined), 3000);
+        say(t.approvedToast(done?.name ?? ""));
       }
       approvedBefore.current = at.approved;
-      // Coming back with setup just finished (the contractor marked the site): say so once.
-      const setUp = isBuilding(p.project);
-      if (setUpBefore.current === false && setUp) {
-        setToast(st.setUpToast);
-        setTimeout(() => live && setToast(undefined), 3000);
-      }
-      setUpBefore.current = setUp;
-      // The build taking over from setup while you watch (rare): the overview cards rise into place once.
+      // Setup just finished (the contractor marked the site): say so once, and the overview cards rise into place.
       const building = isBuilding(p.project);
       if (buildingBefore.current === false && building) {
+        say(st.setUpToast);
         setArrived(true);
         setTimeout(() => setArrived(false), 1000); // so switching tabs later doesn't replay it
       }
@@ -90,7 +89,7 @@ export default function Project() {
       setData({ ...p, review });
     }, () => live && setFailed(true));
     return () => { live = false; };
-  }, [id, session?.user.id]);
+  }, [id, session?.user.id, say]);
   useFocusEffect(load);
 
   // A photo going up shows where it will land; when the server has it, reload so it's there for good, with a success tick.
@@ -104,11 +103,6 @@ export default function Project() {
     }
     postedBefore.current = posted;
   }, [posted, load]);
-
-  const say = useCallback((text: string) => {
-    setToast(text);
-    setTimeout(() => setToast((now) => (now === text ? undefined : now)), 3000);
-  }, []);
 
   const onScroll = useAnimatedScrollHandler((e) => { scrollY.set(e.contentOffset.y); });
   // The status bar turns dark once the frosted bar covers the photo; React hears only the crossing.
@@ -124,6 +118,8 @@ export default function Project() {
   const seesMoney = owner || budget > 0;
   const current = at.current;
   const newest = recent[0];
+  const contractor = p.team.find((m) => m.role === "contractor");
+  const ownerColour = p.team.find((m) => m.role === "owner")?.colour ?? null;
   const canTake = (owner || p.role === "contractor") && p.setup.sitePinned;
   const openReview = () => router.push({ pathname: "/project/[id]/review", params: { id } });
   const openPhotos = () => router.push({ pathname: "/project/[id]/photos",
@@ -171,8 +167,8 @@ export default function Project() {
           ) : tab === "money" ? (
             <View style={styles.stack}>
               <BudgetCard glance={p.budget} role={p.role} owner={setup.owner}
-                contractor={p.team.find((m) => m.role === "contractor")?.name ?? null}
-                colours={{ owner: p.team.find((m) => m.role === "owner")?.colour ?? null, contractor: p.team.find((m) => m.role === "contractor")?.colour ?? null }}
+                contractor={contractor?.name ?? null}
+                colours={{ owner: ownerColour, contractor: contractor?.colour ?? null }}
                 spentKobo={spent} onOpen={() => openStep("budget")} />
             </View>
           ) : tab !== "overview" ? (

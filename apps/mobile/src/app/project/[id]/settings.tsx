@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text } from "react-native";
-import { SubPage } from "@/components/sub-page";
-import { projectHref } from "@/lib/navigation";
+import { SubPage } from "@/shared/components/sub-page";
+import { projectHref } from "@/shared/utils/navigation";
 import { projectMenu as t } from "@/strings";
 import { color } from "@/theme";
 

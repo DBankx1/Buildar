@@ -1,9 +1,10 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { AuthScreen } from "@/components/auth-screen";
-import { ErrorLine, Field, MainButton } from "@/components/auth-controls";
-import { authMessage, useAuth } from "@/lib/auth";
-import { wasInvited } from "@/lib/projects";
+import { AuthScreen } from "@/features/auth/components/auth-screen";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { wasInvited } from "@/features/projects/repositories/project-repository";
+import { ErrorLine, Field, MainButton } from "@/shared/components/form-controls";
+import { errorMessage } from "@/shared/utils/error-message";
 import { auth as t } from "@/strings";
 
 export default function YourName() {
@@ -23,7 +24,7 @@ export default function YourName() {
       if (message) return setError(message);
       router.replace(invited ? "/welcome" : "/new-project");
     } catch (e) {
-      setError(authMessage(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

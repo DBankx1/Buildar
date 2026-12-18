@@ -1,6 +1,6 @@
 -- Migration 11: the Documents tab (PRODUCT D41, DATA_MODEL DM37).
 -- The owner shares one paper with one person, people ask to see papers, and the contractor approves,
--- rejects or asks for changes to each drawing. Rules mirrored in apps/mobile/src/lib/document-rules.ts: change both.
+-- rejects or asks for changes to each drawing. Rules mirrored in apps/mobile/src/features/documents/utils/document-rules.ts: change both.
 
 -- ---------- who sees a paper: the section's default, unless the owner set it for that person ----------
 

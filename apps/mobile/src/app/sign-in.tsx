@@ -1,9 +1,10 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { AuthScreen } from "@/components/auth-screen";
-import { ErrorLine, Field, MainButton } from "@/components/auth-controls";
-import { authMessage, sendCode as requestCode } from "@/lib/auth";
-import { toPhone } from "@/lib/phone";
+import { AuthScreen } from "@/features/auth/components/auth-screen";
+import { sendCode as requestCode } from "@/features/auth/repositories/auth-repository";
+import { toPhone } from "@/features/auth/utils/phone";
+import { ErrorLine, Field, MainButton } from "@/shared/components/form-controls";
+import { errorMessage } from "@/shared/utils/error-message";
 import { auth as t } from "@/strings";
 
 export default function SignIn() {
@@ -20,7 +21,7 @@ export default function SignIn() {
       await requestCode(phone);
       router.push({ pathname: "/verify", params: { phone } });
     } catch (e) {
-      setError(authMessage(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

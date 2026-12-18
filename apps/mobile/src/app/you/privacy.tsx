@@ -1,5 +1,5 @@
-import { InfoList } from "@/components/info-list";
-import { SubPage } from "@/components/sub-page";
+import { InfoList } from "@/shared/components/info-list";
+import { SubPage } from "@/shared/components/sub-page";
 import { you as t } from "@/strings";
 
 

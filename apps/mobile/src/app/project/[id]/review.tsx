@@ -4,17 +4,17 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Animated, { LinearTransition, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Checklist } from "@/components/checklist";
-import { ReviewSkeleton } from "@/components/screen-skeletons";
-import { Crossfade, EASE_OUT_FN, Press } from "@/components/motion";
-import { ReviewPhotos } from "@/components/review-photos";
-import { FieldError } from "@/components/field-error";
-import { authMessage } from "@/lib/auth";
-import { decide, loadReview, type Review } from "@/lib/dashboard";
-import { when } from "@/lib/progress";
+import { ReviewSkeleton } from "@/features/projects/components/screen-skeletons";
+import { Checklist } from "@/features/reviews/components/checklist";
+import { ReviewPhotos } from "@/features/reviews/components/review-photos";
+import { decide, loadReview, type Review } from "@/features/reviews/repositories/review-repository";
+import { FieldError } from "@/shared/components/field-error";
+import { Crossfade, EASE_OUT_FN, Press } from "@/shared/components/motion";
+import { errorMessage } from "@/shared/utils/error-message";
+import { when } from "@/shared/utils/format";
+import { backOr, projectHref } from "@/shared/utils/navigation";
 import { dash as t } from "@/strings";
 import { color, radius } from "@/theme";
-import { backOr, projectHref } from "@/lib/navigation";
 
 type Step = "look" | "changes" | "sending" | "approved";
 
@@ -31,7 +31,7 @@ export default function ReviewSheet() {
 
   useEffect(() => {
     let live = true;
-    loadReview(id).then((r) => live && setReview(r), (e) => live && setError(authMessage(e)));
+    loadReview(id).then((r) => live && setReview(r), (e) => live && setError(errorMessage(e)));
     return () => { live = false; };
   }, [id]);
 
@@ -50,7 +50,7 @@ export default function ReviewSheet() {
       setStep("approved"); // the label turns into a tick, then the sheet closes (UI19 rule 3)
       setTimeout(() => backOr(projectHref(id)), reduced ? 300 : 650);
     } catch (e) {
-      setError(authMessage(e));
+      setError(errorMessage(e));
       setStep(outcome === "rejected" ? "changes" : "look");
     }
   };

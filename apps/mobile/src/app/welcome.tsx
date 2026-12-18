@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { ErrorLine, MainButton } from "@/components/auth-controls";
-import { Reveal } from "@/components/motion";
-import { FormSkeleton } from "@/components/screen-skeletons";
-import { SetupScreen } from "@/components/setup-screen";
-import { TeamCard, type Row } from "@/components/team-card";
-import { authMessage, useAuth } from "@/lib/auth";
-import { loadInvite, type Invite } from "@/lib/projects";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { FormSkeleton } from "@/features/projects/components/screen-skeletons";
+import { loadInvite, type Invite } from "@/features/projects/repositories/project-repository";
+import { TeamCard, type Row } from "@/features/team/components/team-card";
+import { ErrorLine, MainButton } from "@/shared/components/form-controls";
+import { Reveal } from "@/shared/components/motion";
+import { SetupScreen } from "@/shared/components/setup-screen";
+import { errorMessage } from "@/shared/utils/error-message";
 import { auth as a, setup as t } from "@/strings";
 import { radius } from "@/theme";
 
@@ -19,7 +20,7 @@ export default function Welcome() {
 
   useEffect(() => {
     // A failed load must not trap them here; Continue still works.
-    loadInvite(userId).then(setInvite, (e) => { setError(authMessage(e)); setInvite(null); });
+    loadInvite(userId).then(setInvite, (e) => { setError(errorMessage(e)); setInvite(null); });
   }, [userId]);
 
   if (invite === undefined) return <FormSkeleton />;

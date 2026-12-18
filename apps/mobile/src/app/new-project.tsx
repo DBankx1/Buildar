@@ -1,16 +1,17 @@
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { BackHandler, StyleSheet, View } from "react-native";
-import { AboutYouForm } from "@/components/about-you-form";
-import { ErrorLine, Field, Label, MainButton } from "@/components/auth-controls";
-import { FormSkeleton } from "@/components/screen-skeletons";
-import { SetupScreen } from "@/components/setup-screen";
-import { SiteSearch } from "@/components/site-search";
-import { TeamCard, type Row } from "@/components/team-card";
-import { authMessage, useAuth } from "@/lib/auth";
-import { detailsError, emptyDetails, loadOwnerDetails, saveOwnerDetails, type OwnerDetails } from "@/lib/owner";
-import type { Place } from "@/lib/places";
-import { saveProject } from "@/lib/projects";
+import { AboutYouForm } from "@/features/account/components/about-you-form";
+import { detailsError, emptyDetails, loadOwnerDetails, saveOwnerDetails, type OwnerDetails } from "@/features/account/repositories/owner-repository";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { FormSkeleton } from "@/features/projects/components/screen-skeletons";
+import { saveProject } from "@/features/projects/repositories/project-repository";
+import { SiteSearch } from "@/features/site/components/site-search";
+import type { Place } from "@/features/site/repositories/places-repository";
+import { TeamCard, type Row } from "@/features/team/components/team-card";
+import { ErrorLine, Field, Label, MainButton } from "@/shared/components/form-controls";
+import { SetupScreen } from "@/shared/components/setup-screen";
+import { errorMessage } from "@/shared/utils/error-message";
 import { setup as t } from "@/strings";
 
 enum Step { About, Name, Site, Invite } // Invite: points on to project setup, where the invite now happens
@@ -61,7 +62,7 @@ export default function NewProject() {
       await save();
       go(next);
     } catch (e) {
-      setError(authMessage(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
