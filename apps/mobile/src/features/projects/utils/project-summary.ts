@@ -48,8 +48,8 @@ export function summarise(row: ProjectRow, me: string, photo: Photo | null): Pro
     alerts: row.budget_alert.filter((a) => a.stage_id && building.has(a.stage_id)).length,
     disputes: row.payment.filter((p) => p.contractor_status === "disputed").length,
     docAsks: row.document_request.filter((r) => r.state === "asked").length,
-    openIssues: row.stage.flatMap((s) => s.issue).filter((i) => i.status === "open")
-      .map((i) => ({ id: i.id, title: i.title, raisedBy: i.raiser?.name ?? "", raisedAt: i.created_at }))
+    openIssues: row.stage.flatMap((s) => s.issue.filter((i) => i.status === "open")
+      .map((i) => ({ id: i.id, title: i.title, stage: s.name, raisedBy: i.raiser?.name ?? "", raisedAt: i.created_at })))
       .sort((a, b) => b.raisedAt.localeCompare(a.raisedAt)),
     pendingPaymentKobo: sum(row.payment.filter((p) => p.contractor_status === "pending")),
     budgetTurns: (role === "owner" || role === "contractor") && contractorOn

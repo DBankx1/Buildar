@@ -16,7 +16,7 @@ import { retryUpload, takePosted, useUploads } from "@/features/photos/hooks/use
 import { takeSitePhoto } from "@/features/photos/services/site-photo-service";
 import type { Photo } from "@/features/photos/types/photo.types";
 import { OVERVIEW_PHOTOS, rowOrder, withUploads } from "@/features/photos/utils/photo-view";
-import { IssueRow } from "@/features/projects/components/issue-row";
+import { OpenIssues } from "@/features/projects/components/open-issues";
 import { ProgressCard } from "@/features/projects/components/progress-card";
 import { HERO_HEIGHT, HeroTitle, ProjectHero } from "@/features/projects/components/project-hero";
 import { ProjectTopBar } from "@/features/projects/components/project-top-bar";
@@ -259,14 +259,7 @@ export default function Project() {
               onOpen={(photo) => router.push({ pathname: "/project/[id]/site-photo", params: { id, photo } })}
             />
           )}
-          {tab === "overview" && p.openIssues.length > 0 && (
-            <>
-              <Text style={styles.h3} accessibilityRole="header">{t.openIssues(p.openIssues.length)}</Text>
-              <View style={styles.stack}>
-                {p.openIssues.slice(0, 3).map((i) => <IssueRow key={i.id} title={i.title} detail={t.raised(i.raisedBy, when(i.raisedAt))} />)}
-              </View>
-            </>
-          )}
+          {tab === "overview" && (building || p.openIssues.length > 0) && <OpenIssues projectId={id} issues={p.openIssues} />}
           {tab === "overview" && p.team.length > 0 && (
             <>
               <Text style={styles.h3} accessibilityRole="header">{t.teamTitle}</Text>

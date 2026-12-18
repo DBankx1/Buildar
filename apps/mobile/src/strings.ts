@@ -229,6 +229,9 @@ export const dash = {
   fromSite: "Photos",
   openIssues: (n: number) => (n === 1 ? "Open issue" : "Open issues"),
   raised: (by: string, when: string) => `Raised by ${by || "someone"}, ${when}`,
+  moreIssues: (n: number) => `+${n} more`,
+  noIssues: "No open issues",
+  noIssuesBody: "When someone raises a problem on site, it shows up here.",
   teamTitle: "Team",
   role: {
     owner: "Owner",

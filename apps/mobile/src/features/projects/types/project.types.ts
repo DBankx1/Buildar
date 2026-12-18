@@ -7,7 +7,7 @@ import type { SetupFacts } from "@/features/setup/utils/setup";
 
 export type Stage = { id: string; name: string; position: number; status: StageStatus; budgetKobo: number; spentKobo: number };
 export type Person = { id: string; name: string; role: string; colour: string | null };
-export type Issue = { id: string; title: string; raisedBy: string; raisedAt: string };
+export type Issue = { id: string; title: string; stage: string; raisedBy: string; raisedAt: string };
 
 export type ProjectSummary = {
   id: string;
