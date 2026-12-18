@@ -3,6 +3,7 @@ import { Eye } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
 import { initial, tintFor } from "@/shared/components/faces";
 import { Press } from "@/shared/components/motion";
+import { signedImage } from "@/shared/utils/signed-image";
 import { dash as t } from "@/strings";
 import { color, radius, shadow } from "@/theme";
 
@@ -24,7 +25,7 @@ export function ReviewCard({ title, meta, by, byColour, thumbs, onOpen }: {
       {thumbs.length > 0 && (
         <View style={styles.thumbs}>
           {thumbs.slice(0, 3).map((p, i) => (
-            <Image key={i} source={p.url} style={[styles.thumb, i === 0 && styles.first]} contentFit="cover" transition={150}
+            <Image key={i} source={signedImage(p.url)} style={[styles.thumb, i === 0 && styles.first]} contentFit="cover" transition={150}
               alt={p.label} accessible accessibilityRole="image" accessibilityLabel={p.label} />
           ))}
         </View>

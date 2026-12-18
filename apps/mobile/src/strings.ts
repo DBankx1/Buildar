@@ -287,6 +287,8 @@ export const updates = {
     `${who} posted ${n === 1 ? "a photo" : `${n} photos`} of ${stage}`,
   sitePhotos: (who: string, n: number) =>
     `${who} posted ${n === 1 ? "a photo" : `${n} photos`} of the site`,
+  photoRemoved: (who: string, stage: string | null) =>
+    `${who} removed a photo ${stage ? `of ${stage}` : "of the site"}`,
   issueOpened: (who: string, title: string) =>
     `${who} raised an issue: ${title}`,
   issueUpdated: (who: string, action: string) =>
@@ -985,6 +987,7 @@ export const budget = {
       ? `${plural(n, "item")} ${waits(n)} for you. Agree on each stage or suggest another amount.`
       : "Waiting on the other side. You'll get an update when it moves.",
   setupOpen: "Open the budget",
+  changeTitle: "The budget needs your answer",
   someone: "your contractor",
   theOwner: "the owner",
 };
@@ -1061,6 +1064,25 @@ export const sitePhotos = {
   noneOnBody: "Photos taken within 100 m of the site show here.",
   loadFailed: "Couldn't load the site photos.",
   tryAgain: "Try again",
+  // the viewer
+  openHint: "Opens the photo",
+  viewerTitle: "Site photo",
+  viewerClose: "Close photo",
+  takenAt: (day: string, time: string) => `${day}, ${time}`,
+  serverTime: "Time from Buildar's server",
+  takenBy: (name: string) => `Taken by ${name}`,
+  takenByYou: "Taken by you",
+  farFrom: (d: string) => `Taken ${d} from site`,
+  noPin: "Taken before the site was marked",
+  save: "Save to Photos",
+  saved: "Saved to Photos",
+  saveDenied: "Allow Buildar to add photos in Settings to save this one.",
+  saveFailed: "Couldn't save the photo. Check your connection and try again.",
+  remove: "Hold to remove photo",
+  removing: "Keep holding to remove",
+  removed: "Removed",
+  removeFailed: "Couldn't remove the photo. Check your connection and try again.",
+  openFailed: "Couldn't open this photo.",
 };
 
 export const site = {

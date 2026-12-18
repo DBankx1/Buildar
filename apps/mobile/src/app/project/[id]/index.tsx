@@ -15,7 +15,7 @@ import { FromSite } from "@/features/photos/components/from-site";
 import { retryUpload, takePosted, useUploads } from "@/features/photos/hooks/use-uploads";
 import { takeSitePhoto } from "@/features/photos/services/site-photo-service";
 import type { Photo } from "@/features/photos/types/photo.types";
-import { rowOrder, withUploads } from "@/features/photos/utils/photo-view";
+import { OVERVIEW_PHOTOS, rowOrder, withUploads } from "@/features/photos/utils/photo-view";
 import { IssueRow } from "@/features/projects/components/issue-row";
 import { ProgressCard } from "@/features/projects/components/progress-card";
 import { HERO_HEIGHT, HeroTitle, ProjectHero } from "@/features/projects/components/project-hero";
@@ -127,9 +127,9 @@ export default function Project() {
   const takePhoto = async () => { if (!(await takeSitePhoto(id))) say(sp.cameraDenied); };
   const setup = setupFor(p);
   const building = isBuilding(p);
-  // The budget is being agreed: the owner proposed it and the contractor is on the project (PRODUCT D42).
-  const budgetNote = p.setup.budgetApproved && !p.setup.budgetAgreed && setup.contractor && (owner || p.role === "contractor")
-    ? { other: owner ? setup.contractorLabel : setup.owner } : null;
+  // The budget is being agreed (the owner proposed it and the contractor is on the project), or a change waits on you (PRODUCT D42).
+  const agreeingBudget = p.setup.budgetApproved && !p.setup.budgetAgreed && setup.contractor && (owner || p.role === "contractor");
+  const budgetNote = agreeingBudget || p.budgetTurns > 0 ? budgetNoteText(p, owner ? setup.contractorLabel : setup.owner) : null;
   const openStep = (k: StepKey) => k === "budget"
     ? router.push({ pathname: "/project/[id]/budget", params: { id } })
     : router.push({ pathname: "/project/[id]/papers/[section]", params: { id, section: k } });
@@ -140,7 +140,7 @@ export default function Project() {
     { key: "overview", label: t.overview, Icon: LayoutGrid },
     { key: "stages", label: t.stages, Icon: Layers, badge: owner ? p.reviews : 0 },
     { key: "issues", label: t.issues, Icon: TriangleAlert, badge: p.openIssues.length, badgeTone: "problem" },
-    ...(seesMoney ? [{ key: "money", label: t.money, Icon: Wallet }] : []),
+    ...(seesMoney ? [{ key: "money", label: t.money, Icon: Wallet, badge: p.budgetTurns }] : []),
     { key: "documents", label: t.documents, Icon: FileText, badge: owner ? p.docAsks : 0 },
   ];
   const tabLabel = tabs.find((x) => x.key === tab)?.label ?? "";
@@ -185,7 +185,7 @@ export default function Project() {
                   action={{ label: st.askOpen, onPress: () => router.push({ pathname: "/project/[id]/drawings", params: { id } }) }} />
               )}
               {budgetNote && (
-                <SetupNote title={budgetStrings.setupTitle(budgetNote.other)} body={budgetStrings.setupBody(p.budgetTurns)}
+                <SetupNote title={budgetNote.title} body={budgetNote.body}
                   action={p.budgetTurns ? { label: budgetStrings.setupOpen, onPress: () => openStep("budget") } : undefined} />
               )}
               {!building && (owner ? (
@@ -248,7 +248,7 @@ export default function Project() {
           {tab === "overview" && (canTake || recent.length > 0) && (
             <FromSite
               projectId={id}
-              photos={rowOrder(withUploads(recent, uploads), current?.position ?? null)}
+              photos={rowOrder(withUploads(recent, uploads), current?.position ?? null).slice(0, OVERVIEW_PHOTOS)}
               uploading={uploading}
               onRetry={retryUpload}
               stage={current ? { name: current.name, position: current.position } : null}
@@ -256,6 +256,7 @@ export default function Project() {
               landed={landed}
               onTake={takePhoto}
               onSeeAll={openPhotos}
+              onOpen={(photo) => router.push({ pathname: "/project/[id]/site-photo", params: { id, photo } })}
             />
           )}
           {tab === "overview" && p.openIssues.length > 0 && (
@@ -284,6 +285,16 @@ export default function Project() {
       ]} />
     </View>
   );
+}
+
+/** The Overview note for the budget: agreeing it at first, or a change waiting on you once it's agreed. */
+function budgetNoteText(p: Pick<ProjectSummary, "budget" | "budgetTurns" | "setup">, other: string) {
+  const { next } = p.budget;
+  if (!p.setup.budgetAgreed || next.kind !== "yourChanges") {
+    return { title: budgetStrings.setupTitle(other), body: budgetStrings.setupBody(p.budgetTurns) };
+  }
+  const body = next.n === 1 ? budgetStrings.card.next.yourChange(next.stage) : budgetStrings.card.next.yourChanges(next.n);
+  return { title: budgetStrings.changeTitle, body };
 }
 
 const styles = StyleSheet.create({

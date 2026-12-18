@@ -6,6 +6,7 @@ import {
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { EASE_OUT_FN } from "@/shared/components/motion";
+import { signedImage } from "@/shared/utils/signed-image";
 
 const MAX = 4;
 const PULL = 0.35; // how far past the edge a drag still moves: rubber-band resistance (UI19 rule 4)
@@ -16,7 +17,8 @@ const TAP_ZOOM = { duration: 300, easing: EASE_OUT_FN, reduceMotion: ReduceMotio
 // the edge resists, and on release the photo springs back inside, carrying the finger's speed.
 // A single tap goes to `onTap` (the viewer hides its controls).
 // shortcut: bounds assume the photo fills the frame; a letterboxed photo can be dragged into its own margin. Measure the image if that bothers people.
-export function ZoomImage({ uri, label, onTap }: { uri: string; label: string; onTap: () => void }) {
+// `preview` is a smaller copy already in the cache: it shows at once while the full image loads.
+export function ZoomImage({ uri, preview, label, onTap }: { uri: string; preview?: string; label: string; onTap: () => void }) {
   const w = useSharedValue(0);
   const h = useSharedValue(0);
   const scale = useSharedValue(1);
@@ -101,7 +103,8 @@ export function ZoomImage({ uri, label, onTap }: { uri: string; label: string; o
     <GestureDetector gesture={gestures}>
       <View style={styles.stage} onLayout={(e) => { w.set(e.nativeEvent.layout.width); h.set(e.nativeEvent.layout.height); }}>
         <Animated.View style={[styles.fill, moved]}>
-          <Image source={{ uri }} style={styles.fill} contentFit="contain" accessibilityLabel={label} transition={200} />
+          <Image source={signedImage(uri)} placeholder={preview ? signedImage(preview) : undefined} placeholderContentFit="contain"
+            style={styles.fill} contentFit="contain" accessibilityLabel={label} transition={200} />
         </Animated.View>
       </View>
     </GestureDetector>

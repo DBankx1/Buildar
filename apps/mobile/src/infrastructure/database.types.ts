@@ -355,14 +355,14 @@ isOneToOne: false
                   ]
                 },"evidence": {
                   Row: {
-                    "accuracy_m": number | null,"author_id": string,"captured_at": string,"checklist_item_id": string | null,"created_at": string,"distance_m": number | null,"id": string,"kind": string,"lat": number,"lng": number,"media_path": string,"note": string | null,"original_path": string | null,"project_id": string,"stage_id": string | null
+                    "accuracy_m": number | null,"author_id": string,"captured_at": string,"checklist_item_id": string | null,"created_at": string,"distance_m": number | null,"id": string,"kind": string,"lat": number,"lng": number,"media_path": string,"note": string | null,"original_path": string | null,"project_id": string,"removed_at": string | null,"stage_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accuracy_m"?: number | null,"author_id"?: string,"captured_at": string,"checklist_item_id"?: string | null,"created_at"?: string,"distance_m"?: number | null,"id"?: string,"kind": string,"lat": number,"lng": number,"media_path": string,"note"?: string | null,"original_path"?: string | null,"project_id": string,"stage_id"?: string | null
+                    "accuracy_m"?: number | null,"author_id"?: string,"captured_at": string,"checklist_item_id"?: string | null,"created_at"?: string,"distance_m"?: number | null,"id"?: string,"kind": string,"lat": number,"lng": number,"media_path": string,"note"?: string | null,"original_path"?: string | null,"project_id": string,"removed_at"?: string | null,"stage_id"?: string | null
                   }
                   Update: {
-                    "accuracy_m"?: number | null,"author_id"?: string,"captured_at"?: string,"checklist_item_id"?: string | null,"created_at"?: string,"distance_m"?: number | null,"id"?: string,"kind"?: string,"lat"?: number,"lng"?: number,"media_path"?: string,"note"?: string | null,"original_path"?: string | null,"project_id"?: string,"stage_id"?: string | null
+                    "accuracy_m"?: number | null,"author_id"?: string,"captured_at"?: string,"checklist_item_id"?: string | null,"created_at"?: string,"distance_m"?: number | null,"id"?: string,"kind"?: string,"lat"?: number,"lng"?: number,"media_path"?: string,"note"?: string | null,"original_path"?: string | null,"project_id"?: string,"removed_at"?: string | null,"stage_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -865,6 +865,9 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"can_remove_evidence":
+{ Args: { "p_evidence": string }; Returns: boolean
+                           },
 "can_see_document":
 { Args: { "p_project": string,"p_type": string }; Returns: boolean
                            },
@@ -917,6 +920,9 @@ isOneToOne: true
                            },
 "pin_site":
 { Args: { "p_lat": number,"p_lng": number,"p_project": string }; Returns: undefined
+                           },
+"remove_evidence":
+{ Args: { "p_evidence": string }; Returns: undefined
                            },
 "review_document":
 { Args: { "p_decision": string,"p_document": string,"p_note": string }; Returns: undefined

@@ -15,9 +15,11 @@
     "expo-glass-effect": "~58.0.6",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
+    "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
     "expo-location": "~58.0.24",
+    "expo-media-library": "~58.0.15",
     "expo-router": "~58.1.0",
     "expo-splash-screen": "~58.0.15",
     "expo-sqlite": "~58.0.19",
@@ -51,7 +53,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node src/features/auth/utils/phone.test.ts && node src/features/account/utils/dob.test.ts && node src/features/projects/utils/progress.test.ts && node src/features/updates/utils/updates.test.ts && node src/features/setup/utils/setup.test.ts && node src/features/documents/utils/document-rules.test.ts && node src/features/budget/utils/budget-rules.test.ts && node src/features/site/utils/site-geo.test.ts && node src/features/budget/utils/budget-course.test.ts && node src/features/photos/utils/photo-view.test.ts && node src/shared/utils/naira.test.ts && node src/shared/utils/format.test.ts"
+    "test": "node src/features/auth/utils/phone.test.ts && node src/features/account/utils/dob.test.ts && node src/features/projects/utils/progress.test.ts && node src/features/updates/utils/updates.test.ts && node src/features/setup/utils/setup.test.ts && node src/features/documents/utils/document-rules.test.ts && node src/features/budget/utils/budget-rules.test.ts && node src/features/site/utils/site-geo.test.ts && node src/features/budget/utils/budget-course.test.ts && node src/features/photos/utils/photo-view.test.ts && node src/shared/utils/naira.test.ts && node src/shared/utils/format.test.ts && node src/shared/utils/signed-image.test.ts"
   },
   "private": true
 }

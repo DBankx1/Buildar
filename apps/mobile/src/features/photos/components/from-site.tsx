@@ -15,6 +15,7 @@ import { clock, day, distance } from "@/shared/utils/format";
 import { onSite } from "@/features/site/utils/site-geo";
 import { dash, sitePhotos as t } from "@/strings";
 import { cardFade, color, shadow } from "@/theme";
+import { signedImage } from "@/shared/utils/signed-image";
 
 const PAD = 20;
 const GAP = 12;
@@ -23,6 +24,7 @@ const CARD_W = 200;
 const CARD_H = 264;
 const STEP = CARD_W + GAP;
 const FIRST = CAM_W + GAP; // where the first photo starts, after the camera tile
+const VISIBLE_SHOTS = 3; // photos drawn at first: the ones on screen and the next one in
 const SHADOW_ROOM = 32; // the card shadow reaches ~30 px down; the row must not clip it into a hard edge
 const RING_PULSE = {
   animationName: { "0%": { opacity: 0 }, "30%": { opacity: 1 }, "100%": { opacity: 0 } },
@@ -38,7 +40,7 @@ const played = new Set<string>(); // projects whose row already played its openi
 // then photos for no stage.
 // The photo in front is full size; the ones waiting behind it sit a touch smaller and paler and come forward as
 // you swipe (rule 6), each picture drifting a little in its frame. All of it runs on the UI thread from the scroll.
-export function FromSite({ projectId, photos, uploading, stage, canTake, landed, onTake, onSeeAll, onRetry }: {
+export function FromSite({ projectId, photos, uploading, stage, canTake, landed, onTake, onSeeAll, onOpen, onRetry }: {
   projectId: string;
   photos: Photo[]; // in row order (rowOrder), this session's uploads among them
   uploading: Map<string, "posting" | "failed">; // photos still going up, by id
@@ -47,6 +49,7 @@ export function FromSite({ projectId, photos, uploading, stage, canTake, landed,
   landed: string | null; // a photo just posted from here: it lands with a pulse
   onTake: () => void;
   onSeeAll: () => void;
+  onOpen: (id: string) => void;
   onRetry: (id: string) => void;
 }) {
   const reduced = useReducedMotion();
@@ -55,6 +58,12 @@ export function FromSite({ projectId, photos, uploading, stage, canTake, landed,
   const x = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => { x.set(e.contentOffset.x); });
 
+  // A photo still going up has no record yet: a failed one is tried again, one posting waits.
+  const openOrRetry = (photoId: string) => {
+    const upload = uploading.get(photoId);
+    if (upload === "failed") onRetry(photoId);
+    else if (!upload) onOpen(photoId);
+  };
   const empty = photos.length === 0;
   const more = !empty; // the row ends with "See all"; no count, so Overview loads nothing extra for it
   const slots = photos.length + (more ? 1 : 0);
@@ -73,8 +82,27 @@ export function FromSite({ projectId, photos, uploading, stage, canTake, landed,
           </Press>
         )}
       </View>
-      <Animated.ScrollView
+      {/* A list, not a ScrollView, so photos away from the front load only as the row nears them. */}
+      <Animated.FlatList
         horizontal
+        data={photos}
+        keyExtractor={(p) => p.id}
+        renderItem={({ item, index }) => (
+          <SiteShot photo={item} index={index} x={x} intro={intro} landed={item.id === landed} offset={first}
+            upload={uploading.get(item.id)} onPress={() => openOrRetry(item.id)} />
+        )}
+        extraData={[uploading, landed, intro]}
+        initialNumToRender={VISIBLE_SHOTS}
+        maxToRenderPerBatch={VISIBLE_SHOTS}
+        windowSize={3}
+        ListHeaderComponent={canTake ? <CameraTile latest={photos[0]?.url ?? null} stage={stage?.name ?? ""} intro={intro} onPress={onTake} /> : undefined}
+        ListEmptyComponent={
+          <View style={styles.emptyRow}>
+            <EmptyWall intro={intro} style={[styles.slot, styles.empty]} />
+            <View style={styles.ghost} aria-hidden />
+          </View>
+        }
+        ListFooterComponent={more ? <AllTile thumbs={photos.slice(-2).map((p) => p.url)} intro={intro} index={photos.length} onPress={onSeeAll} /> : undefined}
         showsHorizontalScrollIndicator={false}
         snapToOffsets={snaps}
         decelerationRate="fast"
@@ -82,23 +110,7 @@ export function FromSite({ projectId, photos, uploading, stage, canTake, landed,
         scrollEventThrottle={16}
         style={styles.scroll}
         contentContainerStyle={styles.rail}
-      >
-        {canTake && <CameraTile latest={photos[0]?.url ?? null} stage={stage?.name ?? ""} intro={intro} onPress={onTake} />}
-        {empty ? (
-          <>
-            <EmptyWall intro={intro} style={[styles.slot, styles.empty]} />
-            <View style={styles.ghost} aria-hidden />
-          </>
-        ) : (
-          <>
-            {photos.map((p, i) => (
-              <SiteShot key={p.id} photo={p} index={i} x={x} intro={intro} landed={p.id === landed} offset={first}
-                upload={uploading.get(p.id)} onPress={uploading.get(p.id) === "failed" ? () => onRetry(p.id) : onSeeAll} />
-            ))}
-            {more && <AllTile thumbs={photos.slice(-2).map((p) => p.url)} intro={intro} index={photos.length} onPress={onSeeAll} />}
-          </>
-        )}
-      </Animated.ScrollView>
+      />
       {slots > 1 && <PhotoPager count={slots} x={x} offset={first} step={STEP} />}
     </View>
   );
@@ -119,7 +131,7 @@ function Unmask({ order, intro }: { order: number; intro: boolean }) {
 function CameraTile({ latest, stage, intro, onPress }: { latest: string | null; stage: string; intro: boolean; onPress: () => void }) {
   return (
     <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={t.takeA11y(stage)} style={[styles.slot, styles.cam]}>
-      {latest && <Image source={latest} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={18} aria-hidden />}
+      {latest && <Image source={signedImage(latest)} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={18} aria-hidden />}
       <View style={[StyleSheet.absoluteFill, latest ? styles.camTint : styles.camBlank]} />
       {(["tl", "tr", "bl", "br"] as const).map((c) => <Corner key={c} at={c} intro={intro} />)}
       <View style={styles.shutter}><View style={styles.shutterDot} /></View>
@@ -165,10 +177,11 @@ function SiteShot({ photo, index, x, intro, landed, offset, upload, onPress }: {
   const time = clock(photo.takenAt);
   const far = onSite(photo.distanceM) || photo.distanceM === null ? "" : distance(photo.distanceM);
   return (
-    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={t.photoA11y(day(photo.takenAt), time, photo.stage?.name ?? "", far)}>
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={t.photoA11y(day(photo.takenAt), time, photo.stage?.name ?? "", far)}
+      accessibilityHint={upload ? undefined : t.openHint}>
       <Animated.View style={[styles.slot, styles.shot, back, landed && !reduced && LAND_IN]}>
         <Animated.View style={[styles.drift, drift]}>
-          <Image source={photo.url} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} aria-hidden />
+          <Image source={signedImage(photo.url)} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} aria-hidden />
         </Animated.View>
         <View style={[StyleSheet.absoluteFill, styles.fade]} />
         {photo.stage && (
@@ -200,7 +213,7 @@ function AllTile({ thumbs, intro, index, onPress }: { thumbs: string[]; intro: b
     <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={t.seeAllA11y} style={[styles.slot, styles.all]}>
       <View style={styles.stack} aria-hidden>
         {thumbs.map((u, i) => (
-          <View key={u} style={[styles.stackImg, i === 0 ? styles.stackA : styles.stackB]}><Image source={u} style={StyleSheet.absoluteFill} contentFit="cover" /></View>
+          <View key={u} style={[styles.stackImg, i === 0 ? styles.stackA : styles.stackB]}><Image source={signedImage(u)} style={StyleSheet.absoluteFill} contentFit="cover" /></View>
         ))}
       </View>
       <Text style={styles.allText}>{t.seeAll}</Text>
@@ -218,6 +231,7 @@ const styles = StyleSheet.create({
   scroll: { marginBottom: 10 - SHADOW_ROOM },
   slot: { height: CARD_H, borderRadius: 24, overflow: "hidden" },
   cover: { backgroundColor: color.ground },
+  emptyRow: { flexDirection: "row", gap: GAP },
   empty: { width: 236, borderWidth: 1.5, borderStyle: "dashed", borderColor: color.blockLine, backgroundColor: color.glass },
 
   cam: { width: CAM_W, backgroundColor: color.purple, boxShadow: shadow },

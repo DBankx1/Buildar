@@ -1,4 +1,5 @@
 import { EVIDENCE, signedPhotos } from "@/features/photos/repositories/photo-repository";
+import { OVERVIEW_PHOTOS } from "@/features/photos/utils/photo-view";
 import type { ProjectSummary } from "@/features/projects/types/project.types";
 import { needsYou, summarise, type ProjectRow } from "@/features/projects/utils/project-summary";
 import type { Place } from "@/features/site/repositories/places-repository";
@@ -76,7 +77,7 @@ export async function loadProject(id: string, me: string) {
   const [project, ev] = await Promise.all([
     supabase.from("project").select(PROJECT).eq("id", id).single(),
     supabase.from("evidence").select(EVIDENCE).eq("kind", "photo").eq("project_id", id)
-      .order("created_at", { ascending: false }).limit(8),
+      .order("created_at", { ascending: false }).limit(OVERVIEW_PHOTOS),
   ]);
   if (project.error) throw project.error;
   if (ev.error) throw ev.error;

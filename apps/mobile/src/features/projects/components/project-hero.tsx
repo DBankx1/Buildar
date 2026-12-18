@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, type SharedValue } from "react-native-reanimated";
 import { SitePlaceholder } from "@/features/site/components/site-placeholder";
 import { Chip } from "@/shared/components/chip";
+import { signedImage } from "@/shared/utils/signed-image";
 import { color, photoFade } from "@/theme";
 
 export const HERO_HEIGHT = 420;
@@ -22,7 +23,7 @@ export function ProjectHero({ photoUrl, photoLabel, scrollY }: { photoUrl: strin
     <View style={styles.hero} pointerEvents="none">
       <Animated.View style={[StyleSheet.absoluteFill, styles.origin, drift]}>
         {photoUrl
-          ? <Image source={photoUrl} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} alt={photoLabel}
+          ? <Image source={signedImage(photoUrl)} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} alt={photoLabel}
               accessible accessibilityRole="image" accessibilityLabel={photoLabel} />
           : <SitePlaceholder label={photoLabel} />}
       </Animated.View>

@@ -7,6 +7,8 @@ export type ArrangedPhoto = { id: string; takenAt: string; distanceM: number | n
 export type Upload = { id: string; uri: string; at: string; stage: ArrangedPhoto["stage"]; state: "posting" | "failed" | "posted" };
 type Shot = ArrangedPhoto & { url: string };
 
+export const OVERVIEW_PHOTOS = 10; // the Overview row shows at most this many; See all opens the rest
+
 /** Photos with this session's uploads: one still posting (or failed) stands where it will land; one already posted
  * shows from the phone's own copy, so it never goes blank while the server's copy loads. */
 export function withUploads(photos: Shot[], uploads: Upload[]): Shot[] {

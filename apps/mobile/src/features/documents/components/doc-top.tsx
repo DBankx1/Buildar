@@ -6,6 +6,7 @@ import { WebView } from "react-native-webview";
 import { FormatTile } from "@/features/documents/components/format-tile";
 import type { Format } from "@/features/documents/utils/document-rules";
 import { Crossfade, Press, Reveal } from "@/shared/components/motion";
+import { signedImage } from "@/shared/utils/signed-image";
 import { docs as t } from "@/strings";
 import { card, color } from "@/theme";
 
@@ -25,7 +26,7 @@ export function DocTop({ format, previewUrl, tags, canReplace, replacing, onView
           <Reveal key={previewUrl} ground={color.pill} style={StyleSheet.absoluteFill}>
             <View pointerEvents="none" style={styles.fill} aria-hidden>
               {format.kind === "image"
-                ? <Image source={{ uri: previewUrl }} contentFit="cover" style={styles.fill} alt="" />
+                ? <Image source={signedImage(previewUrl)} contentFit="cover" style={styles.fill} alt="" />
                 : <WebView source={{ uri: previewUrl }} style={styles.fill} scrollEnabled={false} />}
             </View>
           </Reveal>

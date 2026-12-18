@@ -1,4 +1,4 @@
-import { budgetGlance, stageSettled, turnsFor } from "@/features/budget/utils/budget-rules";
+import { budgetGlance, turnsFor } from "@/features/budget/utils/budget-rules";
 import type { Photo } from "@/features/photos/types/photo.types";
 import type { ProjectSummary } from "@/features/projects/types/project.types";
 import type { StageStatus } from "@/features/projects/utils/progress";
@@ -39,8 +39,6 @@ export function summarise(row: ProjectRow, me: string, photo: Photo | null): Pro
   const signedByMe = role === "owner" ? !!row.budget_owner_agreed_at : !!row.budget_contractor_agreed_at;
   const signedByThem = role === "owner" ? !!row.budget_contractor_agreed_at : !!row.budget_owner_agreed_at;
   const contractorOn = team.some((m) => m.role === "contractor");
-  const now = [...stages].sort((a, b) => a.position - b.position).find((s) => s.status !== "approved");
-  const settled = stageSettled(lines, now?.id ?? null, me); // the stage being built has its budget: nothing waits on anyone
   const glance = budgetGlance(lines, me, role, contractorOn, !!row.budget_agreed_at, { mine: signedByMe, theirs: signedByThem });
   return {
     id: row.id, name: row.name, address: row.address,
@@ -54,16 +52,16 @@ export function summarise(row: ProjectRow, me: string, photo: Photo | null): Pro
       .map((i) => ({ id: i.id, title: i.title, raisedBy: i.raiser?.name ?? "", raisedAt: i.created_at }))
       .sort((a, b) => b.raisedAt.localeCompare(a.raisedAt)),
     pendingPaymentKobo: sum(row.payment.filter((p) => p.contractor_status === "pending")),
-    budgetTurns: (role === "owner" || role === "contractor") && contractorOn && !settled
+    budgetTurns: (role === "owner" || role === "contractor") && contractorOn
       ? turnsFor(lines, me, !!row.budget_agreed_at, signedByMe) : 0,
-    budget: settled ? { ...glance, act: false } : glance,
+    budget: glance,
     team,
     // After the site is marked: one job at a time (DESIGN UI23).
     drawingsTurn: role === "contractor" && row.site_lat !== null && !row.drawings_approved_at && sectionDone("drawings", new Set(row.document.map((d) => d.type))),
     sitePinned: row.site_lat !== null,
     setup: {
       budgetApproved: !!row.budget_approved_at,
-      budgetAgreed: !!row.budget_agreed_at || settled,
+      budgetAgreed: !!row.budget_agreed_at,
       drawingsApproved: !!row.drawings_approved_at,
       // Invites are visible to the owner only (RLS); everyone else sees the contractor once they join.
       sitePinned: row.site_lat !== null,

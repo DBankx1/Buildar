@@ -39,7 +39,7 @@ export type Update = {
 export type Reader = { me: string; readAt: string | null; roles: Record<string, string> };
 
 const KIND: Record<string, UpdateKind> = {
-  stage_started: "stage", stage_submitted: "stage", stage_decided: "stage", evidence_posted: "photo",
+  stage_started: "stage", stage_submitted: "stage", stage_decided: "stage", evidence_posted: "photo", evidence_removed: "photo",
   issue_opened: "issue", issue_updated: "issue", member_joined: "people", member_left: "people",
   budget_note: "money", budget_agreed: "money", document_added: "document", document_asked: "document", document_shared: "document", document_reviewed: "document",
   site_pinned: "site",
@@ -56,6 +56,7 @@ export function describe(e: FeedEvent, count = 1): string {
     case "stage_submitted": return t.submitted(who, stage);
     case "stage_decided": return p.outcome === "approved" ? t.approved(who, stage) : t.rejected(who, stage);
     case "evidence_posted": return e.stage ? t.photos(who, count, e.stage) : t.sitePhotos(who, count);
+    case "evidence_removed": return t.photoRemoved(who, e.stage);
     case "issue_opened": return t.issueOpened(who, p.title ?? "");
     case "issue_updated": return t.issueUpdated(who, p.action ?? "");
     case "expense_recorded": return t.expense(who, amount, stage);
@@ -99,7 +100,7 @@ export function targetOf(e: FeedEvent, reader?: Reader): Target {
     // Only the owner reviews, and never their own submission; everyone else sees the stage.
     case "stage_submitted":
       return reader?.roles[id] === "owner" && e.actorId !== reader.me ? { pathname: "/project/[id]/review", params: { id } } : tab("stages");
-    case "stage_started": case "stage_decided": case "evidence_posted": return tab("stages");
+    case "stage_started": case "stage_decided": case "evidence_posted": case "evidence_removed": return tab("stages");
     case "issue_opened": case "issue_updated": return tab("issues");
     case "expense_recorded": case "payment_recorded": case "payment_answered": case "budget_alert": return tab("money");
     case "member_joined": case "member_left": return { pathname: "/team" };

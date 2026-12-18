@@ -10,6 +10,7 @@ import { Chip } from "@/shared/components/chip";
 import { Faces } from "@/shared/components/faces";
 import { Press } from "@/shared/components/motion";
 import { Bone, TextBone } from "@/shared/components/skeleton";
+import { signedImage } from "@/shared/utils/signed-image";
 import { dash as t } from "@/strings";
 import { cardFade, color, shadow } from "@/theme";
 
@@ -37,7 +38,7 @@ export function ProjectCard(p: {
     <Press onPress={p.onPress} accessibilityRole="button" accessibilityLabel={p.label} style={styles.card}>
       <View style={styles.photo}>
         {p.photoUrl
-          ? <Image source={p.photoUrl} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} alt="" />
+          ? <Image source={signedImage(p.photoUrl)} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} alt="" />
           : <SitePlaceholder />}
         <View style={[StyleSheet.absoluteFill, styles.fade]} />
         <View style={styles.chips}>

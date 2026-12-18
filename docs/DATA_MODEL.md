@@ -86,7 +86,7 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 
 **DM12 — Activity feed.** One `activity_event` table filled by DB triggers; drives recent activity, notifications and the audit trail.
 
-**DM13 — Media.** Photos compressed on device (~1600 px) and the original photo kept. Videos max 60 s, stored at 720p only (the 720p file is the original).
+**DM13 — Media.** Each photo is stored twice: the original, untouched, as evidence (`original_path`, `photo.jpg`), and a WebP copy made on the phone at upload (1080 px wide, quality 0.7; `media_path`, `photo.webp`) for lists and cards. The photo viewer opens the original, and Save to Photos saves it. If the copy can't be made, `media_path` is the original and `original_path` is null, as for photos taken before Dec 2026. Videos max 60 s, stored at 720p only (the 720p file is the original).
 
 **DM14 — Evidence tagging.** Evidence can optionally be tagged to a checklist item to show progress inside a stage. Real tasks (assignees, due dates) are post-MVP if pilot contractors ask.
 
@@ -168,6 +168,8 @@ user ─┬─ membership ── project ─┬─ stage ─┬─ evidence ─�
 **DM44 — Text limits (migration 19).** Every column people type into has an upper length the database enforces, matching the app's fields: names and paper names 80 characters, issue titles and checklist labels 200, organisation names 120, notes and reasons 1000. Added `not valid`, so rows saved before are untouched and every new or changed row is checked.
 
 **DM45 — Photos for no stage (migration 20).** `evidence.stage_id` may be null: a general photo of the site (DESIGN UI25). The composite key to `stage` still checks any stage that is set, and a photo with no stage can't be part of a stage's submission. Its `evidence_posted` line in Updates reads "posted a photo of the site".
+
+**DM47 — Removing a site photo (migration 23).** The person who took a photo can remove it while they are still on the project: `remove_evidence()` sets `evidence.removed_at`, and the select policy then hides the photo from everyone. Nothing is deleted: the row and both files stay for the audit trail, and Updates gets an `evidence_removed` line. A photo used as proof (in a submission, a decision, a checklist result, an issue update or an expense receipt) can't be removed. `can_remove_evidence()` tells the app whether to show Remove.
 
 **DM46 — Identity set once (migration 21).** Once set, `profile.name`, `profile.country` and `profile_private.date_of_birth` can't be changed by the person (before-update triggers, `42501`); support corrects them as the service role. The phone is the sign-in and was never updatable (DESIGN UI26).
 

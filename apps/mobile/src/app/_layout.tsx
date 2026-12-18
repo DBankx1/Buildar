@@ -51,6 +51,7 @@ function Routes() {
         <Stack.Screen name="project/[id]/photos" options={{ animation: "default" }} />
         <Stack.Screen name="project/[id]/photo" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }} />
         <Stack.Screen name="project/[id]/view" options={{ presentation: "fullScreenModal", animation: "fade" }} />
+        <Stack.Screen name="project/[id]/site-photo" options={{ presentation: "fullScreenModal", animation: "fade" }} />
         <Stack.Screen
           name="project/[id]/add-document"
           options={{ presentation: "formSheet", sheetAllowedDetents: [0.88], sheetGrabberVisible: true, sheetCornerRadius: 30 }}

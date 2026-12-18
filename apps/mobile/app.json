@@ -55,6 +55,14 @@
         {
           "locationWhenInUsePermission": "Buildar uses your location to mark your building site and to show where site photos were taken."
         }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": false,
+          "savePhotosPermission": "Buildar saves site photos to your photos when you choose Save to Photos.",
+          "isAccessMediaLocationEnabled": false
+        }
       ]
     ],
     "experiments": {

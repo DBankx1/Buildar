@@ -12,6 +12,8 @@ assert.equal(describe(ev("1", "stage_decided", { payload: { outcome: "rejected" 
 assert.equal(describe(ev("1", "payment_recorded", { payload: { amount_kobo: 250000000 } })), "Kola recorded a ₦2.5m payment");
 assert.equal(describe(ev("1", "budget_alert", { stage: null, payload: { threshold: 80 } })), "The project has used 80% of its budget");
 assert.equal(describe(ev("1", "stage_started", { actor: null })), "Someone started Blockwork");
+assert.equal(describe(ev("1", "evidence_removed")), "Kola removed a photo of Blockwork");
+assert.equal(describe(ev("1", "evidence_removed", { stage: null })), "Kola removed a photo of the site");
 assert.equal(describe(ev("1", "member_joined", { payload: { role: "contractor" } })), "A new contractor joined");
 assert.equal(describe(ev("1", "unknown_type")), "");
 assert.equal(describe(ev("1", "evidence_posted", { stage: null })), "Kola posted a photo of the site");

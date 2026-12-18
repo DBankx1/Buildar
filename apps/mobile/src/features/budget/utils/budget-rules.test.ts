@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { budgetGlance, checkSuggestion, dealOf, lineState, stageSettled, stepKobo, turnsFor, type BudgetLine } from "./budget-rules.ts";
+import { budgetGlance, checkSuggestion, dealOf, lineState, stepKobo, turnsFor, type BudgetLine } from "./budget-rules.ts";
 
 const line = (more: Partial<BudgetLine> = {}): BudgetLine => ({
   stageId: "s", name: "Foundation", amountKobo: 100, offerKobo: 100, offerBy: "owner", agreedAt: null, questionBy: null,
@@ -23,12 +23,10 @@ assert.equal(tunde.proposedKobo, 300);
 assert.equal(dealOf(lines, "tunde", true, true).totalKobo, 300, "after it, the agreed amounts until a change is agreed");
 const done = [line({ agreedAt: "t" }), line({ agreedAt: "t" })];
 
-// stage by stage: once the stage being built is agreed, the budget needs nobody, even with later stages open
-const staged = [line({ stageId: "s1", agreedAt: "t" }), line({ stageId: "s2" })];
-assert.equal(stageSettled(staged, "s1", "tunde"), true);
-assert.equal(stageSettled(staged, "s2", "tunde"), false, "the stage being built isn't agreed yet");
-assert.equal(stageSettled([line({ stageId: "s1", agreedAt: "t", questionBy: "owner" })], "s1", "tunde"), false, "an open question on it still needs an answer");
-assert.equal(stageSettled(staged, null, "tunde"), false, "no stage being built: nothing settled");
+// a change suggested after the budget is agreed waits on the other person, whichever stage it's on
+const changeAfterAgreed = [line({ stageId: "s1", agreedAt: "t" }), line({ stageId: "s2", offerKobo: 150, offerBy: "tunde" })];
+assert.equal(turnsFor(changeAfterAgreed, "owner", true, true), 1);
+assert.equal(turnsFor(changeAfterAgreed, "tunde", true, true), 0, "your own suggestion waits on them");
 assert.equal(turnsFor(done, "owner", false, false), 1, "every stage agreed: the hold is your turn");
 assert.equal(turnsFor(done, "owner", false, true), 0, "not once you've held");
 assert.equal(turnsFor(lines, "owner", false, false), 1);

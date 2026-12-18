@@ -9,6 +9,7 @@ import { onSite } from "@/features/site/utils/site-geo";
 import { Press } from "@/shared/components/motion";
 import { UploadVeil } from "@/shared/components/upload-veil";
 import { clock, day, distance } from "@/shared/utils/format";
+import { signedImage } from "@/shared/utils/signed-image";
 import { sitePhotos as t } from "@/strings";
 import { color, cardFade, shadow } from "@/theme";
 
@@ -33,35 +34,36 @@ export const PhotoGroupHead = memo(function PhotoGroupHead({ group, by, current 
   );
 });
 
-export const PhotoRow = memo(function PhotoRow({ photos, by, size, uploading, onRetry }: {
-  photos: Photo[]; by: "stage" | "date"; size: number; uploading: Map<string, "posting" | "failed">; onRetry: (id: string) => void;
+export const PhotoRow = memo(function PhotoRow({ photos, by, size, uploading, onOpen, onRetry }: {
+  photos: Photo[]; by: "stage" | "date"; size: number; uploading: Map<string, "posting" | "failed">;
+  onOpen: (id: string) => void; onRetry: (id: string) => void;
 }) {
   return (
     <View style={styles.row}>
-      {photos.map((p) => (
-        <View key={p.id} style={[styles.tile, { width: size, height: size * 1.25 }]}>
-          <Tile photo={p} by={by} />
-          {uploading.has(p.id) && (
-            <Press onPress={() => onRetry(p.id)} disabled={uploading.get(p.id) !== "failed"} accessibilityRole="button"
-              accessibilityState={{ busy: uploading.get(p.id) === "posting" }} style={StyleSheet.absoluteFill}>
-              <UploadVeil state={uploading.get(p.id)!} radius={16} />
-            </Press>
-          )}
-        </View>
-      ))}
+      {photos.map((p) => {
+        const upload = uploading.get(p.id);
+        // A failed upload is tried again; a posted photo opens. One still posting has no record yet, so it waits.
+        return <Tile key={p.id} photo={p} by={by} size={size} upload={upload}
+          onPress={() => (upload === "failed" ? onRetry : onOpen)(p.id)} />;
+      })}
     </View>
   );
 });
 
-function Tile({ photo, by }: { photo: Photo; by: "stage" | "date" }) {
+// The Press is the tile itself and carries its size: Press styles an inner view, so a fill style would leave it 0 tall.
+function Tile({ photo, by, size, upload, onPress }: {
+  photo: Photo; by: "stage" | "date"; size: number; upload: "posting" | "failed" | undefined; onPress: () => void;
+}) {
   const off = !onSite(photo.distanceM) && photo.distanceM !== null;
   const today = day(photo.takenAt) === "Today";
   // By date the day is the heading, so the tile shows the time; by stage it shows the day, or the time for today.
   const label = by === "date" || today ? clock(photo.takenAt) : day(photo.takenAt).replace(/^\w{3} /, "");
   return (
-    <View style={StyleSheet.absoluteFill} accessible accessibilityRole="image"
+    <Press style={[styles.tile, { width: size, height: size * 1.25 }]} onPress={onPress} disabled={upload === "posting"}
+      accessibilityRole="button" accessibilityState={{ busy: upload === "posting", disabled: upload === "posting" }}
+      accessibilityHint={upload ? undefined : t.openHint}
       accessibilityLabel={t.photoA11y(day(photo.takenAt), clock(photo.takenAt), by === "date" ? photo.stage?.name ?? "" : "", off ? distance(photo.distanceM ?? 0) : "")}>
-      <Image source={photo.url} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} recyclingKey={photo.id} aria-hidden />
+      <Image source={signedImage(photo.url)} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} recyclingKey={photo.id} aria-hidden />
       <View style={[StyleSheet.absoluteFill, styles.fade]} />
       {by === "date" && photo.stage && (
         <View style={styles.stage}><StageIcon position={photo.stage.position} size={14} color={color.white} /></View>
@@ -73,7 +75,8 @@ function Tile({ photo, by }: { photo: Photo; by: "stage" | "date" }) {
         </View>
       )}
       <Text style={styles.time} maxFontSizeMultiplier={1.2}>{label}</Text>
-    </View>
+      {upload && <UploadVeil state={upload} radius={16} />}
+    </Press>
   );
 }
 

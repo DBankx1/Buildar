@@ -6,6 +6,7 @@ import type { Photo } from "@/features/photos/types/photo.types";
 import { EvidenceStamp } from "@/features/reviews/components/evidence-stamp";
 import { EASE_OUT } from "@/shared/components/motion";
 import { when } from "@/shared/utils/format";
+import { signedImage } from "@/shared/utils/signed-image";
 import { dash as t } from "@/strings";
 import { color } from "@/theme";
 
@@ -30,7 +31,7 @@ export function ReviewPhotos({ photos }: { photos: Photo[] }) {
           const label = `${t.photoOf(index + 1, photos.length)}, ${when(item.takenAt)}`;
           return (
             <View style={{ width: w, height: PHOTO_H }}>
-              <Image source={item.url} style={StyleSheet.absoluteFill} contentFit="cover" transition={150}
+              <Image source={signedImage(item.url)} style={StyleSheet.absoluteFill} contentFit="cover" transition={150}
                 alt={label} accessible accessibilityRole="image" accessibilityLabel={label} />
               <EvidenceStamp takenAt={item.takenAt} distanceM={item.distanceM} long />
             </View>

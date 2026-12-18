@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { ChevronLeft, ImageOff } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -83,9 +83,11 @@ export default function SitePhotos() {
   const counts = useMemo(() => whereCounts(all), [all]);
   const size = Math.floor((width - 32 - GAP * 2) / 3);
   const stageNow = current ? Number(current) : null;
+  const openPhoto = useCallback((photo: string) => router.push({ pathname: "/project/[id]/site-photo", params: { id, photo } }), [id]);
   const renderItem = useCallback(({ item }: { item: GridItem<Photo> }) => (item.kind === "head"
     ? <PhotoGroupHead group={item.group} by={shown.by} current={stageNow} />
-    : <PhotoRow photos={item.photos} by={shown.by} size={size} uploading={uploading} onRetry={retryUpload} />), [shown.by, stageNow, size, uploading]);
+    : <PhotoRow photos={item.photos} by={shown.by} size={size} uploading={uploading} onOpen={openPhoto} onRetry={retryUpload} />),
+    [shown.by, stageNow, size, uploading, openPhoto]);
 
   const top = (
     <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
